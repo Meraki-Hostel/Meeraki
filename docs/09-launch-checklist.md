@@ -18,7 +18,7 @@ Everything is built (PR #35 landed all 22 modules). What's left is
 
 ## Team — deploy + wire + verify
 
-- [ ] Deploy backend; set prod env vars: `NODE_ENV`, `DATABASE_URL`, `DIRECT_URL`, two distinct JWT secrets (≥32 chars), `APP_TIMEZONE`, `PAYMENT_MODE`, Razorpay keys, `CORS_ORIGINS` = the deployed frontend URL (not `localhost`/`*`).
+- [ ] Deploy backend **in Singapore, the database's region** (see "Deploying" in `backend/README.md`); set prod env vars: `NODE_ENV`, `DATABASE_URL`, `DIRECT_URL`, two distinct JWT secrets (≥32 chars), `APP_TIMEZONE`, `PAYMENT_MODE`, Razorpay keys, `CORS_ORIGINS` = the deployed frontend URL (not `localhost`/`*`).
 - [ ] Run `npm run prisma:deploy`, then the production seed.
 - [ ] Deploy frontend; set `VITE_API_BASE_URL` = the deployed API.
 - [ ] Smoke-test prod: log in as each role, add property/room/bed, assign a student, record a payment, open a receipt, click through complaints/leave + one more module per role.
