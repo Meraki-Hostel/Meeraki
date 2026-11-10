@@ -59,6 +59,20 @@ On Windows without `sh`, start the container by hand (see `scripts/test-db.sh`)
 and run `npx prisma migrate deploy` with `DATABASE_URL` pointing at it.
 `TEST_DATABASE_URL` overrides the default URL.
 
+### Finding slow routes
+
+Every query is a network round trip to the hosted database, so the number of
+queries matters more than their size. With `LOG_DB_STATS=true` (ignored in
+production) the API prints one line per request:
+
+```
+[db] GET /api/v1/students/me 200 - 13 queries, 41 ms in DB, 55 ms total
+```
+
+"ms in DB" adds up every query, so queries run in parallel can make it larger
+than the total. `test/query-budget.test.js` fails if the student profile routes
+go back above their budget.
+
 ## Configuration
 
 Everything is in `.env.example`, with comments. Misconfiguration stops the
