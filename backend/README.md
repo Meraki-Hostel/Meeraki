@@ -223,6 +223,12 @@ private file storage with short-lived signed links.
 
 Any Node 20+ host (Render, Railway, Fly). Root directory `backend`.
 
+**Put the API in the same region as the database.** The Neon database is in
+Singapore (`ap-southeast-1`), and a page makes several queries in a row, so every
+millisecond between the API and the database is paid several times per request.
+Choose Singapore on the host (Render: Singapore; Railway: Southeast Asia; Fly:
+`sin`). A host in the US or Europe adds roughly 200-250 ms per round trip.
+
 - Build: `npm ci --include=dev && npm run build` (generates the Prisma client and
   runs `prisma migrate deploy`)
 - Start: `npm start`
