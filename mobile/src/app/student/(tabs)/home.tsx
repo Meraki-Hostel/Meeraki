@@ -1,17 +1,19 @@
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
-import { announcements, students } from '@/api/services';
+import { announcements, events, students } from '@/api/services';
 import { useUser } from '@/auth/session';
 import { Badge, Body, Button, Card, ErrorState, Loading, Row, Screen, Section, Stat, StatGrid, Strong } from '@/components/ui';
 import { color, space } from '@/components/theme';
 import { useApi } from '@/hooks/api';
-import { date, inr } from '@/lib/format';
+import { upcomingEvents } from '@/lib/events';
+import { date, inr, todayISO } from '@/lib/format';
 
 export default function StudentHome() {
   const router = useRouter();
   const user = useUser();
   const me = useApi(['students', 'me'], students.me);
   const notices = useApi(['announcements', 'published'], () => announcements.list({ status: 'published' }));
+  const coming = useApi(['events', 'scheduled'], () => events.list({ status: 'scheduled' }));
 
   if (me.loading) return <Loading />;
   if (me.error || !me.data) return <Screen><ErrorState error={me.error} onRetry={me.refetch} /></Screen>;
@@ -22,9 +24,10 @@ export default function StudentHome() {
   const overdue = due.some((c) => c.status === 'overdue');
   const nextDue = [...due].sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
   const latest = (notices.data ?? []).slice(0, 3);
+  const nextEvents = upcomingEvents(coming.data ?? [], todayISO());
 
   return (
-    <Screen onRefresh={() => { me.refetch(); notices.refetch(); }} refreshing={me.refreshing}>
+    <Screen onRefresh={() => { me.refetch(); notices.refetch(); coming.refetch(); }} refreshing={me.refreshing}>
       <Body muted>Hello,</Body>
       <Strong>{user.name.split(' ')[0]}</Strong>
 
@@ -49,6 +52,19 @@ export default function StudentHome() {
           <Row title="Apply for leave" icon="airplane-outline" onPress={() => router.push('/student/leave/new')} />
           <Row title="Register a visitor" icon="people-outline" onPress={() => router.push('/student/visitors/new')} />
         </Card>
+      </Section>
+
+      <Section title="Coming up">
+        {coming.error ? <ErrorState error={coming.error} onRetry={coming.refetch} /> : nextEvents.length === 0 ? (
+          <Body muted>{coming.loading ? 'Loading…' : 'No events scheduled.'}</Body>
+        ) : (
+          <Card>
+            {nextEvents.map((e) => (
+              <Row key={e.id} title={e.title} icon="calendar-outline"
+                subtitle={`${date(e.date)}, ${e.startTime}${e.location ? ` · ${e.location}` : ''}`} />
+            ))}
+          </Card>
+        )}
       </Section>
 
       <Section title="Latest notices">
