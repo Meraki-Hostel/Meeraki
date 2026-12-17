@@ -10,6 +10,7 @@ test.each([
   ['/owner/properties/p-1', 'owner', '/owner/properties/p-1'],
   ['/manager/dashboard', 'manager', '/manager/today'],
   ['/owner/finance', 'owner', '/owner/finance'],
+  ['/owner/inventory', 'owner', '/owner/inventory'],
 ] as const)('%s for %s → %s', (link, role, to) => {
   expect(appRouteFor(link, role)).toBe(to);
 });

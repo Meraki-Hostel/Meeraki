@@ -40,7 +40,7 @@ const EXACT: Record<string, string> = {
   '/owner/properties': '/owner/properties',
   '/owner/staff': '/owner/staff',
   '/owner/events': '/owner/events',
-  '/owner/inventory': '/owner/dashboard',
+  '/owner/inventory': '/owner/inventory',
   '/owner/overview': '/owner/dashboard',
 };
 
