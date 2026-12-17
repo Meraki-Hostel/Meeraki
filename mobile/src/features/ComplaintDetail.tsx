@@ -25,6 +25,10 @@ export function ComplaintDetail({ id }: { id: string }) {
   if (c.loading) return <Loading />;
   if (c.error || !c.data) return <Screen><ErrorState error={c.error} onRetry={c.refetch} /></Screen>;
   const x = c.data;
+  const updates = [
+    ...x.history.map((h) => ({ key: `h${h.id}`, at: h.at, who: h.changedBy, text: `Status: ${humanize(h.status)}${h.note ? ` — ${h.note}` : ''}`, internal: false })),
+    ...x.comments.map((m) => ({ key: `c${m.id}`, at: m.createdAt, who: m.authorName, text: m.body, internal: m.internal })),
+  ].sort((a, b) => a.at.localeCompare(b.at));
 
   async function openAttachment(uploadId: string) {
     try {
@@ -75,16 +79,13 @@ export function ComplaintDetail({ id }: { id: string }) {
       )}
 
       <Section title="Updates">
-        {x.comments.length === 0 && x.history.length <= 1 && <Body muted>No updates yet.</Body>}
-        {[...x.history.map((h) => ({ key: `h${h.id}`, at: h.at, who: h.changedBy, text: `Status: ${humanize(h.status)}${h.note ? ` — ${h.note}` : ''}`, internal: false })),
-          ...x.comments.map((m) => ({ key: `c${m.id}`, at: m.createdAt, who: m.authorName, text: m.body, internal: m.internal }))]
-          .sort((a, b) => a.at.localeCompare(b.at))
-          .map((e) => (
-            <Card key={e.key} style={e.internal && { backgroundColor: color.amberWash, borderColor: color.amberWash }}>
-              <Body muted>{e.who} · {dateTime(e.at)}{e.internal ? ' · staff only' : ''}</Body>
-              <Body>{e.text}</Body>
-            </Card>
-          ))}
+        {updates.length === 0 && <Body muted>No updates yet.</Body>}
+        {updates.map((e) => (
+          <Card key={e.key} style={e.internal && { backgroundColor: color.amberWash, borderColor: color.amberWash }}>
+            <Body muted>{e.who} · {dateTime(e.at)}{e.internal ? ' · staff only' : ''}</Body>
+            <Body>{e.text}</Body>
+          </Card>
+        ))}
       </Section>
 
       {x.status !== 'closed' && (
