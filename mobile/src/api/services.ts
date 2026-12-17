@@ -122,10 +122,11 @@ export const inventory: Pick<IInventoryService, 'list' | 'adjust'> = {
   adjust: (input: StockAdjustInput) => http.post<InventoryItem>('/inventory/adjust', input),
 };
 
-export const announcements: Pick<IAnnouncementService, 'list' | 'create' | 'markRead'> = {
+export const announcements: Pick<IAnnouncementService, 'list' | 'create' | 'markRead' | 'markAllRead'> = {
   list: (filters = {}) => http.get<AnnouncementView[]>('/announcements', filters),
   create: (input: AnnouncementInput, publish) => http.post<Announcement>('/announcements', { ...input, publish }),
   markRead: async (id, read) => { await http.post(`/announcements/${id}/read`, { read }); },
+  markAllRead: async () => { await http.post('/announcements/read-all'); },
 };
 
 export const events: Pick<IEventService, 'list'> = {
