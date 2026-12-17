@@ -37,6 +37,20 @@ export function ComplaintDetail({ id }: { id: string }) {
     } catch (e) { Alert.alert('Attachment', toApiError(e).message); }
   }
 
+  // Resolving or closing ends the conversation, so one stray tap shouldn't do it.
+  function changeStatus(status: ComplaintStatus) {
+    if (status === x.status) return;
+    if (status !== 'resolved' && status !== 'closed') { void update.run(x.id, { status }); return; }
+    Alert.alert(
+      status === 'closed' ? 'Close this complaint?' : 'Mark this complaint resolved?',
+      status === 'closed' ? 'Nobody can add comments to a closed complaint.' : 'You can change the status again later if needed.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: status === 'closed' ? 'Close' : 'Mark resolved', onPress: () => { void update.run(x.id, { status }); } },
+      ],
+    );
+  }
+
   async function send() {
     if (!body.trim()) return;
     if (await comment.run(x.id, body.trim(), staff && internal)) { setBody(''); setInternal(false); }
@@ -74,7 +88,7 @@ export function ComplaintDetail({ id }: { id: string }) {
         <Section title="Update status">
           <Notice error={update.error} />
           <Chips<ComplaintStatus> value={x.status} options={COMPLAINT_STATUSES}
-            onChange={(status) => { if (status !== x.status) void update.run(x.id, { status }); }} />
+            onChange={changeStatus} />
         </Section>
       )}
 
