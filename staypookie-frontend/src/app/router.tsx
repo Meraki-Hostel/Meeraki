@@ -38,7 +38,7 @@ const S = {
 };
 const Shared = {
   Notifications: lazyNamed(shared, 'NotificationsPage'), Profile: lazyNamed(shared, 'ProfilePage'), Help: lazyNamed(shared, 'HelpPage'),
-  Privacy: lazyNamed(shared, 'PrivacyPage'),
+  Privacy: lazyNamed(shared, 'PrivacyPage'), Terms: lazyNamed(shared, 'TermsPage'),
 };
 
 const page = (el: ReactNode) => <Suspense fallback={<PageSkeleton />}>{el}</Suspense>;
@@ -69,6 +69,7 @@ export function AppRoutes() {
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
       <Route path="/help" element={<PublicEntry><Shared.Help /></PublicEntry>} />
       <Route path="/privacy" element={<PublicEntry><Shared.Privacy /></PublicEntry>} />
+      <Route path="/terms" element={<PublicEntry><Shared.Terms /></PublicEntry>} />
 
       <Route element={<RequireAuth><AppShell /></RequireAuth>}>
         <Route path="/notifications" element={page(<Shared.Notifications />)} />
