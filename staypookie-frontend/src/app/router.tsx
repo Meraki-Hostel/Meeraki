@@ -36,21 +36,24 @@ const S = {
   Notices: lazyNamed(student, 'StudentNoticesPage'), Documents: lazyNamed(student, 'StudentDocumentsPage'), Feedback: lazyNamed(student, 'StudentFeedbackPage'),
   Emergency: lazyNamed(student, 'StudentEmergencyPage'),
 };
-const Shared = { Notifications: lazyNamed(shared, 'NotificationsPage'), Profile: lazyNamed(shared, 'ProfilePage'), Help: lazyNamed(shared, 'HelpPage') };
+const Shared = {
+  Notifications: lazyNamed(shared, 'NotificationsPage'), Profile: lazyNamed(shared, 'ProfilePage'), Help: lazyNamed(shared, 'HelpPage'),
+  Privacy: lazyNamed(shared, 'PrivacyPage'),
+};
 
 const page = (el: ReactNode) => <Suspense fallback={<PageSkeleton />}>{el}</Suspense>;
 /** A module without a backend renders "Not available yet" instead of its (demo-only) screen. */
 const gated = (feature: Feature, el: ReactNode) => (isAvailable(feature) ? page(el) : <NotAvailablePage feature={feature} />);
 
-/** /help is reachable signed-out (from the login page) and signed-in (inside the shell). */
-function HelpEntry() {
+/** Pages reachable signed-out (from the login page or the app) and signed-in (inside the shell): help and the legal pages. */
+function PublicEntry({ children }: { children: ReactNode }) {
   const { ready, user } = useSession();
   if (!ready) return <Splash />;
-  if (user) return <AppShell>{page(<Shared.Help />)}</AppShell>;
+  if (user) return <AppShell>{page(children)}</AppShell>;
   return (
     <div className="min-h-dvh bg-ivory">
       <header className="mx-auto flex h-16 max-w-5xl items-center px-6"><a href="/login" aria-label="Back to sign in"><BrandLogo /></a></header>
-      <main className="mx-auto max-w-5xl px-6 pb-16 pt-4">{page(<Shared.Help />)}</main>
+      <main className="mx-auto max-w-5xl px-6 pb-16 pt-4">{page(children)}</main>
     </div>
   );
 }
@@ -64,7 +67,8 @@ export function AppRoutes() {
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/invite/accept" element={<InviteAcceptPage />} />
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
-      <Route path="/help" element={<HelpEntry />} />
+      <Route path="/help" element={<PublicEntry><Shared.Help /></PublicEntry>} />
+      <Route path="/privacy" element={<PublicEntry><Shared.Privacy /></PublicEntry>} />
 
       <Route element={<RequireAuth><AppShell /></RequireAuth>}>
         <Route path="/notifications" element={page(<Shared.Notifications />)} />
