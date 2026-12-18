@@ -8,6 +8,7 @@ import { useUser } from '@/auth/session';
 import { Badge, Body, Button, Card, Chips, ErrorState, Field, Loading, Notice, Row, Screen, Section, Strong } from '@/components/ui';
 import { color, space } from '@/components/theme';
 import type { ComplaintStatus } from '@/contract/domain';
+import { AssignStaff } from '@/features/AssignStaff';
 import { useAction, useApi } from '@/hooks/api';
 import { dateTime, humanize } from '@/lib/format';
 import { COMPLAINT_STATUSES } from '@/lib/labels';
@@ -65,6 +66,8 @@ export function ComplaintDetail({ id }: { id: string }) {
           </Card>
         </Section>
       )}
+
+      {staff && x.status !== 'closed' && <AssignStaff complaint={x} />}
 
       {staff && (
         <Section title="Update status">
