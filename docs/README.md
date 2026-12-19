@@ -19,6 +19,7 @@ docs tell you *what*, *why*, and *what's left*.
 | [08-data-model.md](08-data-model.md) | Entities, glossary, API surface. |
 | [09-launch-checklist.md](09-launch-checklist.md) | Go-live checklist and dates. |
 | [10-mobile-app.md](10-mobile-app.md) | Mobile app (Expo, all roles): scope, API use, backend work, milestones. |
+| [11-deletion-requests.md](11-deletion-requests.md) | Account and data deletion requests: how they arrive and what the hostel does. |
 
 Companion docs at the **repo root** (read outside this planning context too):
 [`../spec.md`](../spec.md) (full product spec) and
