@@ -40,7 +40,7 @@ src/utils/               ApiError, respond.ok, asyncHandler, scope, money, ledge
 prisma/schema.prisma     models + enums; migrations/ committed
 ```
 
-24 modules are mounted: devices (mobile push) and app (public `/app/config` for the mobile app), auth, invitations, properties, rooms (+ beds), students, payments (+ charges, refunds), settings, analytics, uploads, misc (activity, notifications), and — all wired, none mocked — complaints, leave, visitors, maintenance, inventory, announcements, events, staff, feedback, documents, search, emergency.
+25 modules are mounted: devices (mobile push) and app (public `/app/config` for the mobile app), account (`POST /account/deletion-request`, see `docs/11-deletion-requests.md`), auth, invitations, properties, rooms (+ beds), students, payments (+ charges, refunds), settings, analytics, uploads, misc (activity, notifications), and — all wired, none mocked — complaints, leave, visitors, maintenance, inventory, announcements, events, staff, feedback, documents, search, emergency.
 
 ## Module recipe (follow auth/payments as examples)
 
