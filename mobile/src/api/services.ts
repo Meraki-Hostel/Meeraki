@@ -9,6 +9,7 @@ import type {
   InventoryView, LeaveInput, LeaveView, MaintenanceUpdate, MaintenanceView, ManagerOverview, OnlinePaymentResult,
   OwnerOverview, PaymentView, PropertyWithStats, RecordPaymentInput, RoomWithBeds, SessionInfo, StaffView,
   StockAdjustInput, StudentDetail, StudentListItem, StudentSelfUpdate, TrendPoint, VisitorInput, VisitorView, WalkInInput,
+  DeletionRequest,
 } from '@/contract/interfaces';
 import type {
   Announcement, Complaint, DocumentRecord, Feedback, InventoryItem, LeaveRequest, MaintenanceTicket, Notification,
@@ -43,6 +44,8 @@ export const auth = {
     await keepTokens(await http.post<LoginResponse>('/auth/change-password', { currentPassword, newPassword }));
   },
   updateProfile: (patch: { name?: string; phone?: string }) => http.patch<User>('/auth/profile', patch),
+  /** Residents and managers; an owner gets FORBIDDEN. Nothing is deleted straight away. */
+  requestAccountDeletion: () => http.post<DeletionRequest>('/account/deletion-request'),
 };
 
 export const app = {
