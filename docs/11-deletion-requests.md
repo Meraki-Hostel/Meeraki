@@ -24,19 +24,28 @@ There's no separate table: the request is the activity row plus the notification
 1. **Reply within 30 days.** The privacy policy promises it. Contact the person to confirm the request is theirs.
 2. **Settle money first.** Check for unpaid dues, a deposit to return, or a pending refund.
 3. **Move them out** if they still live there (manager → Students → the resident → Status actions → Mark moved out).
-   This frees the bed. It does **not** turn off their sign-in.
-4. **Ask the StayPookie team to remove the rest:** their sign-in, uploaded documents and profile details (phone,
-   address, guardian and emergency contacts, blood group). There's no screen for this yet (see below).
-5. **Keep what the hostel must keep:** rent charges, payments, receipts and refunds for its accounts, and the activity
-   log. The privacy policy tells the person these are kept.
+   This frees the bed, but it does **not** turn off their sign-in or remove any data.
+4. **Close the account** (owner → Properties → the hostel → Residents → **Close account**, shown for moved-out
+   residents). This is permanent and:
+   - turns off their sign-in, signs them out everywhere, and frees their email address;
+   - deletes their phone, date of birth, address, college, blood group, guardian and emergency contacts;
+   - deletes their uploaded documents and files (also from storage), complaints, leave, visitor and feedback records,
+     emergency alerts, notifications, and their phones' push tokens.
+5. **What stays:** their name and resident code, stay dates, every rent charge, payment, receipt and refund, and the
+   activity log. The privacy policy tells the person these are kept.
 6. **Tell the person it's done**, and what was kept and why.
 
+Pressing Close account twice is harmless: the second time nothing changes. A resident's date of birth shows as
+1970-01-01 after closing; that is only a stand-in, because the field can't be empty.
+
 For a manager's request the owner deactivates their staff record (Staff → Deactivate), which also turns off their
-sign-in, then asks the team to clear their details.
+sign-in. There's no "clear their details" action for staff yet (see below).
 
 ## Not built yet
 
-- Staff can't turn off a resident's sign-in, delete a resident's documents or clear their profile from the app, so
-  step 4 needs the StayPookie team. A "close this resident's account" action for owners would remove that step.
+- Closing is for residents. A manager's own phone and email are kept on their staff record after deactivating; the
+  StayPookie team removes them on request.
+- Closing doesn't reverse earlier things: an old activity-log line that names the resident, and staff notifications
+  that mention their name, stay as part of the hostel's records.
 - There's no StayPookie support email yet, so owners and anyone the hostel can't help have no direct address. Add one
   to the privacy policy when it exists.
