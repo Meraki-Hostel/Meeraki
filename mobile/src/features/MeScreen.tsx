@@ -50,8 +50,15 @@ export function MeScreen({ links = [], webNote }: { links?: MeLink[]; webNote?: 
           {WEB_URL ? (
             <Row title="Open StayPookie on the web" subtitle={webNote} icon="globe-outline" onPress={() => { void WebBrowser.openBrowserAsync(WEB_URL); }} />
           ) : null}
+          {WEB_URL ? (
+            <>
+              <Row title="Privacy policy" icon="shield-checkmark-outline" onPress={() => { void WebBrowser.openBrowserAsync(`${WEB_URL}/privacy`); }} />
+              <Row title="Terms of use" icon="document-text-outline" onPress={() => { void WebBrowser.openBrowserAsync(`${WEB_URL}/terms`); }} />
+            </>
+          ) : null}
           <Row title="Sign out" icon="log-out-outline" onPress={() => confirmSignOut(false)} />
           <Row title="Sign out everywhere" icon="exit-outline" onPress={() => confirmSignOut(true)} />
+          <Row title="Delete my account" subtitle="Ask your hostel to delete your account and data" icon="trash-outline" onPress={() => router.push('/account/delete')} />
         </Card>
       </Section>
       <Body muted style={{ textAlign: 'center', marginTop: space.md } as object}>
