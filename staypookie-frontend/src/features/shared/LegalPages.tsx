@@ -85,7 +85,7 @@ export function PrivacyPage() {
         your hostel is told straight away. You can also ask your hostel office in person.
       </p>
       <ul>
-        <li><strong>What is deleted:</strong> your sign-in, your profile and resident details, uploaded documents, your requests (complaints, leave, visitors, feedback) and your phone&apos;s notification token.</li>
+        <li><strong>What is deleted:</strong> your sign-in, your profile and resident details, uploaded documents, your requests (complaints, leave, visitors, feedback, emergency alerts), your notifications and your phone&apos;s notification token.</li>
         <li><strong>What the hostel may keep:</strong> rent charges, payments, receipts and refunds it needs for its accounts and the law, and its log of staff actions. These are kept only as long as needed.</li>
         <li><strong>How long it takes:</strong> the hostel replies within 30 days. Nothing is deleted before then, and you can keep using your account.</li>
         <li><strong>If you can&apos;t sign in:</strong> contact your hostel office and they will handle it the same way.</li>
