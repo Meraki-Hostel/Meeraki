@@ -10,15 +10,15 @@ import { deleteUpload } from "../uploads/upload.service.js";
 // receipt and refund, plus the activity log. Everything else about the person is
 // removed, matching what the privacy policy promises.
 
-/** Stand-in for a date of birth: the column is required, so a cleared profile holds this. */
-export const CLEARED_DOB = new Date("1970-01-01T00:00:00.000Z");
 /** The sign-in's email after closing: unique per user, and it frees the real address. */
 export const closedEmail = (userId) => `closed-${userId}@closed.invalid`;
 
-const CLEARED_PROFILE = {
-  email: "", phone: "", dob: CLEARED_DOB, college: "", course: "", address: "", bloodGroup: "",
+// The text columns are required, so a cleared profile holds "" there; the date of birth is simply absent.
+const cleared = () => ({
+  email: "", phone: "", dob: null, college: "", course: "", address: "", bloodGroup: "",
   guardianName: "", guardianRelation: "", guardianPhone: "", emergencyName: "", emergencyPhone: "",
-};
+  closedAt: new Date(),
+});
 
 export async function closeAccount(auth, id, actorName = "Owner") {
   requireRole(auth, "owner");
@@ -33,8 +33,7 @@ export async function closeAccount(auth, id, actorName = "Owner") {
     if (s.status !== "moved_out") throw conflict("Mark the resident as moved out before closing their account.");
     const user = await tx.user.findUnique({ where: { studentId: id } });
 
-    const alreadyClosed = s.dob.getTime() === CLEARED_DOB.getTime() && (!user || user.email === closedEmail(user.id));
-    if (alreadyClosed) return { alreadyClosed: true, requestsRemoved: 0, filesToRemove: [] };
+    if (s.closedAt) return { alreadyClosed: true, requestsRemoved: 0, filesToRemove: [] };
 
     // Files first (the rows that point at them go below), removed from storage after the commit.
     const filesToRemove = user ? await tx.upload.findMany({ where: { ownerUserId: user.id } }) : [];
@@ -48,7 +47,7 @@ export async function closeAccount(auth, id, actorName = "Owner") {
     ]);
     await tx.documentRecord.deleteMany({ where: { studentId: id } });
     await tx.invitation.deleteMany({ where: { studentId: id } });
-    await tx.studentProfile.update({ where: { id }, data: CLEARED_PROFILE });
+    await tx.studentProfile.update({ where: { id }, data: cleared() });
 
     if (user) {
       await tx.refreshToken.deleteMany({ where: { userId: user.id } });
