@@ -9,6 +9,7 @@ test.each([
   ['/manager/students/s-9', 'manager', '/manager/students/s-9'],
   ['/owner/properties/p-1', 'owner', '/owner/properties/p-1'],
   ['/manager/dashboard', 'manager', '/manager/today'],
+  ['/manager/feedback', 'manager', '/manager/feedback'],
   ['/owner/finance', 'owner', '/owner/finance'],
 ] as const)('%s for %s → %s', (link, role, to) => {
   expect(appRouteFor(link, role)).toBe(to);
@@ -21,6 +22,7 @@ test('web-only pages open the role home, not a dead end', () => {
 
 test("another role's link, unknown or missing links open the notifications list", () => {
   expect(appRouteFor('/manager/payments', 'student')).toBe(NOTIFICATIONS_ROUTE);
+  expect(appRouteFor('/manager/feedback', 'student')).toBe(NOTIFICATIONS_ROUTE);
   expect(appRouteFor('/student/something-new', 'student')).toBe(NOTIFICATIONS_ROUTE);
   expect(appRouteFor(undefined, 'owner')).toBe(NOTIFICATIONS_ROUTE);
   expect(appRouteFor('https://evil.example/x', 'owner')).toBe(NOTIFICATIONS_ROUTE);

@@ -14,6 +14,7 @@ export default function ManagerOperations() {
         <Row title="Maintenance" icon="hammer-outline" right={count(o.data?.openMaintenance)} onPress={() => router.push('/manager/maintenance')} />
         <Row title="Inventory" icon="cube-outline" right={count(o.data?.lowStock, 'bad')} onPress={() => router.push('/manager/inventory')} />
         <Row title="Announcements" icon="megaphone-outline" onPress={() => router.push('/manager/announcements')} />
+        <Row title="Feedback" icon="star-outline" onPress={() => router.push('/manager/feedback')} />
       </Card>
       <Section title="Residents & rooms">
         <Card>
