@@ -57,10 +57,10 @@ export function ComplaintDetail({ id }: { id: string }) {
       </Card>
 
       {(x.attachmentFiles ?? []).length > 0 && (
-        <Section title="Photos">
+        <Section title="Photos & videos">
           <Card>
             {(x.attachmentFiles ?? []).map((f) => (
-              <Row key={f.id} title={f.fileName} subtitle={`${f.sizeKb} KB`} icon="image-outline" onPress={() => { void openAttachment(f.id); }} />
+              <Row key={f.id} title={f.fileName} subtitle={`${f.sizeKb} KB`} icon={f.contentType?.startsWith('video/') ? 'videocam-outline' : 'image-outline'} onPress={() => { void openAttachment(f.id); }} />
             ))}
           </Card>
         </Section>
