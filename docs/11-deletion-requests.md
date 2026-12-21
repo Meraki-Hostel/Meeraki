@@ -35,8 +35,8 @@ There's no separate table: the request is the activity row plus the notification
    activity log. The privacy policy tells the person these are kept.
 6. **Tell the person it's done**, and what was kept and why.
 
-Pressing Close account twice is harmless: the second time nothing changes. A resident's date of birth shows as
-1970-01-01 after closing; that is only a stand-in, because the field can't be empty.
+Pressing Close account twice is harmless: the second time nothing changes. The profile records when it was closed
+(`closedAt`), the date of birth is empty, and a closed account can no longer be edited or have its status changed.
 
 For a manager's request the owner deactivates their staff record (Staff → Deactivate), which also turns off their
 sign-in. There's no "clear their details" action for staff yet (see below).
