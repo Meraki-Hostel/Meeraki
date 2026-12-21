@@ -8,7 +8,11 @@ export function LegalDoc({ title, updated, children }: { title: string; updated:
   // The page loads after the URL, so the browser can't jump to "#deletion" on its own (the app links there).
   const { hash } = useLocation();
   useEffect(() => {
-    if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+    if (!hash) return;
+    let id = hash.slice(1);
+    // A hand-typed or damaged link (like "#%E0%A4%A") must not crash the page: it just doesn't scroll.
+    try { id = decodeURIComponent(id); } catch { /* keep the raw text */ }
+    document.getElementById(id)?.scrollIntoView();
   }, [hash]);
 
   return (
