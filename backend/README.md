@@ -215,6 +215,8 @@ Any Node 20+ host (Render, Railway, Fly). Root directory `backend`.
 - Health check: `GET /ready`
 - Env: everything in `.env.example`, with `NODE_ENV=production`, real secrets,
   `CORS_ORIGINS` and `APP_URL` set to the deployed frontend.
+- Backups and restore (Neon history, what is not covered, how to rehearse):
+  [`docs/11-backups-and-restore.md`](../docs/11-backups-and-restore.md).
 
 ## Not included yet
 
