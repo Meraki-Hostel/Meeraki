@@ -47,6 +47,8 @@ export function PropertyDetailPage() {
   const staff = useQuery(async () => (HAS_STAFF ? services.staff.list({ propertyId }) : []), [propertyId]);
   const activity = useQuery(() => services.activity.list({ propertyId, limit: 25 }), [propertyId]);
   const confirm = useConfirm();
+  // Which resident's account is being closed, so only that row's button shows the spinner.
+  const [closingId, setClosingId] = useState<string | null>(null);
   const close = useMutation((id: string) => services.students.closeAccount(id), {
     success: (r) => (r.alreadyClosed ? 'This account was already closed.' : 'Account closed. Personal data and files were removed; payment records were kept.'),
   });
@@ -60,7 +62,10 @@ export function PropertyDetailPage() {
       </>,
       confirmLabel: 'Close account', tone: 'danger',
     });
-    if (ok) void close.run(r.id);
+    if (!ok) return;
+    setClosingId(r.id);
+    await close.run(r.id);
+    setClosingId(null);
   };
 
   if (q.error) return <ErrorState message={q.error} onRetry={q.reload} />;
@@ -79,7 +84,7 @@ export function PropertyDetailPage() {
       key: 'close', header: 'Account', align: 'right',
       cell: (r) => (r.status !== 'moved_out' ? null : r.dob === CLEARED_DOB
         ? <span className="text-xs text-dust">Closed</span>
-        : <Button size="sm" variant="ghost" loading={close.pending} onClick={() => void closeAccount(r)}>Close account</Button>),
+        : <Button size="sm" variant="ghost" loading={closingId === r.id} disabled={closingId !== null} onClick={() => void closeAccount(r)}>Close account</Button>),
     },
   ];
 
