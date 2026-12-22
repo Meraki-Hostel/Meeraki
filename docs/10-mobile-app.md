@@ -107,7 +107,7 @@ the web page in the browser.
 | Emergency alerts — acknowledge, resolve | Staff create / edit |
 | Record cash / UPI payment; send reminders | Activity log |
 | Maintenance tickets — update status, cost | |
-| Inventory — stock in / out | |
+| Inventory — add an item, stock in / out, stock history | |
 | Students & rooms — **read-only** lookup | |
 | Announcements — post | |
 

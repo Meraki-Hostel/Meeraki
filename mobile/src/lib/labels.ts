@@ -1,5 +1,5 @@
 import type {
-  AnnouncementCategory, ComplaintCategory, ComplaintStatus, DocumentType, FeedbackCategory, PaymentMethod, Priority,
+  AnnouncementCategory, ComplaintCategory, ComplaintStatus, DocumentType, FeedbackCategory, InventoryCategory, PaymentMethod, Priority,
 } from '@/contract/domain';
 import type { EmergencyType } from '@/contract/interfaces';
 
@@ -30,6 +30,11 @@ export const RECORD_METHODS: Opt<PaymentMethod> = [
 export const ANNOUNCEMENT_CATEGORIES: Opt<AnnouncementCategory> = [
   { value: 'general', label: 'General' }, { value: 'maintenance', label: 'Maintenance' }, { value: 'mess', label: 'Mess' },
   { value: 'event', label: 'Event' }, { value: 'urgent', label: 'Urgent' },
+];
+export const INVENTORY_CATEGORIES: Opt<InventoryCategory> = [
+  { value: 'linen', label: 'Linen' }, { value: 'furniture', label: 'Furniture' }, { value: 'kitchen', label: 'Kitchen' },
+  { value: 'cleaning', label: 'Cleaning' }, { value: 'electrical', label: 'Electrical' }, { value: 'stationery', label: 'Stationery' },
+  { value: 'safety', label: 'Safety' },
 ];
 export const DOCUMENT_LABELS: Record<DocumentType, string> = {
   id_proof: 'ID proof', admission_letter: 'Admission letter', photo: 'Photo', police_verification: 'Police verification',
