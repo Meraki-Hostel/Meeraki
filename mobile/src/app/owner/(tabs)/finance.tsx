@@ -6,11 +6,11 @@ import { useApi } from '@/hooks/api';
 import { date, humanize, inr, period } from '@/lib/format';
 import { METHOD_LABELS } from '@/lib/labels';
 
-type Tab = 'overdue' | 'payments';
+type Tab = 'overdue' | 'payments' | 'refunds';
 
 const PAGE_SIZE = 50;
 
-/** Owner money view: read-only on the phone. Refunds and charge changes are on the web. */
+/** Owner money view: read-only on the phone. Issuing refunds and changing charges are on the web. */
 export default function OwnerFinance() {
   const [propertyId, setPropertyId] = useState<string>('all');
   const [tab, setTab] = useState<Tab>('overdue');
@@ -20,10 +20,14 @@ export default function OwnerFinance() {
   const filter = propertyId === 'all' ? {} : { propertyId };
   const summary = useApi(['payments', 'summary', propertyId], () => payments.summary(filter));
   const overdue = useApi(['charges', 'overdue', propertyId], () => payments.listCharges({ ...filter, status: 'overdue' }), { enabled: tab === 'overdue' });
-  const recent = useApi(['payments', 'list', propertyId], () => payments.listPayments(filter), { enabled: tab === 'payments' });
+  // Refund rows carry no student name, so they are matched to payments by paymentId.
+  const needPayments = tab === 'payments' || tab === 'refunds';
+  const recent = useApi(['payments', 'list', propertyId], () => payments.listPayments(filter), { enabled: needPayments });
+  const refunds = useApi(['refunds', propertyId], () => payments.listRefunds(filter), { enabled: tab === 'refunds' });
+  const paymentById = new Map((recent.data ?? []).map((p) => [p.id, p]));
 
   return (
-    <Screen onRefresh={() => { summary.refetch(); overdue.refetch(); recent.refetch(); }} refreshing={summary.refreshing}>
+    <Screen onRefresh={() => { summary.refetch(); overdue.refetch(); recent.refetch(); refunds.refetch(); }} refreshing={summary.refreshing}>
       {(props.data ?? []).length > 1 && (
         <Chips<string> value={propertyId} onChange={changeProperty}
           options={[{ value: 'all', label: 'All properties' }, ...(props.data ?? []).map((p) => ({ value: p.id, label: p.name }))]} />
@@ -38,7 +42,7 @@ export default function OwnerFinance() {
       )}
 
       <Section title="Details">
-        <Chips<Tab> value={tab} onChange={setTab} options={[{ value: 'overdue', label: 'Overdue' }, { value: 'payments', label: 'Payments' }]} />
+        <Chips<Tab> value={tab} onChange={setTab} options={[{ value: 'overdue', label: 'Overdue' }, { value: 'payments', label: 'Payments' }, { value: 'refunds', label: 'Refunds' }]} />
         {tab === 'overdue' ? (
           overdue.loading ? <Loading /> : overdue.error ? <ErrorState error={overdue.error} onRetry={overdue.refetch} /> : (overdue.data ?? []).length === 0 ? (
             <Empty title="Nothing overdue" icon="checkmark-circle-outline" />
@@ -51,6 +55,23 @@ export default function OwnerFinance() {
               <Body muted>{c.propertyName}{c.roomNumber ? ` · Room ${c.roomNumber}` : ''} · {humanize(c.kind ?? 'rent')} {period(c.period)} · due {date(c.dueDate)}</Body>
             </Card>
           ))
+        ) : tab === 'refunds' ? (
+          refunds.loading || recent.loading ? <Loading /> : refunds.error ? <ErrorState error={refunds.error} onRetry={refunds.refetch} /> : (refunds.data ?? []).length === 0 ? (
+            <Empty title="No refunds" />
+          ) : (refunds.data ?? []).map((r) => {
+            const pay = paymentById.get(r.paymentId);
+            return (
+              <Card key={r.id}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <Strong>{pay?.studentName ?? r.refundNo}</Strong>
+                  <Strong>{inr(r.amount)}</Strong>
+                </View>
+                <Body muted>{pay ? `${pay.propertyName} · ` : ''}{r.refundNo} · {date(r.createdAt)}</Body>
+                <Body>{r.reason}</Body>
+                <Badge label={r.status} />
+              </Card>
+            );
+          })
         ) : (
           recent.loading ? <Loading /> : recent.error ? <ErrorState error={recent.error} onRetry={recent.refetch} /> : (recent.data ?? []).length === 0 ? (
             <Empty title="No payments yet" />
