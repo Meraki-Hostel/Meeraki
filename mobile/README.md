@@ -33,6 +33,8 @@ npm run verify     # contract up to date + typecheck + lint + unit tests
 
 Then click through the affected role on a real phone against a local API.
 
+**On Windows:** this works with the default `core.autocrlf=true`. The contract check ignores line endings, and `.gitattributes` keeps the contract files LF on every OS, so `sync:contract` doesn't show up as a change to every line.
+
 ## What's in the app
 
 | Role | Screens |
