@@ -141,16 +141,18 @@ export const feedback: Pick<IFeedbackService, 'mine' | 'submit'> = {
   submit: (input: FeedbackInput) => http.post<Feedback>('/feedback', input),
 };
 
-export const documents: Pick<IDocumentService, 'mine' | 'fileUrl' | 'remove'> & {
+export const documents: Pick<IDocumentService, 'mine' | 'forStudent' | 'review' | 'fileUrl' | 'remove'> & {
   upload(docId: string, file: LocalFile): Promise<DocumentRecord>;
 } = {
   mine: () => http.get<DocumentRecord[]>('/documents/mine'),
+  forStudent: (studentId) => http.get<DocumentRecord[]>('/documents', { studentId }),
   async upload(docId, file) {
     const uploadId = await uploadFile('document', file);
     return http.post<DocumentRecord>(`/documents/${docId}/upload`, { uploadId });
   },
   remove: (docId) => http.post<DocumentRecord>(`/documents/${docId}/remove`),
   fileUrl: async (docId) => (await http.get<{ url: string }>(`/documents/${docId}/file`)).url,
+  review: (docId, decision, note) => http.post<DocumentRecord>(`/documents/${docId}/review`, { decision, note }),
 };
 
 export const emergency: IEmergencyService = {
