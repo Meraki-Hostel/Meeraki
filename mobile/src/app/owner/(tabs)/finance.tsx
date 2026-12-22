@@ -1,18 +1,22 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { payments, properties } from '@/api/services';
-import { Badge, Body, Card, Chips, Empty, ErrorState, Loading, Screen, Section, Stat, StatGrid, Strong } from '@/components/ui';
+import { Badge, Body, Button, Card, Chips, Empty, ErrorState, Loading, Screen, Section, Stat, StatGrid, Strong } from '@/components/ui';
 import { useApi } from '@/hooks/api';
 import { date, humanize, inr, period } from '@/lib/format';
 import { METHOD_LABELS } from '@/lib/labels';
 
 type Tab = 'overdue' | 'payments';
 
+const PAGE_SIZE = 50;
+
 /** Owner money view: read-only on the phone. Refunds and charge changes are on the web. */
 export default function OwnerFinance() {
   const [propertyId, setPropertyId] = useState<string>('all');
   const [tab, setTab] = useState<Tab>('overdue');
+  const [shown, setShown] = useState(PAGE_SIZE);
   const props = useApi(['properties'], () => properties.list());
+  const changeProperty = (id: string) => { setPropertyId(id); setShown(PAGE_SIZE); };
   const filter = propertyId === 'all' ? {} : { propertyId };
   const summary = useApi(['payments', 'summary', propertyId], () => payments.summary(filter));
   const overdue = useApi(['charges', 'overdue', propertyId], () => payments.listCharges({ ...filter, status: 'overdue' }), { enabled: tab === 'overdue' });
@@ -21,7 +25,7 @@ export default function OwnerFinance() {
   return (
     <Screen onRefresh={() => { summary.refetch(); overdue.refetch(); recent.refetch(); }} refreshing={summary.refreshing}>
       {(props.data ?? []).length > 1 && (
-        <Chips<string> value={propertyId} onChange={setPropertyId}
+        <Chips<string> value={propertyId} onChange={changeProperty}
           options={[{ value: 'all', label: 'All properties' }, ...(props.data ?? []).map((p) => ({ value: p.id, label: p.name }))]} />
       )}
       {summary.error ? <ErrorState error={summary.error} onRetry={summary.refetch} /> : summary.data && (
@@ -50,16 +54,24 @@ export default function OwnerFinance() {
         ) : (
           recent.loading ? <Loading /> : recent.error ? <ErrorState error={recent.error} onRetry={recent.refetch} /> : (recent.data ?? []).length === 0 ? (
             <Empty title="No payments yet" />
-          ) : (recent.data ?? []).slice(0, 50).map((p) => (
-            <Card key={p.id}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Strong>{p.studentName}</Strong>
-                <Strong>{inr(p.amount)}</Strong>
-              </View>
-              <Body muted>{p.propertyName} · {METHOD_LABELS[p.method] ?? p.method} · {date(p.paidOn)}</Body>
-              {p.status === 'simulated' && <Badge label="Test payment" tone="warn" />}
-            </Card>
-          ))
+          ) : (
+            <>
+              <Body muted>Showing {Math.min(shown, recent.data?.length ?? 0)} of {recent.data?.length ?? 0}</Body>
+              {(recent.data ?? []).slice(0, shown).map((p) => (
+                <Card key={p.id}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                    <Strong>{p.studentName}</Strong>
+                    <Strong>{inr(p.amount)}</Strong>
+                  </View>
+                  <Body muted>{p.propertyName} · {METHOD_LABELS[p.method] ?? p.method} · {date(p.paidOn)}</Body>
+                  {p.status === 'simulated' && <Badge label="Test payment" tone="warn" />}
+                </Card>
+              ))}
+              {(recent.data?.length ?? 0) > shown && (
+                <Button title="Load more" variant="secondary" onPress={() => setShown((n) => n + PAGE_SIZE)} />
+              )}
+            </>
+          )
         )}
       </Section>
     </Screen>
