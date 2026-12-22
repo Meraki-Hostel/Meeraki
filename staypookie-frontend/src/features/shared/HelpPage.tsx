@@ -13,7 +13,7 @@ const FAQ: Record<Role | 'all', Array<[string, string]>> = {
   ],
   owner: [['How do I add a property?', 'Go to Properties → Add property. It appears on the dashboard and list right after you save.'], ['Where is portfolio revenue?', 'Finance shows the ledger and collections for each month, with CSV export.']],
   manager: [['How do I move a student to another bed?', 'Open Rooms & beds, click an occupied bed and choose “Transfer”, or use Transfer on the student profile. Only available beds can be selected.'], ['How do I record cash rent?', 'Payments → Record payment. Pick the due, enter the amount and method. A receipt is generated automatically.']],
-  student: [['How do I pay rent?', 'Pay at the hostel office and the manager will record it; your receipt then appears under Rent & receipts. Online payment is shown only when your hostel has set it up.']],
+  student: [['How do I pay rent?', 'Pay at the hostel office and the manager will record it; your receipt then appears under Rent & receipts. Online payment is shown only when your hostel has set it up.'], ['How do I get a copy of my data?', 'Open My profile and click “Download my data”. You get one file with your profile, stay, rent and payments, complaints, leave, visitors, feedback and the list of your documents. You can also ask your hostel office.']],
 };
 
 export function HelpPage() {
