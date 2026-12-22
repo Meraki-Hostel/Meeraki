@@ -7,9 +7,9 @@ import type { Role } from '@/types/domain';
 
 const FAQ: Record<Role | 'all', Array<[string, string]>> = {
   all: [
-    ['I can’t sign in', 'Check you picked the right tab (Owner, Manager or Student). If you forgot your password, ask your hostel office to reset it: password reset by email or SMS isn’t set up yet.'],
-    ['Why are some sections missing?', 'Complaints, leave, visitors, notices, documents and a few other sections are still being connected to the server. They appear in the menu as soon as they work for real.'],
-    ['Are messages sent by SMS or email?', 'Not yet. Payment confirmations and rent reminders appear in the app under the bell icon only.'],
+    ['I can’t sign in', 'Check you picked the right tab (Owner, Manager or Student). If you forgot your password, use “Forgot password?” on the sign-in page to get a reset link by email, or ask your hostel office.'],
+    ['I can’t find a section', 'The menu shows what your role can use. Students see their own stay, rent and requests; managers see their hostel; owners see every hostel. If something you need is missing, ask your hostel office.'],
+    ['Are messages sent by SMS or email?', 'Updates appear in the app under the bell icon. If Email digest is on in your Profile, you also get one email a week listing anything you haven’t read. There are no SMS messages.'],
   ],
   owner: [['How do I add a property?', 'Go to Properties → Add property. It appears on the dashboard and list right after you save.'], ['Where is portfolio revenue?', 'Finance shows the ledger and collections for each month, with CSV export.']],
   manager: [['How do I move a student to another bed?', 'Open Rooms & beds, click an occupied bed and choose “Transfer”, or use Transfer on the student profile. Only available beds can be selected.'], ['How do I record cash rent?', 'Payments → Record payment. Pick the due, enter the amount and method. A receipt is generated automatically.']],
