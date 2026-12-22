@@ -30,11 +30,20 @@ re-argue settled questions.
 
 ---
 
-### D-0003 — Local dev shouldn't use the live database _(OPEN)_
+### D-0003 — Local dev shouldn't use the live database _(PROPOSED, needs Pawan's OK)_
 
-- **Context:** `backend/.env` has `NODE_ENV=production`, pointing at the live Neon DB — running locally reads/writes real data.
+- **Context:** `backend/.env` has `NODE_ENV=production`, pointing at the live Neon DB — running locally reads/writes real data. Testing against it left demo/test accounts with public passwords on the live site (#75).
 - **Options:** (a) separate Neon dev branch, (b) local Postgres via `backend/scripts/test-db.sh`, (c) accept it and be careful.
-- **Recommendation:** (a) — closest to prod, zero local setup, Neon branching is cheap/instant.
+- **Proposal:** (a) for day-to-day dev, (b) for automated tests (already enforced), never the live DB from a laptop:
+
+  | Where | `DATABASE_URL` points at | `NODE_ENV` |
+  | --- | --- | --- |
+  | Production API (Render) | Neon `main` branch | `production` |
+  | Local dev (`npm run dev`, seeds, scripts) | Neon `dev` branch, one per person if wanted | `development` |
+  | Automated tests | local `*_test` database (`npm run test:db:up`); the harness refuses anything else | `test` |
+
+  Only Pawan (or whoever holds the Neon admin login) keeps the production URL, and anything run against it (migrations, `db:seed:prod`, clean-up scripts) needs the team's OK first, as the repo rules already say.
+- **Backstop (#75):** on production the API refuses sign-in for demo/test accounts (`@demo.com` seed logins, any `@*.test` address) and logs a warning at startup if any still exist. `node backend/scripts/list-demo-data.mjs --yes` lists them read-only for review.
 - **Decision:** pending Pawan.
 
 ---
@@ -63,4 +72,4 @@ _New entry template:_
 - **Consequence:** what it means going forward
 ```
 
-_Last reviewed: 2026-11-13_
+_Last reviewed: 2026-12-22_

@@ -80,6 +80,9 @@ export const env = {
   jobs: {
     enabled: process.env.JOBS_ENABLED ? process.env.JOBS_ENABLED === "true" : nodeEnv !== "test",
   },
+  // Demo and test accounts (utils/demoAccounts.js) have public passwords, so they
+  // can never sign in on production. Deliberately not configurable.
+  blockDemoAccounts: nodeEnv === "production",
 };
 export const isProd = env.nodeEnv === "production";
 
