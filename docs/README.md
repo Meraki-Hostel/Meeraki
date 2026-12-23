@@ -19,6 +19,7 @@ docs tell you *what*, *why*, and *what's left*.
 | [08-data-model.md](08-data-model.md) | Entities, glossary, API surface. |
 | [09-launch-checklist.md](09-launch-checklist.md) | Go-live checklist and dates. |
 | [10-mobile-app.md](10-mobile-app.md) | Mobile app (Expo, all roles): scope, API use, backend work, milestones. |
+| [12-accounts-and-access.md](12-accounts-and-access.md) | Outside services, DNS, who owns each account and who else has access. |
 
 Companion docs at the **repo root** (read outside this planning context too):
 [`../spec.md`](../spec.md) (full product spec) and
