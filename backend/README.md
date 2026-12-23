@@ -91,12 +91,54 @@ as captured, for that order and the exact amount, is credited. A mismatch is
 flagged for staff; paying a due that staff settled meanwhile is credited and
 flagged for a refund decision.
 
-### Email (Resend)
+### Email delivery (Resend)
 
 Set `MAIL_MODE=resend`, `RESEND_API_KEY` and a `MAIL_FROM` on a domain verified
 in Resend, plus `APP_URL` (links in emails point to the web app). With email
 disabled, password reset answers "not set up", and invitation links are still
 returned to the admin who created them so they can be shared another way.
+In production the API refuses to start with `MAIL_MODE=resend` if `MAIL_FROM`
+still uses a placeholder domain (`.local`, `.example`, `example.com`).
+
+Setup, once per sending domain:
+
+1. Resend dashboard → Domains → Add domain. Use a subdomain you own, e.g.
+   `mail.yourdomain.com`, so it doesn't touch the mailboxes on the main domain.
+2. Resend shows DNS records (SPF as a `TXT`/`MX` pair, DKIM as a `TXT`). Add them
+   exactly as shown at your DNS host, then click Verify (can take minutes to hours).
+   Without SPF and DKIM, mail goes to spam or is rejected.
+3. Optional but recommended: add a DMARC record, `TXT _dmarc.yourdomain.com` =
+   `v=DMARC1; p=none; rua=mailto:you@yourdomain.com`.
+4. Resend → API Keys → create a key with "Sending access" for that domain.
+5. On the API host set `MAIL_MODE=resend`, `RESEND_API_KEY=re_...`,
+   `MAIL_FROM="StayPookie <no-reply@mail.yourdomain.com>"` (same domain as step 1)
+   and `APP_URL=https://your-frontend`. Redeploy.
+
+Check it worked (use a real Gmail address):
+
+- Request a password reset from the login page: the mail must arrive in the
+  **inbox**, not spam, and the reset link must open the reset page.
+- As an owner, send an invitation to the same address: the mail must arrive in
+  the inbox and the link must open the sign-up page.
+- In Gmail, "Show original" should read `SPF: PASS`, `DKIM: PASS` and `DMARC: PASS`.
+  Resend → Emails shows delivered / bounced per message.
+
+### Staying awake
+
+Free API hosts (e.g. Render's free web service) sleep after about 15 minutes
+without traffic, and the first visitor then waits 30–50 seconds. Two fixes:
+
+- **Paid always-on instance** (e.g. Render Starter). Most reliable; costs money.
+- **Free uptime monitor** (default). UptimeRobot, Better Stack or cron-job.org
+  request `GET https://<your-api-host>/health` every 5 minutes (the interval must
+  stay under the host's idle limit) and alert by email when it fails.
+
+Ping `/health`, not `/ready`: `/health` never touches the database, so the
+pings keep the API warm without keeping the Neon database awake and billing
+compute. Use `/ready` only if you also want an alert when the database is down
+(the first call after Neon idles will be slow). A monitor can only keep the API
+awake; if `JOBS_ENABLED=false` the scheduled jobs still need an external cron
+(see "Scheduled jobs"). Note the exact health path is `/health` (not under `/api/v1`).
 
 ### Cloudflare R2 (file storage)
 
