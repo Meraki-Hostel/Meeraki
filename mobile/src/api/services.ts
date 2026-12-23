@@ -11,7 +11,7 @@ import type {
   StockAdjustInput, StudentDetail, StudentListItem, StudentSelfUpdate, TrendPoint, VisitorInput, VisitorView, WalkInInput,
 } from '@/contract/interfaces';
 import type {
-  Announcement, Complaint, DocumentRecord, Feedback, InventoryItem, LeaveRequest, MaintenanceTicket, Notification,
+  Announcement, Complaint, DocumentRecord, Feedback, HostelEvent, InventoryItem, LeaveRequest, MaintenanceTicket, Notification,
   Payment, PendingOnlinePayment, Receipt, Role, StudentProfile, User, VisitorRequest,
 } from '@/contract/domain';
 import type { AppConfig, DeviceRegistration, DeviceView, LocalFile, MobileComplaintInput } from '@/contract/mobile';
@@ -129,8 +129,11 @@ export const announcements: Pick<IAnnouncementService, 'list' | 'create' | 'mark
   markAllRead: async () => { await http.post('/announcements/read-all'); },
 };
 
-export const events: Pick<IEventService, 'list'> = {
+export const events: Pick<IEventService, 'list' | 'create' | 'update' | 'setStatus'> = {
   list: (filters = {}) => http.get<EventView[]>('/events', filters),
+  create: (input) => http.post<HostelEvent>('/events', input),
+  update: (id, input) => http.patch<HostelEvent>(`/events/${id}`, input),
+  setStatus: (id, status) => http.patch<HostelEvent>(`/events/${id}/status`, { status }),
 };
 
 export const staff: Pick<IStaffService, 'list'> = {
