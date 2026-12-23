@@ -1,8 +1,7 @@
 # 01 — Vision & Target
 
-> **For review.** Business calls — exact launch specifics, pricing, first
-> hostel — are marked **[review]**. Everything else matches how the app works
-> today.
+> Matches how the app works today. Business calls still open (the launch
+> date) live in [09-launch-checklist.md](09-launch-checklist.md).
 
 ## What StayPookie is
 
@@ -25,9 +24,9 @@ online and reconciled automatically, and daily requests (complaints, leave,
 visitors) are handled in one place that works on a phone.
 
 - **Market:** small-to-mid Indian hostels/PGs (one owner, one or a few buildings).
-- **First pilot [review]:** **CV Raman** hostel — seeded as the first owner in `backend/.env`.
+- **First customers:** several real hostels already use StayPookie in production, each with its own owner account. ("CV Raman" in seed data is a test hostel, not a customer.)
 - **Why pay for it:** one dashboard replacing rent-register + WhatsApp + cash-book, with online rent collection as the headline feature.
-- **Launch:** public go-live **11 Nov 2026, 1 PM IST**, team cutoff **10 Nov, 11:59 PM IST**. Every module is built; what's left is deploy + verify — see [09-launch-checklist.md](09-launch-checklist.md).
+- **Launch:** the 11 Nov 2026 date has passed; the new public go-live date is to be agreed. Every module is built; what's left is deploy + verify — see [09-launch-checklist.md](09-launch-checklist.md).
 
 ## Status
 
@@ -56,4 +55,4 @@ No accounting/GST/payroll · no multi-language (English
 first) · not a marketplace — we manage existing hostels, not help students
 find them.
 
-_Last reviewed: 2026-11-13_
+_Last reviewed: 2026-12-23_
