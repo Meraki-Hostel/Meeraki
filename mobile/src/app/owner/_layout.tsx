@@ -12,6 +12,7 @@ export default function OwnerLayout() {
       <Stack.Screen name="properties/[id]" options={{ title: 'Property' }} />
       <Stack.Screen name="staff" options={{ title: 'Staff' }} />
       <Stack.Screen name="events" options={{ title: 'Events' }} />
+      <Stack.Screen name="inventory" options={{ title: 'Inventory' }} />
     </Stack>
   );
 }

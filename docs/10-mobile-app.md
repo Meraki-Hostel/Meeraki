@@ -108,7 +108,7 @@ the web page in the browser.
 | Record cash / UPI payment; send reminders | Activity log |
 | Maintenance tickets — update status, cost | |
 | Inventory — stock in / out | |
-| Students & rooms — **read-only** lookup | |
+| Students & rooms — **read-only** lookup; verify or reject documents | |
 | Announcements — post | |
 
 ### Owner — overview on the go
