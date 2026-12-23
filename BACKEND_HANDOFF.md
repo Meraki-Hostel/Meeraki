@@ -157,6 +157,9 @@ Before merging any PR that adds a Prisma migration, **back up the production
 Neon database (create a branch in the Neon dashboard) first** — the next
 deploy applies that migration automatically via `prisma migrate deploy`.
 
+What a Neon restore covers and doesn't, and how to rehearse one safely:
+[`docs/11-backups-and-restore.md`](docs/11-backups-and-restore.md).
+
 ## Not included yet
 
 - Two-step sign-in (OTP): the setting is stored but not enforced.

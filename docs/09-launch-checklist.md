@@ -13,6 +13,10 @@ Everything is built (PR #35 landed all 22 modules). What's left is
 - [ ] **Hosting accounts** — frontend (Netlify/Vercel), backend (Render/Railway/Fly). Create or share access.
 - [ ] **Domain/DNS** → the two deployments.
 - [ ] **Production DB** — confirm the live Neon DB is launch-ready, no leftover test rows. Decide D-0003 so testing stops writing to prod.
+- [ ] **Backups — confirm the plan** — the authorized Neon project administrator confirms the Neon plan, the configured history window and the snapshot setup (manual snapshots, scheduled snapshots, retention, latest snapshot) in the console and records them in [11-backups-and-restore.md](11-backups-and-restore.md). Decide `pg_dump` ([D-0007](06-decisions.md)) after that.
+- [ ] **Backups — confirm the procedure and owner** — the restore procedure is reviewed, and the responsible administrator and the backend maintainer are named (people to be confirmed).
+- [ ] **Backups — restore rehearsal** — an approved rehearsal on a separate inspection branch created from past data (read-only checks, no app run against it).
+- [ ] **Backups — record the outcome** — the rehearsal result is written in the log in [11-backups-and-restore.md](11-backups-and-restore.md).
 - [ ] **First owner** — confirm the real org/owner, set a strong password, remove the seed owner env vars after.
 - [ ] **Review the docs** — the `[review]` lines in [01-vision.md](01-vision.md).
 
@@ -39,4 +43,4 @@ Everything is built (PR #35 landed all 22 modules). What's left is
 three keys · live keys require live mode explicitly enabled · JWT secrets
 ≥32 chars, not placeholders, distinct · `CORS_ORIGINS` set and not `*`.
 
-_Last reviewed: 2026-11-08_
+_Last reviewed: 2026-12-21_
