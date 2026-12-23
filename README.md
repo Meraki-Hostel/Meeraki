@@ -54,6 +54,10 @@ maintenance, inventory, staff, notices, events, feedback, documents (Cloudflare
 R2), emergency alerts, analytics, settings, plans and search. See
 `backend/README.md` for setup, configuration and the endpoint list.
 
+## Launch status
+
+What is done and what is still open before go-live: [docs/09-launch-checklist.md](docs/09-launch-checklist.md).
+
 ## Working in this repo
 
 - `main` is always deployable. Branch per change (`feat/…`, `fix/…`) and open a PR.
