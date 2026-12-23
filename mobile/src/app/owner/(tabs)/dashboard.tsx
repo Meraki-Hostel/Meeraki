@@ -1,16 +1,36 @@
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { analytics } from '@/api/services';
-import { Body, Card, ErrorState, Loading, Row, Screen, Section, Stat, StatGrid } from '@/components/ui';
+import { Body, Card, Chips, ErrorState, Loading, Row, Screen, Section, Stat, StatGrid } from '@/components/ui';
 import { color, radius, space } from '@/components/theme';
 import { useApi } from '@/hooks/api';
 import { inr } from '@/lib/format';
+import { DEFAULT_TREND_MONTHS, TREND_MONTHS, trendFilters, trendQueryKey, trendTitle } from '@/lib/trends';
 
 export default function OwnerDashboard() {
   const router = useRouter();
+  // The chart's range and property live in screen state only; the figures above and the property list stay portfolio-wide.
+  const [months, setMonths] = useState<number>(DEFAULT_TREND_MONTHS);
+  const [propertyId, setPropertyId] = useState('');
   const o = useApi(['analytics', 'owner'], () => analytics.ownerOverview());
-  const trends = useApi(['analytics', 'trends', 6], () => analytics.trends({ months: 6 }));
   const props = useApi(['analytics', 'comparison'], analytics.propertyComparison);
+  const hostels = props.data ?? [];
+
+  // Tabs stay mounted when you switch away, so reset the selection when this screen loses focus.
+  useFocusEffect(useCallback(() => () => {
+    setMonths(DEFAULT_TREND_MONTHS);
+    setPropertyId('');
+  }, []));
+
+  // If the chosen property is gone from the latest list, clear it. Only once the list has loaded.
+  // Adjusting state during render (guarded, so it settles after one extra pass) is React's
+  // recommended way to reset state that depends on fetched data; no effect is needed.
+  const propertyGone = !!propertyId && !!props.data && !props.data.some((p) => p.id === propertyId);
+  if (propertyGone) setPropertyId('');
+  // Within this pass, never query or highlight a property that no longer exists.
+  const selected = propertyGone ? '' : propertyId;
+  const trends = useApi(trendQueryKey(months, selected), () => analytics.trends(trendFilters(months, selected)));
 
   if (o.loading) return <Loading />;
   if (o.error || !o.data) return <Screen><ErrorState error={o.error} onRetry={o.refetch} /></Screen>;
@@ -31,8 +51,16 @@ export default function OwnerDashboard() {
         {d.collection.collectionPct}% of {inr(d.collection.expected)} collected ({delta >= 0 ? '+' : ''}{delta} pts vs last month) · {d.occupiedBeds}/{d.beds} beds · {d.activeProperties} active properties
       </Body>
 
-      {points.length > 0 && (
-        <Section title="Collected vs expected · 6 months">
+      <Section title={trendTitle(months)}>
+        <Chips<string> label="Period" value={String(months)} onChange={(v) => setMonths(Number(v))}
+          options={TREND_MONTHS.map((m) => ({ value: String(m), label: `${m} months` }))} />
+        {hostels.length > 1 && (
+          <Chips<string> label="Property" value={selected} onChange={setPropertyId}
+            options={[{ value: '', label: 'All properties' }, ...hostels.map((p) => ({ value: p.id, label: p.name }))]} />
+        )}
+        {trends.loading ? <Loading /> : trends.error ? <ErrorState error={trends.error} onRetry={trends.refetch} /> : points.length === 0 ? (
+          <Body muted>No data for this selection.</Body>
+        ) : (
           <Card>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 140, gap: space.sm }}
               accessibilityLabel={points.map((p) => `${p.label}: ${inr(p.collected)} of ${inr(p.expected)}`).join('; ')}>
@@ -45,10 +73,12 @@ export default function OwnerDashboard() {
                 </View>
               ))}
             </View>
-            <Body muted style={{ marginTop: space.sm } as object}>Dark: collected · light: expected</Body>
+            <Body muted style={{ marginTop: space.sm } as object}>
+              Dark: collected · light: expected{selected ? ` · ${hostels.find((p) => p.id === selected)?.name ?? ''}` : ''}
+            </Body>
           </Card>
-        </Section>
-      )}
+        )}
+      </Section>
 
       <Section title="Properties">
         {props.error ? <ErrorState error={props.error} onRetry={props.refetch} /> : (
