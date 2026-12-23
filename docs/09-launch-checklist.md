@@ -16,11 +16,11 @@ All 22 modules are built (PR #35). What is left is **deploying, verifying and th
 
 ## Accounts, hosting, database
 
-- [ ] **Hosting accounts and domain** — the API is on Render and the web app at `app.staypookie.com` (per `mobile/eas.json`), but access sharing and DNS ownership are not written down anywhere. Needs an issue · Owner: Pawan · Target: TBD
+- [ ] **Hosting accounts and domain** — the API is on Render and the web app at `app.staypookie.com` (per `mobile/eas.json`), but access sharing and DNS ownership are not written down anywhere. #119 · Owner: Pawan · Target: TBD
 - [ ] **Production DB is launch-ready** — no leftover test rows, and D-0003 decided (separate Neon branch for testing). Demo and test logins blocked in production: PR #112 · #75 · Owner: Neeraj-NP · Target: TBD
-- [ ] **First owner** — confirm the real organization and owner, set a strong password, remove the seed owner env vars. Needs an issue · Owner: Pawan · Target: TBD
-- [ ] **Production env and migrations** — prod env vars set (see "Boot-time guards" below), `npm run prisma:deploy` and the production seed run. Needs an issue to confirm · Owner: Pawan · Target: TBD
-- [ ] **Review the docs** — the `[review]` lines in [01-vision.md](01-vision.md). Needs an issue · Owner: Pawan · Target: TBD
+- [ ] **First owner** — confirm the real organization and owner, set a strong password, remove the seed owner env vars. #120 · Owner: Pawan · Target: TBD
+- [ ] **Production env and migrations** — prod env vars set (see "Boot-time guards" below), `npm run prisma:deploy` and the production seed run. #121 · Owner: Pawan · Target: TBD
+- [ ] **Review the docs** — the `[review]` lines in [01-vision.md](01-vision.md). #122 · Owner: Pawan · Target: TBD
 
 ## Reliability
 
