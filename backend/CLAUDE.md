@@ -65,6 +65,7 @@ prisma/schema.prisma     models + enums; migrations/ committed
 - Payments: amounts are computed server-side; paid state comes only from either `/payments/verify` (Checkout signature verified, then fetched from Razorpay's API) or the signature-verified, idempotent webhook (`POST /payments/webhook`, needs the exact raw body) — never from the client's word alone.
 - Routers mounted at `/` (rooms, payments, misc) authenticate only their own path prefixes (`r.use(["/rooms", "/beds"], authenticate)`); a bare `r.use(authenticate)` there would also catch every unknown URL and public route.
 - The access token carries only `sub` and `role`; `authenticate` reads role, property and student from the database on every request.
+- **zod and `npm audit`.** Audit reports `zod@3.25.x` as high (GHSA-mrhx-c7xc-m3w5, memory exhaustion in Zod **4**'s array parser) and offers only a major upgrade. It does not affect us: every file imports `"zod"`, which is the Zod 3 API; the Zod 4 code ships inside the same package under `zod/v4` but is never loaded. `test/zod-version.test.js` fails if any file imports a `zod/...` path or if `"zod"` stops being the Zod 3 implementation, so the question comes back as soon as someone moves to Zod 4. When that happens, upgrade `zod` to 4.6.6 or newer first, and give every array schema a `.max()`.
 
 ## Payments
 
