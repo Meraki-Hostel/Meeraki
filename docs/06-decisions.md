@@ -43,7 +43,7 @@ re-argue settled questions.
   | Automated tests | local `*_test` database (`npm run test:db:up`); the harness refuses anything else | `test` |
 
   Only Pawan (or whoever holds the Neon admin login) keeps the production URL, and anything run against it (migrations, `db:seed:prod`, clean-up scripts) needs the team's OK first, as the repo rules already say.
-- **Backstop (#75):** on production the API refuses sign-in for demo/test accounts (`@demo.com` seed logins, any `@*.test` address) and logs a warning at startup if any still exist. `node backend/scripts/list-demo-data.mjs --yes` lists them read-only for review.
+- **Demo accounts on production (#75):** decided by Pawan on 2026-12-23. The demo/test accounts (`@demo.com` seed logins, any `@*.test` address) and the demo hostels stay active on production until about Dec 2027. The repo is private and their production passwords have already been changed (`meraki@123` is only the local seed password), so the API does not block them. `node backend/scripts/list-demo-data.mjs --yes` lists them read-only (and flags organizations that also have real users) whenever the team wants to check or clean up.
 - **Decision:** pending Pawan.
 
 ---

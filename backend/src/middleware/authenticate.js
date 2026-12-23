@@ -2,8 +2,6 @@ import { verifyAccessToken } from "../utils/tokens.js";
 import { prisma } from "../config/prisma.js";
 import { unauthenticated, forbidden } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { demoAccountBlocked } from "../utils/demoAccounts.js";
-import { env } from "../config/env.js";
 
 // Verifies the Bearer token sent by web OR app and sets req.auth (the acting
 // identity + scope). The token only proves WHO the user is; their current role,
@@ -22,12 +20,10 @@ export const authenticate = asyncHandler(async (req, _res, next) => {
 
   const user = await prisma.user.findUnique({
     where: { id: payload.sub },
-    select: { id: true, email: true, role: true, orgId: true, propertyId: true, studentId: true, staffId: true, tokenVersion: true, disabledAt: true },
+    select: { id: true, role: true, orgId: true, propertyId: true, studentId: true, staffId: true, tokenVersion: true, disabledAt: true },
   });
   if (!user) throw unauthenticated();
   if (user.disabledAt) throw unauthenticated("This account has been deactivated. Contact your hostel admin.");
-  // Also ends any session a demo/test account still holds on production.
-  if (demoAccountBlocked(user.email, env.blockDemoAccounts)) throw unauthenticated("Demo accounts can't be used on the live site.");
   // Role changed since this token was issued: make them sign in again.
   if (user.role !== payload.role) throw unauthenticated("Your access has changed. Sign in again.");
   // Password changed or "sign out everywhere" since this token was issued.

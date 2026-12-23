@@ -9,9 +9,6 @@ import { passwordProblem } from "../../utils/passwordPolicy.js";
 import { sendMail, requireMail, maskEmail } from "../../services/mail.js";
 import { logActivity, notifyStaffUsers } from "../../utils/sideEffects.js";
 import { LOGIN_STAFF_ROLES } from "../invitations/invitation.service.js";
-import { demoAccountBlocked } from "../../utils/demoAccounts.js";
-
-const DEMO_BLOCKED = "Demo accounts can't be used on the live site.";
 
 // A real bcrypt hash of a random string, compared against when the account does not exist.
 const DUMMY_HASH = await hashPassword(randomUUID());
@@ -65,7 +62,6 @@ export async function loginWithPassword({ role, identifier, password }) {
   // Always run one bcrypt comparison so an unknown account takes as long as a wrong password.
   const passwordOk = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !passwordOk) throw unauthenticated("Email/phone or password is incorrect.");
-  if (demoAccountBlocked(user.email, env.blockDemoAccounts)) throw forbidden(DEMO_BLOCKED);
   if (user.disabledAt) throw forbidden("This account has been deactivated. Contact your hostel admin.");
 
   if (user.role !== role) {
@@ -88,7 +84,7 @@ export async function refresh(refreshToken) {
     throw unauthenticated("Invalid or expired refresh token");
   }
   const user = await prisma.user.findUnique({ where: { id: stored.userId } });
-  if (!user || user.disabledAt || demoAccountBlocked(user.email, env.blockDemoAccounts)) throw unauthenticated();
+  if (!user || user.disabledAt) throw unauthenticated();
   // Rotate atomically: only one of two concurrent refreshes wins.
   const { count } = await prisma.refreshToken.updateMany({ where: { id: stored.id, revokedAt: null }, data: { revokedAt: new Date() } });
   if (!count) throw unauthenticated("Invalid or expired refresh token");
@@ -126,7 +122,7 @@ export async function requestPasswordReset(identifier) {
 
   const user = await findByIdentifier(id);
   const maskedDestination = user ? maskEmail(user.email) : isEmail(id) ? maskEmail(id) : "the email on that account";
-  if (!user || user.disabledAt || demoAccountBlocked(user.email, env.blockDemoAccounts)) return { maskedDestination };
+  if (!user || user.disabledAt) return { maskedDestination };
 
   const { raw, hash } = generateLinkToken();
   await prisma.$transaction([
