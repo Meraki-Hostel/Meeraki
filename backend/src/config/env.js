@@ -80,6 +80,8 @@ export const env = {
   jobs: {
     enabled: process.env.JOBS_ENABLED ? process.env.JOBS_ENABLED === "true" : nodeEnv !== "test",
   },
+  // Development aid: log each request's query count and database time. Never in production.
+  logDbStats: nodeEnv !== "production" && process.env.LOG_DB_STATS === "true",
 };
 export const isProd = env.nodeEnv === "production";
 
