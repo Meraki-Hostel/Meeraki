@@ -33,12 +33,14 @@ npm run verify     # contract up to date + typecheck + lint + unit tests
 
 Then click through the affected role on a real phone against a local API.
 
+**On Windows:** this works with the default `core.autocrlf=true`. The contract check ignores line endings, and `.gitattributes` keeps the contract files LF on every OS, so `sync:contract` doesn't show up as a change to every line.
+
 ## What's in the app
 
 | Role | Screens |
 | --- | --- |
 | Resident | Home, rent (pay online, receipts), complaints with photos, leave, visitors, notices, profile, documents, feedback, emergency |
-| Manager / warden | Today, approvals (leave, visitors, complaints), walk-in visitors, dues + record payment + reminders, maintenance, inventory, announcements, emergency alerts, residents and rooms (read-only) |
+| Manager / warden | Today, approvals (leave, visitors, complaints), walk-in visitors, dues + record payment + reminders, maintenance, inventory, announcements, emergency alerts, residents and rooms (read-only, apart from verifying or rejecting documents) |
 | Owner | Dashboard and trends, finance (read-only), complaints, properties, staff, events |
 
 Admission, room setup, staff management, payout accounts, plans and settings stay on the web app.

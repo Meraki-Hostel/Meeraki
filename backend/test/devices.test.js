@@ -210,7 +210,7 @@ describe("GET /app/config", () => {
   test("is public and reports versions and integrations", async () => {
     const res = await rawRequest().get("/api/v1/app/config");
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.data, { minVersion: "1.0.0", latestVersion: "1.2.0", pushEnabled: true, onlinePayments: true });
+    assert.deepEqual(res.body.data, { minVersion: "1.0.0", latestVersion: "1.2.0", pushEnabled: true, onlinePayments: true, uploadMaxMb: 5 });
   });
 });
 
