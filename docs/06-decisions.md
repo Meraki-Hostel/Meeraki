@@ -5,6 +5,16 @@ re-argue settled questions.
 
 ---
 
+### D-0007 — Database backups: is Neon's history enough, or do we also keep `pg_dump` copies? _(OPEN)_
+
+- **Status:** Open. Nothing is implemented; no scheduled export exists. Page: [11-backups-and-restore.md](11-backups-and-restore.md).
+- **Context:** rent, payments, receipts and complaints live in one Neon database. How far back it can be restored depends on the project's history window and on any Neon snapshots (manual or scheduled), none of which the authorized Neon administrator has yet confirmed in the console. Uploaded files in R2 are not covered by Neon at all.
+- **Options:** (a) rely on Neon's history window and snapshots if they meet our recovery needs, and record why (both keep data inside Neon); (b) also run scheduled `pg_dump` exports to storage in a separate account; (c) separately, decide how R2 files are backed up (needed under either option).
+- **Decision:** pending. First confirm the history window and the snapshot configuration, then decide; owner of the decision: production decision owner (to be confirmed).
+- **Consequence:** No separate database backup or recovery path is currently documented. Neon's history window and snapshot configuration both remain unconfirmed, and a restore rehearsal has not yet been done.
+
+---
+
 ### D-0006 — Mobile app: Expo, one app for all roles
 
 - **Status:** Decided (13 Nov). Plan in [10-mobile-app.md](10-mobile-app.md).
@@ -63,4 +73,4 @@ _New entry template:_
 - **Consequence:** what it means going forward
 ```
 
-_Last reviewed: 2026-11-13_
+_Last reviewed: 2026-12-21_
