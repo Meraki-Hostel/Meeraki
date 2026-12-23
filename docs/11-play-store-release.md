@@ -18,7 +18,7 @@ for. Scope and architecture are in [10-mobile-app.md](10-mobile-app.md). Items m
 | Unneeded permissions blocked (storage, audio, overlay) | Done — `app.config.ts` |
 | Backups disabled for the sign-in token | Done |
 | Crash screen instead of a blank screen | Done |
-| Public privacy policy page `/privacy` (with deletion section) | Written; **[you]** review, set `VITE_SUPPORT_EMAIL`, deploy the web app |
+| Public privacy policy page `/privacy` (with deletion section) | PR #81 (privacy and terms) and PR #82 (deletion section); merge both, set the support email (#85), deploy the web app |
 | Store listing text, Data Safety, content rating answers | Drafted below; **[you]** confirm |
 | Phone screenshots | **Not done** — need a running app (step 5) |
 | Google Play developer account | **[you]** |
