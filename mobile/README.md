@@ -40,7 +40,7 @@ Then click through the affected role on a real phone against a local API.
 | Role | Screens |
 | --- | --- |
 | Resident | Home, rent (pay online, receipts), complaints with photos, leave, visitors, notices, profile, documents, feedback, emergency |
-| Manager / warden | Today, approvals (leave, visitors, complaints), walk-in visitors, dues + record payment + reminders, maintenance, inventory, announcements, emergency alerts, residents and rooms (read-only) |
+| Manager / warden | Today, approvals (leave, visitors, complaints), walk-in visitors, dues + record payment + reminders, maintenance, inventory, announcements, emergency alerts, residents and rooms (read-only, apart from verifying or rejecting documents) |
 | Owner | Dashboard and trends, finance (read-only), complaints, properties, staff, events |
 
 Admission, room setup, staff management, payout accounts, plans and settings stay on the web app.
