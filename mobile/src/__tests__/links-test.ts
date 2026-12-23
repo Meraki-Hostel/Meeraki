@@ -1,4 +1,4 @@
-import { appRouteFor, HOME, NOTIFICATIONS_ROUTE } from '@/lib/links';
+import { appRouteFor, HOME, NOTIFICATIONS_ROUTE, searchRouteFor } from '@/lib/links';
 
 test.each([
   ['/student/rent', 'student', '/student/rent'],
@@ -24,4 +24,22 @@ test("another role's link, unknown or missing links open the notifications list"
   expect(appRouteFor('/student/something-new', 'student')).toBe(NOTIFICATIONS_ROUTE);
   expect(appRouteFor(undefined, 'owner')).toBe(NOTIFICATIONS_ROUTE);
   expect(appRouteFor('https://evil.example/x', 'owner')).toBe(NOTIFICATIONS_ROUTE);
+});
+
+test.each([
+  ['/manager/students/s-1', 'manager', '/manager/students/s-1'],
+  ['/owner/properties/p-1', 'owner', '/owner/properties/p-1'],
+  ['/manager/complaints?id=c-1', 'manager', '/manager/complaints/c-1'],
+  ['/student/rent', 'student', '/student/rent'],
+  ['/notifications', 'student', NOTIFICATIONS_ROUTE],
+  ['/profile', 'manager', '/manager/me'],
+] as const)('search result %s for %s → %s', (link, role, to) => {
+  expect(searchRouteFor(link, role)).toBe(to);
+});
+
+test('search results with no app screen open on the web, not home or notifications', () => {
+  expect(searchRouteFor('/manager/staff', 'manager')).toBeNull();
+  expect(searchRouteFor('/owner/settings', 'owner')).toBeNull();
+  expect(searchRouteFor('/help', 'student')).toBeNull();
+  expect(searchRouteFor('/student/something-new', 'student')).toBeNull();
 });
