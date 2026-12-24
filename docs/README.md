@@ -21,6 +21,7 @@ docs tell you *what*, *why*, and *what's left*.
 | [10-mobile-app.md](10-mobile-app.md) | Mobile app (Expo, all roles): scope, API use, backend work, milestones. |
 | [11-backups-and-restore.md](11-backups-and-restore.md) | Database backups, what a restore covers and doesn't, and how to rehearse one safely. |
 | [13-deletion-requests.md](13-deletion-requests.md) | Account and data deletion requests: how they arrive and what the hostel does. |
+| [14-play-store-release.md](14-play-store-release.md) | Publishing the app on Google Play: setup, builds, store text, declaration answers. |
 
 Companion docs at the **repo root** (read outside this planning context too):
 [`../spec.md`](../spec.md) (full product spec) and
