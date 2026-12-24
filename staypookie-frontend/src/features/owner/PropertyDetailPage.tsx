@@ -48,7 +48,16 @@ export function PropertyDetailPage() {
   // Which resident's account is being closed, so only that row's button shows the spinner.
   const [closingId, setClosingId] = useState<string | null>(null);
   const close = useMutation((id: string) => services.students.closeAccount(id), {
-    success: (r) => (r.alreadyClosed ? 'This account was already closed.' : 'Account closed. Personal data and files were removed; payment records were kept.'),
+    success: (r) => {
+      const left = r.filesLeft > 0
+        ? ` ${r.filesLeft} ${r.filesLeft === 1 ? 'file' : 'files'} couldn't be removed from storage yet; they are retried automatically every night.`
+        : '';
+      if (r.alreadyClosed) return `This account was already closed.${left}`;
+      return r.filesLeft > 0
+        ? `Account closed and personal data removed; payment records were kept.${left}`
+        : 'Account closed. Personal data and files were removed; payment records were kept.';
+    },
+    onSuccess: () => students.reload(),
   });
   const closeAccount = async (r: StudentListItem) => {
     const ok = await confirm({

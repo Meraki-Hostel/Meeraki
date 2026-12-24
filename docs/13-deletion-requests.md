@@ -18,6 +18,17 @@ that is the **Deleting your account or data** section of the privacy policy (`/p
 - People who can't sign in ask the hostel office, which handles it the same way.
 
 There's no separate table: the request is the activity row plus the notifications, so no migration was needed.
+The activity row names the person but not their email, because the activity log is kept after an account is closed.
+
+## Finding requests that are still waiting
+
+There's no "pending" list or status yet, so keep track of the 30 days yourself. A request can always be found again:
+
+- **Notifications page** (the bell → View all notifications): reading or dismissing the notification only marks it read; it stays
+  there as "Account deletion requested" among your latest 100 notifications.
+- **Activity log** (manager → Activity; owner → Properties → the hostel → Activity): the line reads
+  "*name* asked for their account and data to be deleted". A resident's line is in the student category and links to
+  their profile; a manager's is in the staff category.
 
 ## What to do when one arrives (owner or manager)
 
@@ -37,6 +48,8 @@ There's no separate table: the request is the activity row plus the notification
 
 Pressing Close account twice is harmless: the second time nothing changes. The profile records when it was closed
 (`closedAt`), the date of birth is empty, and a closed account can no longer be edited or have its status changed.
+If storage can't delete a file at that moment, the message says how many are left; they keep their record and are
+retried by the nightly cleanup (and by pressing Close account again), so none is lost track of.
 
 For a manager's request the owner deactivates their staff record (Staff → Deactivate), which also turns off their
 sign-in. There's no "clear their details" action for staff yet (see below).

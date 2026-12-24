@@ -67,7 +67,7 @@ export interface ActivityView extends ActivityLog { propertyName?: string }
 
 export interface SessionInfo { session: Session; user: User }
 /** What closing a resident's account removed. `alreadyClosed` means it was done before and nothing changed. */
-export interface AccountClosure { alreadyClosed: boolean; requestsRemoved: number; filesRemoved: number }
+export interface AccountClosure { alreadyClosed: boolean; requestsRemoved: number; filesRemoved: number; /** Files storage refused to delete; retried by closing again and by the nightly cleanup. */ filesLeft: number }
 /** A request to delete one's own account and data. Nothing is deleted straight away; the hostel acts on it. */
 export interface DeletionRequest { requestedAt: string; /** True when one was already sent in the last 30 days (nobody is notified again). */ alreadyRequested: boolean }
 

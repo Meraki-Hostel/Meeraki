@@ -53,6 +53,32 @@ describe("POST /account/deletion-request", () => {
     assert.equal(await prisma.activityLog.count(), 1);
   });
 
+  test("the activity log names the person but never holds their email", async () => {
+    await request(w.users.studentA);
+    await request(w.users.managerA);
+    const emails = [w.users.studentA.email, w.users.managerA.email];
+    for (const log of await prisma.activityLog.findMany()) {
+      for (const email of emails) assert.equal(log.message.includes(email), false, `"${log.message}" should not hold ${email}`);
+    }
+  });
+
+  test("a changed name or email within 30 days is still the same request", async () => {
+    await request(w.users.studentA);
+    await prisma.user.update({ where: { id: w.users.studentA.id }, data: { name: "Renamed", email: "renamed@example.com" } });
+    const again = await request(w.users.studentA);
+    assert.equal(again.status, 200);
+    assert.equal(again.body.data.alreadyRequested, true);
+    assert.equal(await prisma.activityLog.count(), 1);
+  });
+
+  test("a manager's repeat is caught too, and one manager doesn't block another", async () => {
+    await request(w.users.managerA);
+    assert.equal((await request(w.users.managerA)).body.data.alreadyRequested, true);
+    const other = await request(w.users.managerB);
+    assert.equal(other.status, 201);
+    assert.equal(other.body.data.alreadyRequested, false);
+  });
+
   test("two requests at once still notify only once", async () => {
     await Promise.all([request(w.users.studentA), request(w.users.studentA)]);
     assert.equal(await prisma.activityLog.count(), 1);
