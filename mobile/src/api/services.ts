@@ -5,10 +5,10 @@ import type {
   AnnouncementInput, AnnouncementView, ChargeView, CollectionSummary, ComplaintUpdate, ComplaintView, EmergencyAlertView,
   EventView, FeedbackInput, FeedbackView, IAnalyticsService, IAnnouncementService, IComplaintService, IDocumentService,
   IEmergencyService, IEventService, IFeedbackService, IInventoryService, ILeaveService, IMaintenanceService,
-  INotificationService, IPaymentService, IPropertyService, IRoomService, IStaffService, IStudentService, IVisitorService,
+  INotificationService, IPaymentService, IPropertyService, IRoomService, ISearchService, IStaffService, IStudentService, IVisitorService,
   InventoryItemInput, InventoryTxnView, InventoryView, LeaveInput, LeaveView, MaintenanceInput, MaintenanceUpdate, MaintenanceView, ManagerOverview,
   OnlinePaymentResult,
-  OwnerOverview, PaymentView, PropertyWithStats, RecordPaymentInput, RoomWithBeds, SessionInfo, StaffView,
+  OwnerOverview, PaymentView, PropertyWithStats, RecordPaymentInput, RoomWithBeds, SearchResult, SessionInfo, StaffView,
   StockAdjustInput, StudentDetail, StudentListItem, StudentSelfUpdate, TrendPoint, VisitorInput, VisitorView, WalkInInput,
   DeletionRequest,
 } from '@/contract/interfaces';
@@ -177,6 +177,10 @@ export const notifications: INotificationService = {
   list: (filters = {}) => http.get<Notification[]>('/notifications', filters),
   markRead: async (id, read) => { await http.patch(`/notifications/${id}`, { read }); },
   markAllRead: async () => { await http.patch('/notifications/read-all'); },
+};
+
+export const search: ISearchService = {
+  search: (q) => http.get<SearchResult[]>('/search', { q }),
 };
 
 export const analytics: IAnalyticsService = {

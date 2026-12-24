@@ -42,6 +42,7 @@ export function MeScreen({ links = [], webNote }: { links?: MeLink[]; webNote?: 
       <Card>
         <Row title="Notifications" icon="notifications-outline" onPress={() => router.push('/notifications')}
           right={unreadCount ? <Badge label={`${unreadCount} new`} tone="bad" /> : undefined} />
+        <Row title="Search" subtitle="Students, rooms, complaints, payments and more" icon="search-outline" onPress={() => router.push('/search')} />
         {links.map((l) => <Row key={l.href} title={l.title} subtitle={l.subtitle} icon={l.icon} onPress={() => router.push(l.href as never)} />)}
       </Card>
 
