@@ -154,7 +154,7 @@ export function InviteAcceptPage() {
     const v: Record<string, string> = {};
     if (pw.length < 8) v.password = 'Password must be at least 8 characters';
     if (pw2 !== pw) v.confirm = 'Passwords do not match';
-    if (!agree) v.agree = 'Accept the house rules and privacy terms to continue';
+    if (!agree) v.agree = 'Accept the house rules, terms of use and privacy policy to continue';
     setErrors(v);
     if (Object.keys(v).length) return;
     setPending(true);
@@ -201,7 +201,9 @@ export function InviteAcceptPage() {
             <StrengthMeter password={pw} />
             <PasswordInput label="Confirm password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} error={errors.confirm} required />
             <div>
-              <Checkbox label="I accept the house rules and privacy terms" checked={agree} onChange={(e) => { setAgree(e.target.checked); setErrors((x) => ({ ...x, agree: '' })); }} />
+              <Checkbox
+                label={<>I accept the house rules, the <a href="/terms" target="_blank" rel="noopener" className="font-medium text-clay-600 underline">terms of use</a> and the <a href="/privacy" target="_blank" rel="noopener" className="font-medium text-clay-600 underline">privacy policy</a></>}
+                checked={agree} onChange={(e) => { setAgree(e.target.checked); setErrors((x) => ({ ...x, agree: '' })); }} />
               {errors.agree && <p className="mt-1 text-xs font-medium text-brick" role="alert">{errors.agree}</p>}
             </div>
             <Button type="submit" size="lg" className="w-full" loading={pending}>Activate account</Button>
