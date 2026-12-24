@@ -4,6 +4,8 @@ import { BedDouble, IndianRupee, MapPin, MessageSquareWarning, Pencil, Phone, Us
 import { services } from '@/services';
 import type { StudentListItem } from '@/services/interfaces';
 import { useQuery } from '@/hooks/useQuery';
+import { useMutation } from '@/hooks/useMutation';
+import { useConfirm } from '@/app/providers/ConfirmProvider';
 import { useQueryParam } from '@/hooks/misc';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardHeader, DescriptionList, KpiCard, ProgressBar } from '@/components/ui/Card';
@@ -25,6 +27,8 @@ import { EditPropertyModal, PropertyActions } from './PropertiesPages';
 import { PropertyRoomsTab } from './PropertyRoomsTab';
 
 type Tab = 'overview' | 'rooms' | 'residents' | 'finance' | 'activity';
+/** The date of birth the API leaves on a profile whose account was closed (the column is required). */
+const CLEARED_DOB = '1970-01-01';
 
 export function PropertyDetailPage() {
   const { propertyId = '' } = useParams();
@@ -42,6 +46,36 @@ export function PropertyDetailPage() {
   })), [propertyId]);
   const staff = useQuery(async () => (HAS_STAFF ? services.staff.list({ propertyId }) : []), [propertyId]);
   const activity = useQuery(() => services.activity.list({ propertyId, limit: 25 }), [propertyId]);
+  const confirm = useConfirm();
+  // Which resident's account is being closed, so only that row's button shows the spinner.
+  const [closingId, setClosingId] = useState<string | null>(null);
+  const close = useMutation((id: string) => services.students.closeAccount(id), {
+    success: (r) => {
+      const left = r.filesLeft > 0
+        ? ` ${r.filesLeft} ${r.filesLeft === 1 ? 'file' : 'files'} couldn't be removed from storage yet; they are retried automatically every night.`
+        : '';
+      if (r.alreadyClosed) return `This account was already closed.${left}`;
+      return r.filesLeft > 0
+        ? `Account closed and personal data removed; payment records were kept.${left}`
+        : 'Account closed. Personal data and files were removed; payment records were kept.';
+    },
+    onSuccess: () => students.reload(),
+  });
+  const closeAccount = async (r: StudentListItem) => {
+    const ok = await confirm({
+      title: `Close ${r.name}'s account?`,
+      message: <>
+        This turns off their sign-in and permanently deletes their phone, address, guardian and emergency contacts, documents,
+        complaints, leave, visitor and feedback records, and notifications. <strong>It can&apos;t be undone.</strong> Their name,
+        stay dates, charges, payments and receipts are kept for your accounts.
+      </>,
+      confirmLabel: 'Close account', tone: 'danger',
+    });
+    if (!ok) return;
+    setClosingId(r.id);
+    await close.run(r.id);
+    setClosingId(null);
+  };
 
   if (q.error) return <ErrorState message={q.error} onRetry={q.reload} />;
   if (!q.data) return <PageSkeleton />;
@@ -55,6 +89,12 @@ export function PropertyDetailPage() {
     { key: 'college', header: 'College', cell: (r) => r.college, hideBelow: 'md' },
     { key: 'status', header: 'Status', cell: (r) => <StatusBadge kind="student" value={r.status} /> },
     { key: 'bal', header: 'Balance', align: 'right', cell: (r) => <span className={r.balance ? 'font-semibold text-brick' : 'text-dust'}>{formatINR(r.balance)}</span>, sortValue: (r) => r.balance },
+    {
+      key: 'close', header: 'Account', align: 'right',
+      cell: (r) => (r.status !== 'moved_out' ? null : r.dob === CLEARED_DOB
+        ? <span className="text-xs text-dust">Closed</span>
+        : <Button size="sm" variant="ghost" loading={closingId === r.id} disabled={closingId !== null} onClick={() => void closeAccount(r)}>Close account</Button>),
+    },
   ];
 
   return (
@@ -118,7 +158,7 @@ export function PropertyDetailPage() {
 
       {tab === 'residents' && (
         <TabPanel><Card className="p-4"><DataTable caption={`Residents of ${p.name}`} columns={studentCols} rows={students.data} loading={students.loading} rowKey={(r) => r.id} /></Card>
-          <p className="mt-3 text-xs text-dust">Owners view residents read-only. The property manager handles admissions and transfers.</p></TabPanel>
+          <p className="mt-3 text-xs text-dust">The property manager handles admissions and transfers. Once a resident has moved out, you can close their account if they asked for their data to be deleted.</p></TabPanel>
       )}
 
       {tab === 'finance' && (
