@@ -38,19 +38,21 @@ function toListItem(s, maps) {
 }
 
 // Names for exactly the rows being returned (never a table-wide scan of every tenant).
-async function lookupMaps(students) {
+// Pass `balances` when the caller has already worked them out, to skip reloading
+// every charge, payment and refund.
+async function lookupMaps(students, balances) {
   const ids = (key) => [...new Set(students.map((s) => s[key]).filter(Boolean))];
-  const [properties, rooms, beds, balances] = await Promise.all([
+  const [properties, rooms, beds, balanceMap] = await Promise.all([
     prisma.property.findMany({ where: { id: { in: ids("propertyId") } }, select: { id: true, name: true } }),
     prisma.room.findMany({ where: { id: { in: ids("roomId") } }, select: { id: true, number: true } }),
     prisma.bed.findMany({ where: { id: { in: ids("bedId") } }, select: { id: true, label: true } }),
-    balancesByStudent(students.map((s) => s.id)),
+    balances ?? balancesByStudent(students.map((s) => s.id)),
   ]);
   return {
     pById: new Map(properties.map((p) => [p.id, p.name])),
     rById: new Map(rooms.map((r) => [r.id, r.number])),
     bById: new Map(beds.map((b) => [b.id, b.label])),
-    balanceByStudent: balances,
+    balanceByStudent: balanceMap,
   };
 }
 
@@ -74,8 +76,9 @@ async function detail(auth, id) {
   if (auth.role === "student" && auth.studentId !== id) throw forbidden();
   if (auth.role !== "student") await assertPropertyAccess(auth, s.propertyId);
 
+  const balances = new Map(); // filled in below from the rows loaded here
   const [maps, chargesRaw, paymentsRaw, rows, extras] = await Promise.all([
-    lookupMaps([s]),
+    lookupMaps([s], balances),
     prisma.rentCharge.findMany({ where: { studentId: id } }),
     prisma.payment.findMany({ where: { studentId: id, ...counted } }),
     ledgerRows(prisma, { studentId: id }),
@@ -85,6 +88,8 @@ async function detail(auth, id) {
   const charges = chargesRaw
     .map((c) => ({ ...withBalance(c, rows, today), dueDate: iso(c.dueDate), createdAt: undefined, updatedAt: undefined }))
     .sort((a, b) => b.period.localeCompare(a.period) || a.dueDate.localeCompare(b.dueDate));
+  // Same sum balancesByStudent would make, from the charges and ledger rows already loaded.
+  balances.set(id, charges.reduce((sum, c) => sum + c.balance, 0));
   const payments = paymentsRaw
     .map((p) => ({ ...p, paidOn: iso(p.paidOn), createdAt: undefined }))
     .sort((a, b) => b.paidOn.localeCompare(a.paidOn));

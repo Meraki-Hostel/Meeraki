@@ -31,6 +31,7 @@ const EXACT: Record<string, string> = {
   '/manager/maintenance': '/manager/maintenance',
   '/manager/inventory': '/manager/inventory',
   '/manager/announcements': '/manager/announcements',
+  '/manager/events': '/manager/events',
   '/manager/emergency': '/manager/emergency',
   // owner
   '/owner/dashboard': '/owner/dashboard',
@@ -40,13 +41,13 @@ const EXACT: Record<string, string> = {
   '/owner/properties': '/owner/properties',
   '/owner/staff': '/owner/staff',
   '/owner/events': '/owner/events',
-  '/owner/inventory': '/owner/dashboard',
+  '/owner/inventory': '/owner/inventory',
   '/owner/overview': '/owner/dashboard',
 };
 
 /** Pages that exist only on the web: open the role's home instead of a dead end. */
 const WEB_ONLY = new Set([
-  '/manager/events', '/manager/feedback', '/manager/staff', '/manager/activity',
+  '/manager/feedback', '/manager/staff', '/manager/activity',
   '/owner/settings', '/owner/plans', '/owner/payouts',
 ]);
 

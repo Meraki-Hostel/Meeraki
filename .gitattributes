@@ -1,0 +1,6 @@
+# The mobile contract files are generated copies of the web app's, and
+# `npm run check:contract` compares them. Keep them LF on every OS so a
+# Windows checkout (core.autocrlf=true) matches the other platforms.
+mobile/src/contract/*.ts text eol=lf
+staypookie-frontend/src/types/domain.ts text eol=lf
+staypookie-frontend/src/services/interfaces.ts text eol=lf
