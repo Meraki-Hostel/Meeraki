@@ -79,7 +79,7 @@ export function PrivacyPage() {
       <h2>What you can ask for</h2>
       <ul>
         <li>See and correct your details: most are on your profile; for the rest, ask your hostel office.</li>
-        <li>A copy of your records, from your hostel office.</li>
+        <li>A copy of your records: residents can click &ldquo;Download my data&rdquo; on My profile on the website to get one file with their details, stay, rent and payments, requests and the list of their documents. You can also ask your hostel office.</li>
         <li>Deletion of your account and data: see below.</li>
       </ul>
 
