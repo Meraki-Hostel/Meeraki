@@ -8,7 +8,7 @@ import type {
   INotificationService, IPaymentService, IPropertyService, IRoomService, ISearchService, IStaffService, IStudentService, IVisitorService,
   InventoryItemInput, InventoryTxnView, InventoryView, LeaveInput, LeaveView, MaintenanceInput, MaintenanceUpdate, MaintenanceView, ManagerOverview,
   OnlinePaymentResult,
-  OwnerOverview, PaymentView, PropertyWithStats, RecordPaymentInput, RoomWithBeds, SearchResult, SessionInfo, StaffView,
+  OwnerOverview, PaymentView, PropertyWithStats, RecordPaymentInput, Refund, RoomWithBeds, SearchResult, SessionInfo, StaffView,
   StockAdjustInput, StudentDetail, StudentListItem, StudentSelfUpdate, TrendPoint, VisitorInput, VisitorView, WalkInInput,
   DeletionRequest,
 } from '@/contract/interfaces';
@@ -72,9 +72,10 @@ export const students: Pick<IStudentService, 'list' | 'get' | 'me' | 'updateSelf
 };
 
 export const payments: Pick<IPaymentService,
-  'listCharges' | 'listPayments' | 'summary' | 'recordPayment' | 'getReceipt' | 'sendReminders' | 'payNow' | 'verifyOnlinePayment'> = {
+  'listCharges' | 'listPayments' | 'listRefunds' | 'summary' | 'recordPayment' | 'getReceipt' | 'sendReminders' | 'payNow' | 'verifyOnlinePayment'> = {
   listCharges: (filters = {}) => http.get<ChargeView[]>('/charges', filters),
   listPayments: (filters = {}) => http.get<PaymentView[]>('/payments', filters),
+  listRefunds: (filters = {}) => http.get<Refund[]>('/refunds', filters),
   summary: (filters = {}) => http.get<CollectionSummary>('/payments/summary', filters),
   recordPayment: (input: RecordPaymentInput) => http.post<Payment>('/payments/record', input),
   getReceipt: (paymentId) => http.get<Receipt>(`/payments/${paymentId}/receipt`),
