@@ -22,9 +22,8 @@ docker compose up -d db
 cd backend
 npm install
 npx prisma generate
-cp .env.example .env        # then set DATABASE_URL / DIRECT_URL to
-                            # postgresql://staypookie:staypookie_local_dev@127.0.0.1:5433/staypookie_dev
-                            # and two random JWT secrets
+cp .env.example .env        # already points at this local database;
+                            # set two random JWT secrets
 npm run prisma:deploy       # create the tables
 npm run db:seed             # demo data for every screen (first time only)
 npm run dev                 # http://localhost:4000/ready

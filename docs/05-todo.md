@@ -17,7 +17,6 @@ Now-and-next, not a dumping ground. Full module list:
 | --- | --- |
 | **Work the launch checklist** | [09-launch-checklist.md](09-launch-checklist.md) — deploy + wire + verify, every module already built. Cutoff 10 Nov 11:59 PM. |
 | **Confirm the payments decision** (D-0005) | Real Razorpay or offline-only for launch? Only Pawan can decide. |
-| **Decide D-0003** | Separate dev DB, so pre-launch testing stops writing to live Neon data. |
 | **Resolve `[review]` lines** | In [01-vision.md](01-vision.md) and [03-roadmap.md](03-roadmap.md) — confirm pilot hostel, PF open questions. Only Pawan can decide. |
 
 ## 💡 Backlog

@@ -26,10 +26,11 @@ error codes match `staypookie-frontend/src/types/domain.ts` and
 ## Run it locally
 
 ```bash
+docker compose up -d db       # from the repo root: the local PostgreSQL on 127.0.0.1:5433
 cd backend
 npm install
 npx prisma generate          # npm 11 skips Prisma's install scripts; generate explicitly
-cp .env.example .env          # fill in DATABASE_URL, DIRECT_URL, JWT secrets
+cp .env.example .env          # already points at the local database; set the JWT secrets
 npm run prisma:deploy         # apply the committed migrations
 npm run db:seed               # demo organization with data for every screen
 npm run dev                   # http://localhost:4000/health
@@ -39,8 +40,10 @@ Demo logins (password `meraki@123`): `owner@demo.com`, `manager@demo.com`,
 `student@demo.com`. The seed refuses to run when `NODE_ENV=production`; for a
 real deployment create the first owner with `npm run db:seed:prod` (see `.env.example`).
 
-Database: either Neon (pooled URL in `DATABASE_URL`, direct URL in `DIRECT_URL`)
-or a local Postgres (same URL in both). JWT secrets:
+Database: locally, the Postgres from `docker-compose.yml` (same URL in both).
+In production, Neon (pooled URL in `DATABASE_URL`, direct URL in `DIRECT_URL`),
+set only on the API host. Never point a local `.env` at the production database
+(D-0003 in `docs/06-decisions.md`). JWT secrets:
 `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`,
 two different values.
 
