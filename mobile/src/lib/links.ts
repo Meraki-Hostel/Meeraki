@@ -93,6 +93,7 @@ export function appRouteFor(link: string | null | undefined, role: Role): string
 export function searchRouteFor(link: string, role: Role): string | null {
   if (link === '/notifications') return NOTIFICATIONS_ROUTE;
   if (link === '/profile') return `/${role}/me`;
+  if (link === '/help') return '/account/help';
   const to = match(link, role);
   return to === 'web' ? null : to;
 }
