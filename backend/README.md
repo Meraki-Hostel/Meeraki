@@ -59,6 +59,20 @@ On Windows without `sh`, start the container by hand (see `scripts/test-db.sh`)
 and run `npx prisma migrate deploy` with `DATABASE_URL` pointing at it.
 `TEST_DATABASE_URL` overrides the default URL.
 
+### Finding slow routes
+
+Every query is a network round trip to the hosted database, so the number of
+queries matters more than their size. With `LOG_DB_STATS=true` (ignored in
+production) the API prints one line per request:
+
+```
+[db] GET /api/v1/students/me 200 - 13 queries, 41 ms in DB, 55 ms total
+```
+
+"ms in DB" adds up every query, so queries run in parallel can make it larger
+than the total. `test/query-budget.test.js` fails if the student profile routes
+go back above their budget.
+
 ## Configuration
 
 Everything is in `.env.example`, with comments. Misconfiguration stops the
@@ -91,12 +105,54 @@ as captured, for that order and the exact amount, is credited. A mismatch is
 flagged for staff; paying a due that staff settled meanwhile is credited and
 flagged for a refund decision.
 
-### Email (Resend)
+### Email delivery (Resend)
 
 Set `MAIL_MODE=resend`, `RESEND_API_KEY` and a `MAIL_FROM` on a domain verified
 in Resend, plus `APP_URL` (links in emails point to the web app). With email
 disabled, password reset answers "not set up", and invitation links are still
 returned to the admin who created them so they can be shared another way.
+In production the API refuses to start with `MAIL_MODE=resend` if `MAIL_FROM`
+still uses a placeholder domain (`.local`, `.example`, `example.com`).
+
+Setup, once per sending domain:
+
+1. Resend dashboard → Domains → Add domain. Use a subdomain you own, e.g.
+   `mail.yourdomain.com`, so it doesn't touch the mailboxes on the main domain.
+2. Resend shows DNS records (SPF as a `TXT`/`MX` pair, DKIM as a `TXT`). Add them
+   exactly as shown at your DNS host, then click Verify (can take minutes to hours).
+   Without SPF and DKIM, mail goes to spam or is rejected.
+3. Optional but recommended: add a DMARC record, `TXT _dmarc.yourdomain.com` =
+   `v=DMARC1; p=none; rua=mailto:you@yourdomain.com`.
+4. Resend → API Keys → create a key with "Sending access" for that domain.
+5. On the API host set `MAIL_MODE=resend`, `RESEND_API_KEY=re_...`,
+   `MAIL_FROM="StayPookie <no-reply@mail.yourdomain.com>"` (same domain as step 1)
+   and `APP_URL=https://your-frontend`. Redeploy.
+
+Check it worked (use a real Gmail address):
+
+- Request a password reset from the login page: the mail must arrive in the
+  **inbox**, not spam, and the reset link must open the reset page.
+- As an owner, send an invitation to the same address: the mail must arrive in
+  the inbox and the link must open the sign-up page.
+- In Gmail, "Show original" should read `SPF: PASS`, `DKIM: PASS` and `DMARC: PASS`.
+  Resend → Emails shows delivered / bounced per message.
+
+### Staying awake
+
+Free API hosts (e.g. Render's free web service) sleep after about 15 minutes
+without traffic, and the first visitor then waits 30–50 seconds. Two fixes:
+
+- **Paid always-on instance** (e.g. Render Starter). Most reliable; costs money.
+- **Free uptime monitor** (default). UptimeRobot, Better Stack or cron-job.org
+  request `GET https://<your-api-host>/health` every 5 minutes (the interval must
+  stay under the host's idle limit) and alert by email when it fails.
+
+Ping `/health`, not `/ready`: `/health` never touches the database, so the
+pings keep the API warm without keeping the Neon database awake and billing
+compute. Use `/ready` only if you also want an alert when the database is down
+(the first call after Neon idles will be slow). A monitor can only keep the API
+awake; if `JOBS_ENABLED=false` the scheduled jobs still need an external cron
+(see "Scheduled jobs"). Note the exact health path is `/health` (not under `/api/v1`).
 
 ### Cloudflare R2 (file storage)
 
@@ -209,12 +265,20 @@ private file storage with short-lived signed links.
 
 Any Node 20+ host (Render, Railway, Fly). Root directory `backend`.
 
+**Put the API in the same region as the database.** The Neon database is in
+Singapore (`ap-southeast-1`), and a page makes several queries in a row, so every
+millisecond between the API and the database is paid several times per request.
+Choose Singapore on the host (Render: Singapore; Railway: Southeast Asia; Fly:
+`sin`). A host in the US or Europe adds roughly 200-250 ms per round trip.
+
 - Build: `npm ci --include=dev && npm run build` (generates the Prisma client and
   runs `prisma migrate deploy`)
 - Start: `npm start`
 - Health check: `GET /ready`
 - Env: everything in `.env.example`, with `NODE_ENV=production`, real secrets,
   `CORS_ORIGINS` and `APP_URL` set to the deployed frontend.
+- Backups and restore (Neon history, what is not covered, how to rehearse):
+  [`docs/11-backups-and-restore.md`](../docs/11-backups-and-restore.md).
 
 ## Not included yet
 

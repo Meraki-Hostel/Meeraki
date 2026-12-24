@@ -18,7 +18,7 @@ for. Scope and architecture are in [10-mobile-app.md](10-mobile-app.md). Items m
 | Unneeded permissions blocked (storage, audio, overlay) | Done — `app.config.ts` |
 | Backups disabled for the sign-in token | Done |
 | Crash screen instead of a blank screen | Done |
-| Public privacy policy page `/privacy` (with deletion section) | Written; **[you]** review, set `VITE_SUPPORT_EMAIL`, deploy the web app |
+| Public privacy policy page `/privacy` (with deletion section) | Done — merged (#81, #82); still set the support email (#85) and deploy the web app |
 | Store listing text, Data Safety, content rating answers | Drafted below; **[you]** confirm |
 | Phone screenshots | **Not done** — need a running app (step 5) |
 | Google Play developer account | **[you]** |
@@ -111,8 +111,8 @@ flow, and keep it separate from real hostels. **[you]**
 
 ### Privacy policy
 `https://<your web app>/privacy`. Also fill "Account deletion" with `https://<your web app>/privacy#deletion`.
-(Accounts are created by the hostel, not in the app, so Play's in-app deletion rule does not apply,
-but the policy still explains how to request deletion.)
+(Accounts are created by the hostel, not in the app. The app still lets residents and managers request
+deletion from Me → Delete my account (#92), and the policy explains the same steps on the web.)
 
 ### Data safety (declare all of this)
 Data is encrypted in transit: **yes**. Users can request deletion: **yes**. No data is sold or

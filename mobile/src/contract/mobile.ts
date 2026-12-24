@@ -8,6 +8,8 @@ export interface AppConfig {
   latestVersion: string;
   pushEnabled: boolean;
   onlinePayments: boolean;
+  /** Largest single upload the server accepts, in MB. Absent on older servers. */
+  uploadMaxMb?: number;
 }
 
 /** POST /devices */

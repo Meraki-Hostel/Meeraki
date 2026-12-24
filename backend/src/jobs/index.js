@@ -5,9 +5,11 @@ import { ledgerRows } from "../utils/ledger.js";
 import { notifyStudentUsers } from "../utils/sideEffects.js";
 import { generateRent, applyLateFees } from "../modules/payments/charge.service.js";
 import { purgeAbandoned } from "../modules/uploads/upload.service.js";
+import { purgeClosedAccountFiles } from "../modules/students/student.close.js";
 import { snapshotMonth } from "../modules/analytics/analytics.service.js";
 import { storageEnabled } from "../services/storage.js";
 import { dispatchPending } from "../modules/devices/push.dispatch.js";
+import { sendWeeklyDigest } from "./digest.js";
 
 const inr = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
 const DAY = 864e5;
@@ -45,7 +47,8 @@ async function cleanup() {
     prisma.invitation.updateMany({ where: { status: "pending", expiresAt: { lt: now } }, data: { status: "expired" } }),
   ]);
   const uploads = storageEnabled() ? await purgeAbandoned() : 0;
-  return { refreshTokens: tokens.count, resetTokens: resets.count, invitationsExpired: invites.count, abandonedUploads: uploads };
+  const closedFiles = storageEnabled() ? await purgeClosedAccountFiles() : 0;
+  return { refreshTokens: tokens.count, resetTokens: resets.count, invitationsExpired: invites.count, abandonedUploads: uploads, closedAccountFiles: closedFiles };
 }
 
 /**
@@ -59,6 +62,8 @@ export const JOBS = {
   "due-reminders": { cron: "0 9 * * *", slot: () => todayISO(), run: () => sendDueReminders().then((sent) => ({ sent })) },
   "monthly-snapshot": { cron: "0 2 1 * *", slot: () => currentPeriod(), run: () => snapshotMonth(previousPeriod(currentPeriod())) },
   cleanup: { cron: "0 3 * * *", slot: () => todayISO(), run: cleanup },
+  // Monday 08:00: unread notifications from the last 7 days, for users with Email digest on.
+  digest: { cron: "0 8 * * 1", slot: () => todayISO(), run: () => sendWeeklyDigest() },
   // Not scheduled here: the API process sweeps every 15 s on its own. This entry is
   // for hosts that sleep idle instances (external cron, `npm run job push`). It
   // claims no slot and keeps no JobRun row — overlapping runs are safe and it may
