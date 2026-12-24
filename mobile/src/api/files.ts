@@ -5,6 +5,7 @@ import * as Sharing from 'expo-sharing';
 import { API_BASE, freshAccessToken, http } from './client';
 import { ApiError, UNREACHABLE } from './errors';
 import type { LocalFile } from '@/contract/mobile';
+import { UNSUPPORTED_VIDEO, checkVideo, videoMimeType } from '@/lib/attachments';
 
 const MAX_EDGE = 1600; // photos are shrunk before upload: mobile data is the common case
 
@@ -18,6 +19,33 @@ export async function pickImage(source: 'camera' | 'library'): Promise<LocalFile
   const result = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
   if (result.canceled || !result.assets?.length) return null;
   return shrink(result.assets[0]);
+}
+
+/**
+ * Lets the user pick a short video from the library. Returns null when cancelled.
+ * The original file is uploaded untouched (no compression or re-encoding), so it
+ * must already be MP4 or MOV and within `maxMb` (the server's limit, when known).
+ * The API still makes the final decision.
+ */
+export async function pickVideo(maxMb?: number): Promise<LocalFile | null> {
+  const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (!perm.granted) throw new ApiError('FORBIDDEN', 'Allow photo library access in Settings to attach a video.');
+  const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['videos'], allowsMultipleSelection: false });
+  if (result.canceled || !result.assets?.length) return null;
+  const asset = result.assets[0];
+
+  const mimeType = videoMimeType(asset);
+  // The size declared to the API must equal the bytes uploaded, so prefer the file on disk.
+  let size = 0;
+  try { size = new File(asset.uri).size ?? 0; } catch { size = 0; }
+  if (!size) size = asset.fileSize ?? 0;
+
+  const problem = checkVideo(mimeType, size, maxMb);
+  if (problem || !mimeType) throw new ApiError('VALIDATION', problem ?? UNSUPPORTED_VIDEO, { file: problem ?? UNSUPPORTED_VIDEO });
+
+  const ext = mimeType === 'video/quicktime' ? 'mov' : 'mp4';
+  const name = asset.fileName?.trim() || `video-${Date.now()}.${ext}`;
+  return { uri: asset.uri, name, mimeType, size };
 }
 
 /**

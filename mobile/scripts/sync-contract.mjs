@@ -24,8 +24,13 @@ const header = (from) =>
   `// GENERATED from staypookie-frontend/src/${from} by scripts/sync-contract.mjs.\n` +
   `// Do not edit. Change the web app's file, then run \`npm run sync:contract\`.\n\n`;
 
+// Compare and write with LF only. On Windows with core.autocrlf=true, git
+// checks these files out with CRLF, which would otherwise make --check fail
+// even when the copies are up to date.
+const lf = (s) => s.replace(/\r\n/g, "\n");
+
 function render({ from }) {
-  const source = fs.readFileSync(path.join(SRC, from), "utf8");
+  const source = lf(fs.readFileSync(path.join(SRC, from), "utf8"));
   return header(from) + source.replace(/from '@\/types\/domain'/g, "from './domain'");
 }
 
@@ -35,7 +40,7 @@ fs.mkdirSync(OUT, { recursive: true });
 for (const f of FILES) {
   const want = render(f);
   const target = path.join(OUT, f.to);
-  const have = fs.existsSync(target) ? fs.readFileSync(target, "utf8") : null;
+  const have = fs.existsSync(target) ? lf(fs.readFileSync(target, "utf8")) : null;
   if (have === want) continue;
   if (check) {
     console.error(`contract out of date: src/contract/${f.to} (run npm run sync:contract)`);

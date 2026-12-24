@@ -1,13 +1,17 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Linking, View } from 'react-native';
-import { students } from '@/api/services';
-import { Badge, Body, Button, Card, ErrorState, Loading, Row, Screen, Section, Strong } from '@/components/ui';
+import * as WebBrowser from 'expo-web-browser';
+import { useState } from 'react';
+import { Alert, Linking, View } from 'react-native';
+import { toApiError } from '@/api/errors';
+import { documents, students } from '@/api/services';
+import { Badge, Body, Button, Card, ErrorState, Field, Loading, Notice, Row, Screen, Section, Strong } from '@/components/ui';
 import { space } from '@/components/theme';
-import { useApi } from '@/hooks/api';
+import type { DocumentRecord } from '@/contract/domain';
+import { useAction, useApi } from '@/hooks/api';
 import { date, humanize, inr, period } from '@/lib/format';
-import { METHOD_LABELS } from '@/lib/labels';
+import { DOCUMENT_LABELS, METHOD_LABELS } from '@/lib/labels';
 
-/** Read-only resident card for a manager on the move. Editing is on the web. */
+/** Resident card for a manager on the move: read-only, apart from reviewing documents. Editing is on the web. */
 export default function Resident() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -63,6 +67,71 @@ export default function Resident() {
           </Card>
         )}
       </Section>
+
+      <Documents studentId={s.id} />
     </Screen>
+  );
+}
+
+function Documents({ studentId }: { studentId: string }) {
+  const list = useApi(['documents', 'student', studentId], () => documents.forStudent(studentId));
+  const rows = list.data ?? [];
+  const waiting = rows.filter((d) => d.status === 'uploaded').length;
+  return (
+    <Section title={waiting ? `Documents · ${waiting} to review` : 'Documents'}>
+      {list.loading ? <Loading /> : list.error ? <ErrorState error={list.error} onRetry={list.refetch} /> : rows.length === 0 ? (
+        <Body muted>No documents requested.</Body>
+      ) : rows.map((d) => <DocumentCard key={d.id} d={d} />)}
+    </Section>
+  );
+}
+
+function DocumentCard({ d }: { d: DocumentRecord }) {
+  const review = useAction(documents.review);
+  const [rejecting, setRejecting] = useState(false);
+  const [note, setNote] = useState('');
+
+  async function view() {
+    try { await WebBrowser.openBrowserAsync(await documents.fileUrl(d.id)); }
+    catch (e) { Alert.alert('Document', toApiError(e).message); }
+  }
+
+  function reject() {
+    // The API needs a reason; it is sent to the resident with the rejection.
+    if (!note.trim()) { review.setFieldErrors({ note: 'Tell the resident what is wrong with the file' }); return; }
+    void review.run(d.id, 'rejected', note.trim());
+  }
+
+  return (
+    <Card>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Strong>{DOCUMENT_LABELS[d.type] ?? d.type}</Strong>
+        <Badge label={d.status} />
+      </View>
+      {d.fileName && <Body muted>{d.fileName}{d.uploadedAt ? ` · ${date(d.uploadedAt)}` : ''}</Body>}
+      {!!d.note && d.status !== 'uploaded' && <Body>Note: {d.note}</Body>}
+      <Notice error={review.error} />
+      {d.status !== 'missing' && !rejecting && (
+        <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
+          <Button title="View" icon="eye-outline" variant="secondary" onPress={() => { void view(); }} style={{ flex: 1 }} />
+          {d.status === 'uploaded' && (
+            <>
+              <Button title="Reject" variant="secondary" onPress={() => setRejecting(true)} disabled={review.busy} style={{ flex: 1 }} />
+              <Button title="Verify" onPress={() => { void review.run(d.id, 'verified'); }} loading={review.busy} style={{ flex: 1 }} />
+            </>
+          )}
+        </View>
+      )}
+      {d.status === 'uploaded' && rejecting && (
+        <View style={{ marginTop: space.sm }}>
+          <Field label="Reason (sent to the resident)" value={note} onChangeText={setNote} error={review.fieldErrors.note}
+            placeholder="e.g. Photo is blurry, please upload a clearer one" multiline maxLength={300} />
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
+            <Button title="Back" variant="secondary" onPress={() => { setRejecting(false); review.reset(); }} style={{ flex: 1 }} />
+            <Button title="Reject" variant="danger" onPress={reject} loading={review.busy} style={{ flex: 1 }} />
+          </View>
+        </View>
+      )}
+    </Card>
   );
 }
