@@ -33,12 +33,14 @@ npm run verify     # contract up to date + typecheck + lint + unit tests
 
 Then click through the affected role on a real phone against a local API.
 
+**On Windows:** this works with the default `core.autocrlf=true`. The contract check ignores line endings, and `.gitattributes` keeps the contract files LF on every OS, so `sync:contract` doesn't show up as a change to every line.
+
 ## What's in the app
 
 | Role | Screens |
 | --- | --- |
 | Resident | Home, rent (pay online, receipts), complaints with photos, leave, visitors, notices, profile, documents, feedback, emergency |
-| Manager / warden | Today, approvals (leave, visitors, complaints), walk-in visitors, dues + record payment + reminders, maintenance, inventory, announcements, emergency alerts, residents and rooms (read-only) |
+| Manager / warden | Today, approvals (leave, visitors, complaints), walk-in visitors, dues + record payment + reminders, maintenance, inventory, announcements, emergency alerts, residents and rooms (read-only, apart from verifying or rejecting documents) |
 | Owner | Dashboard and trends, finance (read-only), complaints, properties, staff, events |
 
 Admission, room setup, staff management, payout accounts, plans and settings stay on the web app.
@@ -53,5 +55,10 @@ npx eas-cli@latest build --profile preview           # installable test build
 npx eas-cli@latest build --profile production        # store build
 npx eas-cli@latest submit --platform android|ios     # upload to the stores
 ```
+
+Release builds read two public variables (set per profile in `eas.json`, or as EAS environment variables on expo.dev):
+
+- `EXPO_PUBLIC_WEB_URL` — the web app (`https://app.staypookie.com`). Without it the app hides *Forgot password?*, *Open StayPookie on the web*, *Privacy policy* and *Delete my account or data*; Google Play requires the last two. Set for `preview` and `production`.
+- `EXPO_PUBLIC_PLAY_STORE_URL` (and `EXPO_PUBLIC_APP_STORE_URL`) — the store page for the "Update required" screen. Leave empty until the app is published; the screen then tells people to contact their hostel admin instead of showing a button.
 
 Push notifications need FCM (Android) and APNs (iOS) credentials, set with `npx eas-cli@latest credentials`, and the API running with `PUSH_MODE=expo`.

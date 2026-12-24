@@ -2,7 +2,7 @@ import { http, tokens } from './client';
 import type {
   IAuthService, IPaymentService, SessionInfo, PasswordLoginInput,
   ChargeView, PaymentView, CollectionSummary, RecordPaymentInput, ChargeFilters, PaymentFilters,
-  ChargeInput, ChargeAdjustment, OnlinePaymentResult, Refund, RefundInput,
+  ChargeInput, ChargeAdjustment, OnlinePaymentResult, Refund, RefundInput, DeletionRequest,
 } from '../interfaces';
 import type { ID, Invitation, Payment, PendingOnlinePayment, Receipt, RentCharge, User, UserPreferences } from '@/types/domain';
 
@@ -37,6 +37,7 @@ export const httpAuthService: IAuthService = {
   },
   updateProfile: (patch: { name?: string; phone?: string; preferences?: Partial<UserPreferences> }) =>
     http.patch<User>('/auth/profile', patch),
+  requestAccountDeletion: () => http.post<DeletionRequest>('/account/deletion-request'),
 };
 
 export const httpPaymentService: IPaymentService = {

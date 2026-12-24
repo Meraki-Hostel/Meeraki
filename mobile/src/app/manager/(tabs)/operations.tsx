@@ -14,6 +14,7 @@ export default function ManagerOperations() {
         <Row title="Maintenance" icon="hammer-outline" right={count(o.data?.openMaintenance)} onPress={() => router.push('/manager/maintenance')} />
         <Row title="Inventory" icon="cube-outline" right={count(o.data?.lowStock, 'bad')} onPress={() => router.push('/manager/inventory')} />
         <Row title="Announcements" icon="megaphone-outline" onPress={() => router.push('/manager/announcements')} />
+        <Row title="Events" icon="calendar-outline" onPress={() => router.push('/manager/events')} />
       </Card>
       <Section title="Residents & rooms">
         <Card>
@@ -21,7 +22,7 @@ export default function ManagerOperations() {
           <Row title="Rooms & beds" icon="bed-outline" onPress={() => router.push('/manager/rooms')} />
         </Card>
       </Section>
-      <Body muted>Admitting a resident, editing rooms, staff, events and the activity log are on the web app.</Body>
+      <Body muted>Admitting a resident, editing rooms, staff and the activity log are on the web app.</Body>
     </Screen>
   );
 }

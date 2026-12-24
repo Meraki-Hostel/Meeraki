@@ -183,7 +183,8 @@ export interface StudentProfile {
   email: string;
   phone: string;
   gender: Gender;
-  dob: ISODate;
+  /** Absent only after the owner closed the account (see `closedAt`). */
+  dob?: ISODate;
   college: string;
   course: string;
   year: number;
@@ -200,6 +201,8 @@ export interface StudentProfile {
   guardianPhone: string;
   emergencyName: string;
   emergencyPhone: string;
+  /** Set when the owner closed this resident's account after a deletion request: their personal data is gone. */
+  closedAt?: ISODateTime;
 }
 
 export type StaffRole = 'manager' | 'warden' | 'accountant' | 'housekeeping' | 'security' | 'cook' | 'maintenance';

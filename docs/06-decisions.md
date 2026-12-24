@@ -5,6 +5,16 @@ re-argue settled questions.
 
 ---
 
+### D-0007 — Database backups: is Neon's history enough, or do we also keep `pg_dump` copies? _(OPEN)_
+
+- **Status:** Open. Nothing is implemented; no scheduled export exists. Page: [11-backups-and-restore.md](11-backups-and-restore.md).
+- **Context:** rent, payments, receipts and complaints live in one Neon database. How far back it can be restored depends on the project's history window and on any Neon snapshots (manual or scheduled), none of which the authorized Neon administrator has yet confirmed in the console. Uploaded files in R2 are not covered by Neon at all.
+- **Options:** (a) rely on Neon's history window and snapshots if they meet our recovery needs, and record why (both keep data inside Neon); (b) also run scheduled `pg_dump` exports to storage in a separate account; (c) separately, decide how R2 files are backed up (needed under either option).
+- **Decision:** pending. First confirm the history window and the snapshot configuration, then decide; owner of the decision: production decision owner (to be confirmed).
+- **Consequence:** No separate database backup or recovery path is currently documented. Neon's history window and snapshot configuration both remain unconfirmed, and a restore rehearsal has not yet been done.
+
+---
+
 ### D-0006 — Mobile app: Expo, one app for all roles
 
 - **Status:** Decided (13 Nov). Plan in [10-mobile-app.md](10-mobile-app.md).
@@ -30,11 +40,20 @@ re-argue settled questions.
 
 ---
 
-### D-0003 — Local dev shouldn't use the live database _(OPEN)_
+### D-0003 — Local dev shouldn't use the live database _(PROPOSED, needs Pawan's OK)_
 
-- **Context:** `backend/.env` has `NODE_ENV=production`, pointing at the live Neon DB — running locally reads/writes real data.
+- **Context:** `backend/.env` has `NODE_ENV=production`, pointing at the live Neon DB — running locally reads/writes real data. Testing against it left demo/test accounts with public passwords on the live site (#75).
 - **Options:** (a) separate Neon dev branch, (b) local Postgres via `backend/scripts/test-db.sh`, (c) accept it and be careful.
-- **Recommendation:** (a) — closest to prod, zero local setup, Neon branching is cheap/instant.
+- **Proposal:** (a) for day-to-day dev, (b) for automated tests (already enforced), never the live DB from a laptop:
+
+  | Where | `DATABASE_URL` points at | `NODE_ENV` |
+  | --- | --- | --- |
+  | Production API (Render) | Neon `main` branch | `production` |
+  | Local dev (`npm run dev`, seeds, scripts) | Neon `dev` branch, one per person if wanted | `development` |
+  | Automated tests | local `*_test` database (`npm run test:db:up`); the harness refuses anything else | `test` |
+
+  Only Pawan (or whoever holds the Neon admin login) keeps the production URL, and anything run against it (migrations, `db:seed:prod`, clean-up scripts) needs the team's OK first, as the repo rules already say.
+- **Demo accounts on production (#75):** decided by Pawan on 2026-12-23. The demo/test accounts (`@demo.com` seed logins, any `@*.test` address) and the demo hostels stay active on production until about Dec 2027. The repo is private and their production passwords have already been changed (`meraki@123` is only the local seed password), so the API does not block them. `node backend/scripts/list-demo-data.mjs --yes` lists them read-only (and flags organizations that also have real users) whenever the team wants to check or clean up.
 - **Decision:** pending Pawan.
 
 ---
@@ -63,4 +82,4 @@ _New entry template:_
 - **Consequence:** what it means going forward
 ```
 
-_Last reviewed: 2026-11-13_
+_Last reviewed: 2026-12-23_

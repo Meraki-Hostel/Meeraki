@@ -523,7 +523,8 @@ model StudentProfile {
   email            String
   phone            String
   gender           Gender
-  dob              DateTime
+  // Empty only after the owner closed the account (closedAt): personal data is removed, not replaced by a made-up date.
+  dob              DateTime?
   college          String
   course           String
   year             Int
@@ -540,6 +541,8 @@ model StudentProfile {
   guardianPhone    String        @default("")
   emergencyName    String        @default("")
   emergencyPhone   String        @default("")
+  // Set when the owner closed this resident's account after a deletion request (modules/students/student.close.js).
+  closedAt         DateTime?
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 

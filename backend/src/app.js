@@ -5,6 +5,7 @@ import morgan from "morgan";
 import { env, isProd } from "./config/env.js";
 import { prisma } from "./config/prisma.js";
 import { requestId } from "./middleware/requestId.js";
+import { dbStatsLogger } from "./middleware/dbStats.js";
 import { globalLimiter } from "./middleware/rateLimit.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 import apiRoutes from "./routes/index.js";
@@ -27,6 +28,7 @@ export function createApp() {
   }));
 
   app.use(requestId);
+  app.use(dbStatsLogger);
   app.use(morgan(isProd ? "combined" : "dev"));
   app.use(globalLimiter);
 
