@@ -46,6 +46,7 @@ export function MeScreen({ links = [], webNote }: { links?: MeLink[]; webNote?: 
 
       <Section title="Account">
         <Card>
+          <Row title="Help & support" icon="help-circle-outline" onPress={() => router.push('/account/help')} />
           <Row title="Change password" icon="key-outline" onPress={() => router.push('/account/password')} />
           {WEB_URL ? (
             <Row title="Open StayPookie on the web" subtitle={webNote} icon="globe-outline" onPress={() => { void WebBrowser.openBrowserAsync(WEB_URL); }} />
