@@ -18,6 +18,17 @@ that is the **Deleting your account or data** section of the privacy policy (`/p
 - People who can't sign in ask the hostel office, which handles it the same way.
 
 There's no separate table: the request is the activity row plus the notifications, so no migration was needed.
+The activity row names the person but not their email, because the activity log is kept after an account is closed.
+
+## Finding requests that are still waiting
+
+There's no "pending" list or status yet, so keep track of the 30 days yourself. A request can always be found again:
+
+- **Notifications page** (the bell → View all notifications): reading or dismissing the notification only marks it read; it stays
+  there as "Account deletion requested" among your latest 100 notifications.
+- **Activity log** (manager → Activity; owner → Properties → the hostel → Activity): the line reads
+  "*name* asked for their account and data to be deleted". A resident's line is in the student category and links to
+  their profile; a manager's is in the staff category.
 
 ## What to do when one arrives (owner or manager)
 
