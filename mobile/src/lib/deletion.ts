@@ -22,6 +22,13 @@ export const DELETION_INFO: Record<Exclude<Role, 'owner'>, { intro: string; conf
   },
 };
 
+/** The subtitle of the "Delete my account" row on the Me screen: who acts on it for this role. */
+export const DELETION_ROW_SUBTITLE: Record<Role, string> = {
+  student: 'Ask your hostel to delete your account and data',
+  manager: 'Ask the hostel owner to delete your account',
+  owner: 'Contact the StayPookie team to close your organization',
+};
+
 export type DeletionView =
   | { kind: 'owner'; message: string }
   | { kind: 'ask' }

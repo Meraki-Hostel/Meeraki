@@ -1,4 +1,4 @@
-import { DELETION_INFO, deletionView } from '@/lib/deletion';
+import { DELETION_INFO, DELETION_ROW_SUBTITLE, deletionView } from '@/lib/deletion';
 
 const sentNow = { requestedAt: '2026-12-19T09:31:15.000Z', alreadyRequested: false };
 
@@ -33,4 +33,11 @@ test('a manager is told the owner, not the hostel, was notified', () => {
   expect(v.kind === 'sent' && v.message).toContain('hostel owner');
   expect(DELETION_INFO.manager.intro).toContain('owner');
   expect(DELETION_INFO.student.intro).toContain('30 days');
+});
+
+test('the Me screen row names who acts on the request for each role', () => {
+  expect(DELETION_ROW_SUBTITLE.student).toContain('hostel');
+  expect(DELETION_ROW_SUBTITLE.manager).toContain('owner');
+  expect(DELETION_ROW_SUBTITLE.owner).toContain('StayPookie team');
+  expect(DELETION_ROW_SUBTITLE.owner).not.toContain('hostel');
 });
