@@ -1,5 +1,5 @@
 import type {
-  AnnouncementCategory, ComplaintCategory, ComplaintStatus, DocumentType, EventCategory, FeedbackCategory, PaymentMethod, Priority,
+  AnnouncementCategory, ComplaintCategory, ComplaintStatus, DocumentType, EventCategory, FeedbackCategory, MaintenanceCategory, PaymentMethod, Priority,
 } from '@/contract/domain';
 import type { EmergencyType } from '@/contract/interfaces';
 
@@ -12,6 +12,11 @@ export const COMPLAINT_CATEGORIES: Opt<ComplaintCategory> = [
 ];
 export const PRIORITIES: Opt<Priority> = [
   { value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }, { value: 'urgent', label: 'Urgent' },
+];
+export const MAINTENANCE_CATEGORIES: Opt<MaintenanceCategory> = [
+  { value: 'electrical', label: 'Electrical' }, { value: 'plumbing', label: 'Plumbing' }, { value: 'carpentry', label: 'Carpentry' },
+  { value: 'painting', label: 'Painting' }, { value: 'appliance', label: 'Appliance' }, { value: 'civil', label: 'Civil' },
+  { value: 'pest_control', label: 'Pest control' },
 ];
 export const COMPLAINT_STATUSES: Opt<ComplaintStatus> = [
   { value: 'open', label: 'Open' }, { value: 'in_progress', label: 'In progress' }, { value: 'resolved', label: 'Resolved' }, { value: 'closed', label: 'Closed' },
