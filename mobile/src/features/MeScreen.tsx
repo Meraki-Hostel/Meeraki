@@ -7,6 +7,7 @@ import { useSession, useUser } from '@/auth/session';
 import { Badge, Body, Card, Row, Screen, Section, Strong, type IconName } from '@/components/ui';
 import { space } from '@/components/theme';
 import { useApi } from '@/hooks/api';
+import { DELETION_ROW_SUBTITLE } from '@/lib/deletion';
 import { humanize } from '@/lib/format';
 
 const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? '').replace(/\/+$/, '');
@@ -51,8 +52,15 @@ export function MeScreen({ links = [], webNote }: { links?: MeLink[]; webNote?: 
           {WEB_URL ? (
             <Row title="Open StayPookie on the web" subtitle={webNote} icon="globe-outline" onPress={() => { void WebBrowser.openBrowserAsync(WEB_URL); }} />
           ) : null}
+          {WEB_URL ? (
+            <>
+              <Row title="Privacy policy" icon="shield-checkmark-outline" onPress={() => { void WebBrowser.openBrowserAsync(`${WEB_URL}/privacy`); }} />
+              <Row title="Terms of use" icon="document-text-outline" onPress={() => { void WebBrowser.openBrowserAsync(`${WEB_URL}/terms`); }} />
+            </>
+          ) : null}
           <Row title="Sign out" icon="log-out-outline" onPress={() => confirmSignOut(false)} />
           <Row title="Sign out everywhere" icon="exit-outline" onPress={() => confirmSignOut(true)} />
+          <Row title="Delete my account" subtitle={DELETION_ROW_SUBTITLE[user.role]} icon="trash-outline" onPress={() => router.push('/account/delete')} />
         </Card>
       </Section>
       <Body muted style={{ textAlign: 'center', marginTop: space.md } as object}>
