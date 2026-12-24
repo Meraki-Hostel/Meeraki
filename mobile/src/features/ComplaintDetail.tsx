@@ -26,12 +26,30 @@ export function ComplaintDetail({ id }: { id: string }) {
   if (c.loading) return <Loading />;
   if (c.error || !c.data) return <Screen><ErrorState error={c.error} onRetry={c.refetch} /></Screen>;
   const x = c.data;
+  const updates = [
+    ...x.history.map((h) => ({ key: `h${h.id}`, at: h.at, who: h.changedBy, text: `Status: ${humanize(h.status)}${h.note ? ` — ${h.note}` : ''}`, internal: false })),
+    ...x.comments.map((m) => ({ key: `c${m.id}`, at: m.createdAt, who: m.authorName, text: m.body, internal: m.internal })),
+  ].sort((a, b) => a.at.localeCompare(b.at));
 
   async function openAttachment(uploadId: string) {
     try {
       const { url } = await http.get<{ url: string }>(`/uploads/${uploadId}/url`);
       await WebBrowser.openBrowserAsync(url);
     } catch (e) { Alert.alert('Attachment', toApiError(e).message); }
+  }
+
+  // Resolving or closing ends the conversation, so one stray tap shouldn't do it.
+  function changeStatus(status: ComplaintStatus) {
+    if (status === x.status) return;
+    if (status !== 'resolved' && status !== 'closed') { void update.run(x.id, { status }); return; }
+    Alert.alert(
+      status === 'closed' ? 'Close this complaint?' : 'Mark this complaint resolved?',
+      status === 'closed' ? "This can't be undone. No one will be able to comment on it or change its status." : 'You can move it back to In progress later.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: status === 'closed' ? 'Close' : 'Mark resolved', onPress: () => { void update.run(x.id, { status }); } },
+      ],
+    );
   }
 
   async function send() {
@@ -73,21 +91,18 @@ export function ComplaintDetail({ id }: { id: string }) {
         <Section title="Update status">
           <Notice error={update.error} />
           <Chips<ComplaintStatus> value={x.status} options={COMPLAINT_STATUSES}
-            onChange={(status) => { if (status !== x.status) void update.run(x.id, { status }); }} />
+            onChange={changeStatus} />
         </Section>
       )}
 
       <Section title="Updates">
-        {x.comments.length === 0 && x.history.length <= 1 && <Body muted>No updates yet.</Body>}
-        {[...x.history.map((h) => ({ key: `h${h.id}`, at: h.at, who: h.changedBy, text: `Status: ${humanize(h.status)}${h.note ? ` — ${h.note}` : ''}`, internal: false })),
-          ...x.comments.map((m) => ({ key: `c${m.id}`, at: m.createdAt, who: m.authorName, text: m.body, internal: m.internal }))]
-          .sort((a, b) => a.at.localeCompare(b.at))
-          .map((e) => (
-            <Card key={e.key} style={e.internal && { backgroundColor: color.amberWash, borderColor: color.amberWash }}>
-              <Body muted>{e.who} · {dateTime(e.at)}{e.internal ? ' · staff only' : ''}</Body>
-              <Body>{e.text}</Body>
-            </Card>
-          ))}
+        {updates.length === 0 && <Body muted>No updates yet.</Body>}
+        {updates.map((e) => (
+          <Card key={e.key} style={e.internal && { backgroundColor: color.amberWash, borderColor: color.amberWash }}>
+            <Body muted>{e.who} · {dateTime(e.at)}{e.internal ? ' · staff only' : ''}</Body>
+            <Body>{e.text}</Body>
+          </Card>
+        ))}
       </Section>
 
       {x.status !== 'closed' && (
