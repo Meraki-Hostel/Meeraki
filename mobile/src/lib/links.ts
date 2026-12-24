@@ -31,6 +31,7 @@ const EXACT: Record<string, string> = {
   '/manager/maintenance': '/manager/maintenance',
   '/manager/inventory': '/manager/inventory',
   '/manager/announcements': '/manager/announcements',
+  '/manager/events': '/manager/events',
   '/manager/feedback': '/manager/feedback',
   '/manager/emergency': '/manager/emergency',
   // owner
@@ -41,13 +42,13 @@ const EXACT: Record<string, string> = {
   '/owner/properties': '/owner/properties',
   '/owner/staff': '/owner/staff',
   '/owner/events': '/owner/events',
-  '/owner/inventory': '/owner/dashboard',
+  '/owner/inventory': '/owner/inventory',
   '/owner/overview': '/owner/dashboard',
 };
 
 /** Pages that exist only on the web: open the role's home instead of a dead end. */
 const WEB_ONLY = new Set([
-  '/manager/events', '/manager/staff', '/manager/activity',
+  '/manager/staff', '/manager/activity',
   '/owner/settings', '/owner/plans', '/owner/payouts',
 ]);
 
@@ -61,21 +62,41 @@ const DETAIL: [RegExp, (id: string) => string][] = [
 
 export const NOTIFICATIONS_ROUTE = '/notifications';
 
-export function appRouteFor(link: string | null | undefined, role: Role): string {
-  if (!link || !link.startsWith('/')) return NOTIFICATIONS_ROUTE;
+/** The app screen for a web path, 'web' for a page that exists only on the web, or null if unknown. */
+function match(link: string | null | undefined, role: Role): string | 'web' | null {
+  if (!link || !link.startsWith('/')) return null;
   const [rawPath, query = ''] = link.split('#')[0].split('?');
   const path = rawPath.replace(/\/+$/, '') || '/';
-  if (!path.startsWith(`/${role}/`)) return NOTIFICATIONS_ROUTE;
+  if (!path.startsWith(`/${role}/`)) return null;
   // The API links complaints as "/manager/complaints?id=<id>".
   const id = /(?:^|&)id=([^&]+)/.exec(query)?.[1];
   if (id && path === `/${role}/complaints`) return `/${role}/complaints/${decodeURIComponent(id)}`;
   if (EXACT[path]) return EXACT[path];
-  if (WEB_ONLY.has(path)) return HOME[role];
+  if (WEB_ONLY.has(path)) return 'web';
   for (const [re, to] of DETAIL) {
     const m = re.exec(path);
     if (m) return to(m[1]);
   }
-  return NOTIFICATIONS_ROUTE;
+  return null;
+}
+
+export function appRouteFor(link: string | null | undefined, role: Role): string {
+  const to = match(link, role);
+  if (to === 'web') return HOME[role];
+  return to ?? NOTIFICATIONS_ROUTE;
+}
+
+/**
+ * Where a search result opens in the app, or null when there is no app screen
+ * for it (the result is then opened on the web). Unlike a notification, a
+ * search result never falls back to the notifications list or the home tab.
+ */
+export function searchRouteFor(link: string, role: Role): string | null {
+  if (link === '/notifications') return NOTIFICATIONS_ROUTE;
+  if (link === '/profile') return `/${role}/me`;
+  if (link === '/help') return '/account/help';
+  const to = match(link, role);
+  return to === 'web' ? null : to;
 }
 
 /** Where each role lands after sign-in. */

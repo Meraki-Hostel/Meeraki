@@ -18,6 +18,7 @@ const include = { comments: { orderBy: { createdAt: "asc" } }, history: { orderB
 
 /** ComplaintView for `auth`: students never see internal comments. */
 export async function toViews(auth, rows) {
+  if (!rows.length) return []; // nothing to name; skip four empty lookups
   const ids = (k) => [...new Set(rows.map((r) => r[k]).filter(Boolean))];
   const [students, props, rooms, staff] = await Promise.all([
     prisma.studentProfile.findMany({ where: { id: { in: ids("studentId") } }, select: { id: true, name: true } }),

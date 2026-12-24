@@ -63,6 +63,10 @@ export interface FeedbackView extends Feedback { studentName: string; propertyNa
 export interface ActivityView extends ActivityLog { propertyName?: string }
 
 export interface SessionInfo { session: Session; user: User }
+/** What closing a resident's account removed. `alreadyClosed` means it was done before and nothing changed. */
+export interface AccountClosure { alreadyClosed: boolean; requestsRemoved: number; filesRemoved: number; /** Files storage refused to delete; retried by closing again and by the nightly cleanup. */ filesLeft: number }
+/** A request to delete one's own account and data. Nothing is deleted straight away; the hostel acts on it. */
+export interface DeletionRequest { requestedAt: string; /** True when one was already sent in the last 30 days (nobody is notified again). */ alreadyRequested: boolean }
 
 export interface SearchResult { id: string; kind: 'student' | 'room' | 'property' | 'complaint' | 'staff' | 'page' | 'notice' | 'payment'; title: string; subtitle: string; link: string }
 
@@ -132,6 +136,8 @@ export interface IAuthService {
   /** Ends every session of this account, including this one. */
   logoutAll(): Promise<void>;
   updateProfile(patch: { name?: string; phone?: string; preferences?: Partial<UserPreferences> }): Promise<User>;
+  /** Residents and managers only; an owner gets FORBIDDEN. */
+  requestAccountDeletion(): Promise<DeletionRequest>;
 }
 export interface IPropertyService {
   list(filters?: { search?: string; status?: PropertyStatus; type?: PropertyType }): Promise<PropertyWithStats[]>;
@@ -158,6 +164,8 @@ export interface IStudentService {
   setStatus(id: ID, status: StudentStatus): Promise<StudentProfile>;
   updateSelf(patch: StudentSelfUpdate): Promise<StudentProfile>;
   nextStudentCode(): Promise<string>;
+  /** Owner only, for a moved-out resident: removes their personal data, files and sign-in; the money records stay. */
+  closeAccount(id: ID): Promise<AccountClosure>;
 }
 export interface IPaymentService {
   listCharges(filters?: ChargeFilters): Promise<ChargeView[]>;
