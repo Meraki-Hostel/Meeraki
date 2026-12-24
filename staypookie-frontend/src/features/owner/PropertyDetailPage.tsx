@@ -27,8 +27,6 @@ import { EditPropertyModal, PropertyActions } from './PropertiesPages';
 import { PropertyRoomsTab } from './PropertyRoomsTab';
 
 type Tab = 'overview' | 'rooms' | 'residents' | 'finance' | 'activity';
-/** The date of birth the API leaves on a profile whose account was closed (the column is required). */
-const CLEARED_DOB = '1970-01-01';
 
 export function PropertyDetailPage() {
   const { propertyId = '' } = useParams();
@@ -91,8 +89,8 @@ export function PropertyDetailPage() {
     { key: 'bal', header: 'Balance', align: 'right', cell: (r) => <span className={r.balance ? 'font-semibold text-brick' : 'text-dust'}>{formatINR(r.balance)}</span>, sortValue: (r) => r.balance },
     {
       key: 'close', header: 'Account', align: 'right',
-      cell: (r) => (r.status !== 'moved_out' ? null : r.dob === CLEARED_DOB
-        ? <span className="text-xs text-dust">Closed</span>
+      cell: (r) => (r.status !== 'moved_out' ? null : r.closedAt
+        ? <span className="text-xs text-dust">Closed {formatDate(r.closedAt)}</span>
         : <Button size="sm" variant="ghost" loading={closingId === r.id} disabled={closingId !== null} onClick={() => void closeAccount(r)}>Close account</Button>),
     },
   ];

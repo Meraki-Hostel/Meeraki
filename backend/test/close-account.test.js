@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { prisma, resetDb, seedWorld, seedOtherOrg, makeStudent, makeUser, makeCharge, disconnect } from "./helpers/db.js";
 import { as, api, rawRequest } from "./helpers/api.js";
 import { storage, setStorageDriver } from "../src/services/storage.js";
-import { CLEARED_DOB, closedEmail, purgeClosedAccountFiles } from "../src/modules/students/student.close.js";
+import { closedEmail, purgeClosedAccountFiles } from "../src/modules/students/student.close.js";
 
 let w;
 let leaver;
@@ -74,7 +74,8 @@ describe("POST /students/:id/close-account", () => {
     for (const f of ["email", "phone", "college", "course", "address", "bloodGroup", "guardianName", "guardianRelation", "guardianPhone", "emergencyName", "emergencyPhone"]) {
       assert.equal(s[f], "", `${f} should be cleared`);
     }
-    assert.equal(s.dob.getTime(), CLEARED_DOB.getTime());
+    assert.equal(s.dob, null, "no made-up date of birth is stored");
+    assert.ok(s.closedAt, "the closing is recorded");
 
     assert.equal(await prisma.complaint.count({ where: { studentId: leaver.id } }), 0);
     assert.equal(await prisma.leaveRequest.count({ where: { studentId: leaver.id } }), 0);
@@ -194,7 +195,7 @@ describe("POST /students/:id/close-account", () => {
       const res = await close(user);
       assert.equal(res.status, 403);
     }
-    assert.equal((await prisma.studentProfile.findUnique({ where: { id: leaver.id } })).dob.getTime() === CLEARED_DOB.getTime(), false);
+    assert.equal((await prisma.studentProfile.findUnique({ where: { id: leaver.id } })).closedAt, null);
     assert.equal((await api().post(`/students/${leaver.id}/close-account`)).status, 401);
   });
 
@@ -204,6 +205,33 @@ describe("POST /students/:id/close-account", () => {
     assert.equal(res.status, 404);
     assert.equal((await prisma.studentProfile.findUnique({ where: { id: leaver.id } })).phone === "", false);
     assert.equal(await prisma.complaint.count({ where: { studentId: leaver.id } }), 1);
+  });
+
+  test("the API shows a closed resident without a date of birth and with the closing time", async () => {
+    await close(w.users.owner);
+    const res = await (await as(w.users.owner)).get(`/students/${leaver.id}`);
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    const s = res.body.data.student;
+    assert.equal("dob" in s && s.dob !== undefined, false);
+    assert.ok(s.closedAt);
+    assert.equal(s.name, "Leaver");
+    const open = (await (await as(w.users.owner)).get(`/students/${w.residentA.id}`)).body.data.student;
+    assert.equal(open.dob, "2004-03-14", "an open resident still has the date of birth");
+    assert.equal(open.closedAt, undefined);
+  });
+
+  test("a closed account cannot be edited or have its status changed", async () => {
+    await close(w.users.owner);
+    const mgr = await as(w.users.managerA);
+    const edit = await mgr.patch(`/students/${leaver.id}`, { phone: "9876599999" });
+    assert.equal(edit.status, 409, JSON.stringify(edit.body));
+    assert.equal(edit.body.error.code, "CONFLICT");
+    const status = await mgr.patch(`/students/${leaver.id}/status`, { status: "active" });
+    assert.equal(status.status, 409);
+    const row = await prisma.studentProfile.findUnique({ where: { id: leaver.id } });
+    assert.equal(row.phone, "");
+    assert.equal(row.status, "moved_out");
+    assert.equal((await prisma.user.findUnique({ where: { id: leaverUser.id } })).email, closedEmail(leaverUser.id), "the sign-in stays closed");
   });
 
   test("an unknown resident is 404", async () => {

@@ -13,7 +13,17 @@ const inr = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
 
 function serialize(s) {
   const { createdAt, updatedAt, ...rest } = s;
-  return { ...rest, roomId: s.roomId ?? undefined, bedId: s.bedId ?? undefined, dob: iso(s.dob), joinedOn: iso(s.joinedOn) };
+  return {
+    ...rest, roomId: s.roomId ?? undefined, bedId: s.bedId ?? undefined,
+    // Both are absent only after the owner closed the account (student.close.js).
+    dob: s.dob ? iso(s.dob) : undefined, closedAt: s.closedAt ? s.closedAt.toISOString() : undefined,
+    joinedOn: iso(s.joinedOn),
+  };
+}
+
+/** A closed account's data was removed on request; it must not be edited or revived. */
+function assertOpen(s) {
+  if (s.closedAt) throw conflict(`${s.name}'s account was closed at their request and can no longer be changed.`);
 }
 
 function toListItem(s, maps) {
@@ -227,6 +237,7 @@ export async function update(auth, id, patch, actorName = "Staff") {
   const s = await prisma.studentProfile.findUnique({ where: { id } });
   if (!s) throw notFound("Student");
   await assertPropertyAccess(auth, s.propertyId);
+  assertOpen(s);
   const { bedId, propertyId, dob, joinedOn, ...rest } = patch;
   const data = { ...rest };
   if (dob) data.dob = new Date(dob);
@@ -252,6 +263,7 @@ export async function setStatus(auth, id, status, { force = false, actorName = "
   const s = await prisma.studentProfile.findUnique({ where: { id } });
   if (!s) throw notFound("Student");
   await assertPropertyAccess(auth, s.propertyId);
+  assertOpen(s);
   // Moving out with unpaid dues needs an owner's explicit decision.
   if (status === "moved_out" && s.status !== "moved_out") {
     const due = (await balancesByStudent([id])).get(id) ?? 0;
