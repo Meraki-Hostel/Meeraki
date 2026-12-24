@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card } from '@/components/ui/Card';
+import { DeletionRequestPanel } from './DeletionRequestPanel';
 
 /** Shared layout for the public legal pages: one card, readable line length, headed sections. */
 export function LegalDoc({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
@@ -27,7 +28,7 @@ export function LegalDoc({ title, updated, children }: { title: string; updated:
 
 export function PrivacyPage() {
   return (
-    <LegalDoc title="Privacy policy" updated="18 December 2026">
+    <LegalDoc title="Privacy policy" updated="19 December 2026">
       <h2>Who this is for</h2>
       <p>
         StayPookie is software that hostels and PGs use to run their property. Your hostel decides what to record about you
@@ -84,9 +85,16 @@ export function PrivacyPage() {
 
       <h2 id="deletion">Deleting your account or data</h2>
       <p>
-        To have your account or data deleted, contact your hostel office. They can close your account and remove your
-        details, except records they must keep, such as rent receipts.
+        You can ask for your StayPookie account and the data linked to it to be deleted. Signed in, use the button below;
+        your hostel is told straight away. You can also ask your hostel office in person.
       </p>
+      <ul>
+        <li><strong>What is deleted:</strong> your sign-in, your profile and resident details, uploaded documents, your requests (complaints, leave, visitors, feedback) and your phone&apos;s notification token.</li>
+        <li><strong>What the hostel may keep:</strong> rent charges, payments, receipts and refunds it needs for its accounts and the law, and its log of staff actions. These are kept only as long as needed.</li>
+        <li><strong>How long it takes:</strong> the hostel replies within 30 days. Nothing is deleted before then, and you can keep using your account.</li>
+        <li><strong>If you can&apos;t sign in:</strong> contact your hostel office and they will handle it the same way.</li>
+      </ul>
+      <DeletionRequestPanel />
 
       <h2>Contact</h2>
       <p>For anything about your data, contact your hostel office first; they can reach the StayPookie team if needed.</p>
