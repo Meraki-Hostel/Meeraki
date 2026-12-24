@@ -56,6 +56,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       photosPermission: 'StayPookie lets you attach photos to complaints and upload documents the hostel asked for.',
       microphonePermission: false,
     }],
+    'expo-sharing',
+    'expo-status-bar',
+    'expo-web-browser',
   ],
   extra: {
     // Set by `eas init`; push tokens need it (src/push/register.ts).

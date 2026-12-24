@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CheckCircle2, Receipt, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Download, Receipt, ShieldCheck } from 'lucide-react';
 import { services } from '@/services';
 import type { ChargeWithBalance, Payment } from '@/types/domain';
 import { useQuery } from '@/hooks/useQuery';
@@ -16,6 +16,7 @@ import { ReceiptModal } from '@/components/domain/ReceiptModal';
 import { METHOD_LABEL } from '@/features/owner/FinancePage';
 import { formatDate, formatINR, formatPeriod, formatPhone, sentenceCase } from '@/lib/format';
 import { openCheckout } from '@/lib/razorpay';
+import { downloadMyData } from './myData';
 
 export function StudentProfilePage() {
   const me = useQuery(() => services.students.me(), []);
@@ -23,12 +24,15 @@ export function StudentProfilePage() {
   const [f, setF] = useState({ email: '', phone: '', address: '', emergencyName: '', emergencyPhone: '', bloodGroup: '' });
   useEffect(() => { if (s) setF({ email: s.email, phone: s.phone, address: s.address, emergencyName: s.emergencyName, emergencyPhone: s.emergencyPhone, bloodGroup: s.bloodGroup }); }, [s?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = useMutation(services.students.updateSelf, { success: 'Your details are saved. The hostel office can see the update.' });
+  const exportData = useMutation(downloadMyData, { success: 'Your data is downloading.' });
   if (!s) return <PageSkeleton />;
   const e = save.fieldErrors;
   const submit = (ev: FormEvent) => { ev.preventDefault(); void save.run(f); };
   return (
     <>
-      <PageHeader title="My profile" subtitle="Keep your contact and emergency details current." />
+      <PageHeader title="My profile" subtitle="Keep your contact and emergency details current."
+        actions={<Button variant="secondary" icon={<Download className="size-4" />} loading={exportData.pending} onClick={() => void exportData.run()}
+          title="One file with your profile, stay, rent, payments, complaints, leave, visitors, feedback and documents">Download my data</Button>} />
       <div className="grid gap-5 lg:grid-cols-5">
         <Card className="p-5 lg:col-span-2">
           <CardHeader title="Stay details" subtitle="Managed by the hostel office" />

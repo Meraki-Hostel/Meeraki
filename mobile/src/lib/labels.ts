@@ -1,5 +1,6 @@
 import type {
-  AnnouncementCategory, ComplaintCategory, ComplaintStatus, DocumentType, FeedbackCategory, PaymentMethod, Priority,
+  AnnouncementCategory, ComplaintCategory, ComplaintStatus, DocumentType, EventCategory, FeedbackCategory, InventoryCategory, MaintenanceCategory,
+  PaymentMethod, Priority,
 } from '@/contract/domain';
 import type { EmergencyType } from '@/contract/interfaces';
 
@@ -12,6 +13,11 @@ export const COMPLAINT_CATEGORIES: Opt<ComplaintCategory> = [
 ];
 export const PRIORITIES: Opt<Priority> = [
   { value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }, { value: 'urgent', label: 'Urgent' },
+];
+export const MAINTENANCE_CATEGORIES: Opt<MaintenanceCategory> = [
+  { value: 'electrical', label: 'Electrical' }, { value: 'plumbing', label: 'Plumbing' }, { value: 'carpentry', label: 'Carpentry' },
+  { value: 'painting', label: 'Painting' }, { value: 'appliance', label: 'Appliance' }, { value: 'civil', label: 'Civil' },
+  { value: 'pest_control', label: 'Pest control' },
 ];
 export const COMPLAINT_STATUSES: Opt<ComplaintStatus> = [
   { value: 'open', label: 'Open' }, { value: 'in_progress', label: 'In progress' }, { value: 'resolved', label: 'Resolved' }, { value: 'closed', label: 'Closed' },
@@ -30,6 +36,15 @@ export const RECORD_METHODS: Opt<PaymentMethod> = [
 export const ANNOUNCEMENT_CATEGORIES: Opt<AnnouncementCategory> = [
   { value: 'general', label: 'General' }, { value: 'maintenance', label: 'Maintenance' }, { value: 'mess', label: 'Mess' },
   { value: 'event', label: 'Event' }, { value: 'urgent', label: 'Urgent' },
+];
+export const EVENT_CATEGORIES: Opt<EventCategory> = [
+  { value: 'cultural', label: 'Cultural' }, { value: 'sports', label: 'Sports' }, { value: 'workshop', label: 'Workshop' },
+  { value: 'festival', label: 'Festival' }, { value: 'meeting', label: 'Meeting' }, { value: 'health', label: 'Health' },
+];
+export const INVENTORY_CATEGORIES: Opt<InventoryCategory> = [
+  { value: 'linen', label: 'Linen' }, { value: 'furniture', label: 'Furniture' }, { value: 'kitchen', label: 'Kitchen' },
+  { value: 'cleaning', label: 'Cleaning' }, { value: 'electrical', label: 'Electrical' }, { value: 'stationery', label: 'Stationery' },
+  { value: 'safety', label: 'Safety' },
 ];
 export const DOCUMENT_LABELS: Record<DocumentType, string> = {
   id_proof: 'ID proof', admission_letter: 'Admission letter', photo: 'Photo', police_verification: 'Police verification',
