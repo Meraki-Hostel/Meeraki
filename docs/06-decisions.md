@@ -40,21 +40,24 @@ re-argue settled questions.
 
 ---
 
-### D-0003 — Local dev shouldn't use the live database _(PROPOSED, needs Pawan's OK)_
+### D-0003 — Local dev doesn't use the live database
 
-- **Context:** `backend/.env` has `NODE_ENV=production`, pointing at the live Neon DB — running locally reads/writes real data. Testing against it left demo/test accounts with public passwords on the live site (#75).
-- **Options:** (a) separate Neon dev branch, (b) local Postgres via `backend/scripts/test-db.sh`, (c) accept it and be careful.
-- **Proposal:** (a) for day-to-day dev, (b) for automated tests (already enforced), never the live DB from a laptop:
+- **Status:** Decided (Dec 2026, #75).
+- **Context:** early on, `backend/.env` had `NODE_ENV=production` and pointed at the live Neon database, so running the API locally read and wrote real data. Testing against it left demo/test accounts on the live site (#75).
+- **Options:** (a) a separate Neon dev branch, (b) a local Postgres, (c) accept it and be careful.
+- **Decision:** (b). Nobody runs anything against the live database from a laptop:
 
   | Where | `DATABASE_URL` points at | `NODE_ENV` |
   | --- | --- | --- |
-  | Production API (Render) | Neon `main` branch | `production` |
-  | Local dev (`npm run dev`, seeds, scripts) | Neon `dev` branch, one per person if wanted | `development` |
-  | Automated tests | local `*_test` database (`npm run test:db:up`); the harness refuses anything else | `test` |
+  | Production API (Render) | the live Neon database, set only in Render's environment settings | `production` |
+  | Local dev (`npm run dev`, seeds, scripts) | the local Postgres from the repo-root `docker-compose.yml` (`docker compose up -d db`); this is what `backend/.env.example` now points at | `development` |
+  | Automated tests | a local `*_test` database (`npm run test:db:up`); the test harness refuses anything else | `test` |
 
-  Only Pawan (or whoever holds the Neon admin login) keeps the production URL, and anything run against it (migrations, `db:seed:prod`, clean-up scripts) needs the team's OK first, as the repo rules already say.
-- **Demo accounts on production (#75):** decided by Pawan on 2026-12-23. The demo/test accounts (`@demo.com` seed logins, any `@*.test` address) and the demo hostels stay active on production until about Dec 2027. The repo is private and their production passwords have already been changed (`meraki@123` is only the local seed password), so the API does not block them. `node backend/scripts/list-demo-data.mjs --yes` lists them read-only (and flags organizations that also have real users) whenever the team wants to check or clean up.
-- **Decision:** pending Pawan.
+  If someone needs to try something against Neon itself (for example a slow cold start), they use their own Neon branch, never the production one.
+
+  Only Pawan (or whoever holds the Neon admin login) keeps the production URL. Anything run against it (migrations, `db:seed:prod`, clean-up scripts) needs the team's OK first, as the repo rules already say.
+- **Why local Postgres and not a Neon dev branch:** it was already set up (`docker-compose.yml`, root README), it works offline, it costs nothing, and a mistake there can't reach production.
+- **Demo accounts on production (#75):** decided by Pawan on 2026-12-23. The demo/test accounts (`@demo.com` seed logins, any `@*.test` address) and the demo hostels stay active on production until about Dec 2027, and the API does not block them. The repo is public and the seed password `meraki@123` is written in it (CLAUDE.md, the READMEs, `backend/prisma/seed.js`), so keeping these accounts is only safe if their production passwords are different. A check on 2026-12-21 found a demo login still using the seed password on the live API. Until someone with production access changes them and notes the date here, treat these accounts as open to anyone who reads the repo. `node backend/scripts/list-demo-data.mjs --yes` lists them read-only (and flags organizations that also have real users) whenever the team wants to check or clean up. Removing leftover test rows from production is not needed until then.
 
 ---
 
