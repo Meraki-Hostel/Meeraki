@@ -42,6 +42,17 @@ describe("start-up guards", () => {
     for (const mode of ["expo", "disabled"]) assert.equal(boot({ ...PROD_OK, PUSH_MODE: mode }).status, 0, mode);
   });
 
+  test("MAIL_MODE=resend in production needs a real MAIL_FROM domain", () => {
+    const resend = { ...PROD_OK, MAIL_MODE: "resend", RESEND_API_KEY: "re_test" };
+    for (const from of ["", "StayPookie <no-reply@staypookie.local>", "StayPookie <no-reply@your-domain.example>", "no-reply@example.com", "not-an-address"]) {
+      const r = boot({ ...resend, MAIL_FROM: from });
+      assert.notEqual(r.status, 0, `MAIL_FROM "${from}" booted`);
+      assert.match(r.stderr, /MAIL_FROM/);
+    }
+    assert.equal(boot({ ...resend, MAIL_FROM: "StayPookie <no-reply@mail.staypookie.in>" }).status, 0);
+    assert.equal(boot({ ...resend, MAIL_FROM: "no-reply@staypookie.in" }).status, 0);
+  });
+
   test("mobile versions must look like 1.2.3", () => {
     const r = boot({ ...PROD_OK, PUSH_MODE: "disabled", MOBILE_MIN_VERSION: "v1" });
     assert.notEqual(r.status, 0);

@@ -16,47 +16,53 @@ All 22 modules are built (PR #35). What is left is **deploying, verifying and th
 
 ## Accounts, hosting, database
 
-- [ ] **Hosting accounts and domain** — the API is on Render and the web app at `app.staypookie.com` (per `mobile/eas.json`), but access sharing and DNS ownership are not written down anywhere. #119 · Owner: Pawan · Target: TBD
-- [ ] **Production DB is launch-ready** — no leftover test rows, and D-0003 decided (separate Neon branch for testing). Demo and test logins blocked in production: PR #112 · #75 · Owner: Neeraj-NP · Target: TBD
+- [ ] **Hosting accounts and domain** — the API is on Render and the web app at `app.staypookie.com` (DNS checked from outside on 2026-12-23, PR #123). Services, DNS and owners are listed in PR #123; still to do: give a second person access to each service. #119 · Owner: Pawan · Target: TBD
+- [ ] **Local dev and tests kept off the live database** ([D-0003](06-decisions.md)) — PR #131 · #75 · Owner: Neeraj-NP · Target: TBD
+- [x] Demo accounts and demo hostels stay active on production until about Dec 2027 (D-0003); a read-only script lists them — PR #112
 - [ ] **First owner** — confirm the real organization and owner, set a strong password, remove the seed owner env vars. #120 · Owner: Pawan · Target: TBD
-- [ ] **Production env and migrations** — prod env vars set (see "Boot-time guards" below), `npm run prisma:deploy` and the production seed run. #121 · Owner: Pawan · Target: TBD
-- [ ] **Review the docs** — the `[review]` lines in [01-vision.md](01-vision.md). #122 · Owner: Pawan · Target: TBD
+- [ ] **Production env and migrations** — API hosted **in Singapore, the database's region** (see "Deploying" in `backend/README.md`); prod env vars set: `NODE_ENV`, `DATABASE_URL`, `DIRECT_URL`, two distinct JWT secrets, `APP_TIMEZONE`, `PAYMENT_MODE`, Razorpay keys, `CORS_ORIGINS` = the web app URL (see "Boot-time guards" below); `VITE_API_BASE_URL` set on the web host; `npm run prisma:deploy` run, and the production seed if needed. #121 · Owner: Pawan · Target: TBD
+- [ ] **Review the docs** — the `[review]` lines in [01-vision.md](01-vision.md). PR #123 · #122 · Owner: Pawan · Target: TBD
 
 ## Reliability
 
-- [ ] **Backups and a tested restore** — PR #107 · #78 · Owner: Bhagwati23 · Target: TBD
-- [ ] **API kept awake, and emails really arrive** (Resend domain verified) — #79 · Owner: Bhagwati23 · Target: TBD
+- [x] Backup and restore procedure written — PR #107 · #78
+- [ ] **Backups — confirm the plan** — the authorized Neon project administrator confirms the Neon plan, the configured history window and the snapshot setup (manual snapshots, scheduled snapshots, retention, latest snapshot) in the console and records them in [11-backups-and-restore.md](11-backups-and-restore.md). Decide `pg_dump` ([D-0007](06-decisions.md)) after that.
+- [ ] **Backups — confirm the procedure and owner** — the restore procedure is reviewed, and the responsible administrator and the backend maintainer are named (people to be confirmed).
+- [ ] **Backups — restore rehearsal** — an approved rehearsal on a separate inspection branch created from past data (read-only checks, no app run against it).
+- [ ] **Backups — record the outcome** — the rehearsal result is written in the log in [11-backups-and-restore.md](11-backups-and-restore.md).
+- [x] How to keep the API awake and set up email delivery is written down, and the API refuses a placeholder `MAIL_FROM` — PR #125 · #79
+- [ ] **Confirm both on production** — an uptime monitor pings `/health`, and a password reset and an invitation reach a Gmail inbox (steps in `backend/README.md`) · Owner: TBD · Target: TBD
 - [ ] **Error tracking** for the API, website and mobile app — #74 · Owner: Neeraj-NP · Target: TBD
 - [x] Backend tests and frontend checks run on every PR — PR #6
-- [ ] **Full test pass of every page for all three roles**, on production — #88 · Owner: Bhagwati23 · Target: TBD
+- [ ] **Full test pass of every page for all three roles**, on production: log in as each role, add a property, room and bed, assign a student, record a payment, open a receipt, then every other page — #88 · Owner: Bhagwati23 · Target: TBD
 
 ## Sign-in and invitations
 
-- [x] Password reset and invitations are built (`forgot-password` in the API and `RecoveryPages.tsx`; the invitations module). Delivery of the emails is checked in #79.
+- [x] Password reset and invitations are built (`forgot-password` in the API and `RecoveryPages.tsx`; the invitations module). Email delivery is checked under Reliability.
+- [x] Change password from My account on the web — PR #124
 
 ## Privacy, terms and support
 
-- [ ] **Privacy policy and terms pages** — PR #81 · #71 · Owner: Rakshita-0206 · Target: TBD
+- [x] Privacy policy and terms pages — PR #81 · #71
 - [ ] **Privacy and terms read by the mentor** before launch (not legal advice) — #71 · Owner: Rakshita-0206 · Target: TBD
-- [ ] **Account and data deletion** — request API and page PR #82 · #72; owner closes the account PR #93 · #83; in the mobile app PR #92 · #84 · Owner: Rakshita-0206 · Target: TBD
+- [x] Account and data deletion — request API and page PR #82 · #72; owner closes the account PR #93 · #83; in the mobile app PR #92 · #84
 - [ ] **Support email** created and shown in the app and website — #85 · Owner: Pawan · Target: TBD
-- [ ] **SMS alerts switch** hidden or built — PR #80 · #73 · Owner: Rakshita-0206 · Target: TBD
+- [x] SMS alerts switch hidden — PR #80 · #73
 
 ## Security fixes (audit findings)
 
-- [ ] body-parser — PR #109 · #96 · Owner: Neeraj-NP
-- [ ] react-router-dom — #94 · Owner: Bhagwati23
-- [ ] mobile build tools (cross-spawn) — PR #100 · #97 · Owner: Rakshita-0206
-- [ ] zod — PR #102 · #98 · Owner: Rakshita-0206
-
-All Target: TBD.
+- [x] body-parser — PR #109 · #96
+- [x] react-router-dom — PR #127 · #94
+- [x] mobile build tools (cross-spawn) — PR #100 · #97
+- [x] zod: finding accepted, with a guard test — PR #102 · #98
 
 ## Android app on Google Play
 
-- [ ] **Web links in the release build** and no dead store button — PR #108 · #43 · Owner: Pawan · Target: TBD
-- [ ] **Release prep merged** (`feature/mobile-release-prep`) — it has no PR yet · #77 · Owner: Pawan · Target: TBD
+- [x] Web links in the release build and no dead store button — PR #108 · #43
+- [ ] **Check the four web links on a real preview build** · Owner: Pawan · Target: TBD
+- [x] Release prep and Play release guide — PR #126 · #77
 - [ ] **Play Console listing**, data-safety form and an internal test track build — #77 · Owner: Pawan · Target: TBD
-- [ ] Depends on the privacy, deletion and support-email items above (Play needs all three).
+- [ ] Depends on the support email above; the privacy and deletion pages Play also needs are merged.
 
 ## Go-live day
 
@@ -72,4 +78,4 @@ All Target: TBD.
 three keys · live keys require live mode explicitly enabled · JWT secrets
 ≥32 chars, not placeholders, distinct · `CORS_ORIGINS` set and not `*`.
 
-_Last reviewed: 2026-12-22_
+_Last reviewed: 2026-12-25_

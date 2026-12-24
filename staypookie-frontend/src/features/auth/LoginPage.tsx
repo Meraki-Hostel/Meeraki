@@ -159,6 +159,9 @@ export function LoginPage() {
           <p className="lp-signup-note">
             Don’t have an account? <Link to="/help#contact" className="lp-text-link">Contact your hostel admin</Link>
           </p>
+          <p className="lp-signup-note">
+            <Link to="/privacy" className="lp-text-link">Privacy policy</Link> · <Link to="/terms" className="lp-text-link">Terms of use</Link>
+          </p>
         </section>
       </main>
     </div>

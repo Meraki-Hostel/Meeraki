@@ -80,6 +80,8 @@ export const env = {
   jobs: {
     enabled: process.env.JOBS_ENABLED ? process.env.JOBS_ENABLED === "true" : nodeEnv !== "test",
   },
+  // Development aid: log each request's query count and database time. Never in production.
+  logDbStats: nodeEnv !== "production" && process.env.LOG_DB_STATS === "true",
 };
 export const isProd = env.nodeEnv === "production";
 
@@ -92,6 +94,13 @@ const STORAGE_MODES = ["disabled", "local", "r2"];
 const PUSH_MODES = ["disabled", "console", "expo"];
 const SEMVER = /^\d+\.\d+\.\d+$/;
 const PLACEHOLDER_SECRET = /^replace_me|^changeme|^secret$|^test$/i;
+
+// "Name <a@b.com>" or "a@b.com" → is b.com a real-looking domain (not a placeholder)?
+const PLACEHOLDER_DOMAIN = /(^|\.)(local|localhost|example|test|invalid)$|^example\.(com|org|net)$/i;
+function senderDomainLooksReal(from) {
+  const m = /@([^>\s]+)>?\s*$/.exec(String(from || "").trim());
+  return Boolean(m) && !PLACEHOLDER_DOMAIN.test(m[1]);
+}
 
 export function configProblems(e = env, production = isProd) {
   const problems = [];
@@ -120,6 +129,9 @@ export function configProblems(e = env, production = isProd) {
 
   if (e.mail.mode === "console") {
     problems.push("MAIL_MODE=console only prints emails to the log and is not allowed in production (use resend, or disabled)");
+  }
+  if (e.mail.mode === "resend" && !senderDomainLooksReal(e.mail.from)) {
+    problems.push("MAIL_FROM must use a real sender domain verified in Resend when MAIL_MODE=resend (not the .local / .example placeholder)");
   }
   if (e.push.mode === "console") {
     problems.push("PUSH_MODE=console only logs push notifications and is not allowed in production (use expo, or disabled)");
