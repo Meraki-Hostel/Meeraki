@@ -5,15 +5,16 @@ import { logActivity } from "../../utils/sideEffects.js";
 import { deleteUpload } from "../uploads/upload.service.js";
 
 // Closing a moved-out resident's account after they asked for deletion
-// (docs/11-deletion-requests.md). The hostel keeps what its accounts need: the
+// (docs/13-deletion-requests.md). The hostel keeps what its accounts need: the
 // resident's name and code, their stay dates, and every rent charge, payment,
 // receipt and refund, plus the activity log. Everything else about the person is
 // removed, matching what the privacy policy promises.
 
 /** Stand-in for a date of birth: the column is required, so a cleared profile holds this. */
 export const CLEARED_DOB = new Date("1970-01-01T00:00:00.000Z");
+const CLOSED_DOMAIN = "@closed.invalid";
 /** The sign-in's email after closing: unique per user, and it frees the real address. */
-export const closedEmail = (userId) => `closed-${userId}@closed.invalid`;
+export const closedEmail = (userId) => `closed-${userId}${CLOSED_DOMAIN}`;
 
 const CLEARED_PROFILE = {
   email: "", phone: "", dob: CLEARED_DOB, college: "", course: "", address: "", bloodGroup: "",
@@ -33,11 +34,12 @@ export async function closeAccount(auth, id, actorName = "Owner") {
     if (s.status !== "moved_out") throw conflict("Mark the resident as moved out before closing their account.");
     const user = await tx.user.findUnique({ where: { studentId: id } });
 
-    const alreadyClosed = s.dob.getTime() === CLEARED_DOB.getTime() && (!user || user.email === closedEmail(user.id));
-    if (alreadyClosed) return { alreadyClosed: true, requestsRemoved: 0, filesToRemove: [] };
-
-    // Files first (the rows that point at them go below), removed from storage after the commit.
+    // The resident's files, removed from storage after the commit. Closing again
+    // retries any that storage refused the first time.
     const filesToRemove = user ? await tx.upload.findMany({ where: { ownerUserId: user.id } }) : [];
+
+    const alreadyClosed = s.dob.getTime() === CLEARED_DOB.getTime() && (!user || user.email === closedEmail(user.id));
+    if (alreadyClosed) return { alreadyClosed: true, requestsRemoved: 0, filesToRemove };
 
     const [complaints, leaves, visitors, feedback, emergencies] = await Promise.all([
       tx.complaint.deleteMany({ where: { studentId: id } }),
@@ -69,7 +71,24 @@ export async function closeAccount(auth, id, actorName = "Owner") {
     };
   });
 
-  // The stored objects go after the commit; a failure is logged and never undoes the closing.
-  for (const u of result.filesToRemove) await deleteUpload(u);
-  return { alreadyClosed: result.alreadyClosed, requestsRemoved: result.requestsRemoved, filesRemoved: result.filesToRemove.length };
+  // The stored objects go after the commit. A failure never undoes the closing:
+  // the file's row stays, so closing again or the nightly cleanup retries it.
+  let filesRemoved = 0;
+  for (const u of result.filesToRemove) if (await deleteUpload(u)) filesRemoved++;
+  return {
+    alreadyClosed: result.alreadyClosed,
+    requestsRemoved: result.requestsRemoved,
+    filesRemoved,
+    filesLeft: result.filesToRemove.length - filesRemoved,
+  };
+}
+
+/** Nightly cleanup: files of closed accounts that storage refused to delete at the time. */
+export async function purgeClosedAccountFiles() {
+  const closed = await prisma.user.findMany({ where: { email: { endsWith: CLOSED_DOMAIN }, disabledAt: { not: null } }, select: { id: true } });
+  if (!closed.length) return 0;
+  const left = await prisma.upload.findMany({ where: { ownerUserId: { in: closed.map((u) => u.id) } }, take: 500 });
+  let removed = 0;
+  for (const u of left) if (await deleteUpload(u)) removed++;
+  return removed;
 }

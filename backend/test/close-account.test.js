@@ -3,8 +3,8 @@ import { describe, test, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { prisma, resetDb, seedWorld, seedOtherOrg, makeStudent, makeUser, makeCharge, disconnect } from "./helpers/db.js";
 import { as, api, rawRequest } from "./helpers/api.js";
-import { storage } from "../src/services/storage.js";
-import { CLEARED_DOB, closedEmail } from "../src/modules/students/student.close.js";
+import { storage, setStorageDriver } from "../src/services/storage.js";
+import { CLEARED_DOB, closedEmail, purgeClosedAccountFiles } from "../src/modules/students/student.close.js";
 
 let w;
 let leaver;
@@ -67,7 +67,7 @@ describe("POST /students/:id/close-account", () => {
   test("removes the resident's personal data, files and sign-in", async () => {
     const res = await close(w.users.owner);
     assert.equal(res.status, 200, JSON.stringify(res.body));
-    assert.deepEqual(res.body.data, { alreadyClosed: false, requestsRemoved: 5, filesRemoved: 1 });
+    assert.deepEqual(res.body.data, { alreadyClosed: false, requestsRemoved: 5, filesRemoved: 1, filesLeft: 0 });
 
     const s = await prisma.studentProfile.findUnique({ where: { id: leaver.id } });
     assert.equal(s.name, "Leaver", "the name stays on the hostel's records");
@@ -124,8 +124,50 @@ describe("POST /students/:id/close-account", () => {
     await close(w.users.owner);
     const again = await close(w.users.owner);
     assert.equal(again.status, 200);
-    assert.deepEqual(again.body.data, { alreadyClosed: true, requestsRemoved: 0, filesRemoved: 0 });
+    assert.deepEqual(again.body.data, { alreadyClosed: true, requestsRemoved: 0, filesRemoved: 0, filesLeft: 0 });
     assert.equal(await prisma.activityLog.count({ where: { message: { contains: "Account closed" } } }), 1);
+  });
+
+  test("a file storage refuses to delete stays findable, and closing again removes it", async () => {
+    const real = storage();
+    setStorageDriver({ ...real, remove: async () => { throw new Error("storage is down"); } });
+    try {
+      const res = await close(w.users.owner);
+      assert.equal(res.status, 200, JSON.stringify(res.body));
+      assert.deepEqual(res.body.data, { alreadyClosed: false, requestsRemoved: 5, filesRemoved: 0, filesLeft: 1 });
+    } finally {
+      setStorageDriver(null);
+    }
+    assert.ok(await storage().head(storedKey), "the file is still stored");
+    assert.equal(await prisma.upload.count({ where: { ownerUserId: leaverUser.id } }), 1, "its row stays so it can be found");
+
+    const again = await close(w.users.owner);
+    assert.deepEqual(again.body.data, { alreadyClosed: true, requestsRemoved: 0, filesRemoved: 1, filesLeft: 0 });
+    assert.equal(await storage().head(storedKey), null);
+    assert.equal(await prisma.upload.count({ where: { ownerUserId: leaverUser.id } }), 0);
+  });
+
+  test("the nightly cleanup removes files a closing left behind, and nobody else's", async () => {
+    const real = storage();
+    setStorageDriver({ ...real, remove: async () => { throw new Error("storage is down"); } });
+    try { await close(w.users.owner); } finally { setStorageDriver(null); }
+    const othersBefore = await prisma.upload.count({ where: { NOT: { ownerUserId: leaverUser.id } } });
+
+    assert.equal(await purgeClosedAccountFiles(), 1);
+    assert.equal(await storage().head(storedKey), null);
+    assert.equal(await prisma.upload.count({ where: { ownerUserId: leaverUser.id } }), 0);
+    assert.equal(await prisma.upload.count({ where: { NOT: { ownerUserId: leaverUser.id } } }), othersBefore);
+    assert.equal(await purgeClosedAccountFiles(), 0);
+  });
+
+  test("after a deletion request, the old email appears nowhere in the activity log", async () => {
+    const email = leaverUser.email;
+    assert.ok(email);
+    assert.equal((await (await as(leaverUser)).post("/account/deletion-request")).status, 201);
+    await close(w.users.owner);
+    const logs = await prisma.activityLog.findMany();
+    assert.ok(logs.length >= 2);
+    for (const log of logs) assert.equal(`${log.message} ${log.actorName} ${log.link}`.includes(email), false, log.message);
   });
 
   test("two owners pressing it together log it once", async () => {
