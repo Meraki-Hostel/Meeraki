@@ -3,7 +3,7 @@ import { tokens } from './tokens';
 import { uploadFile } from './files';
 import type {
   AnnouncementInput, AnnouncementView, ChargeView, CollectionSummary, ComplaintUpdate, ComplaintView, EmergencyAlertView,
-  EventView, FeedbackInput, FeedbackView, IAnalyticsService, IAnnouncementService, IComplaintService, IDocumentService,
+  EventView, FeedbackInput, FeedbackSummary, FeedbackView, IAnalyticsService, IAnnouncementService, IComplaintService, IDocumentService,
   IEmergencyService, IEventService, IFeedbackService, IInventoryService, ILeaveService, IMaintenanceService,
   INotificationService, IPaymentService, IPropertyService, IRoomService, ISearchService, IStaffService, IStudentService, IVisitorService,
   InventoryItemInput, InventoryTxnView, InventoryView, LeaveInput, LeaveView, MaintenanceInput, MaintenanceUpdate, MaintenanceView, ManagerOverview,
@@ -151,7 +151,9 @@ export const staff: Pick<IStaffService, 'list'> = {
   list: (filters = {}) => http.get<StaffView[]>('/staff', filters),
 };
 
-export const feedback: Pick<IFeedbackService, 'mine' | 'submit'> = {
+export const feedback: Pick<IFeedbackService, 'list' | 'summary' | 'mine' | 'submit'> = {
+  list: (filters = {}) => http.get<FeedbackView[]>('/feedback', filters),
+  summary: () => http.get<FeedbackSummary>('/feedback/summary'),
   mine: () => http.get<FeedbackView[]>('/feedback/mine'),
   submit: (input: FeedbackInput) => http.post<Feedback>('/feedback', input),
 };

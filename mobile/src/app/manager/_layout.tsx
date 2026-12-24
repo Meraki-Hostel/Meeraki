@@ -24,6 +24,7 @@ export default function ManagerLayout() {
       <Stack.Screen name="events/index" options={{ title: 'Events' }} />
       <Stack.Screen name="events/form" options={{ title: 'Event', presentation: 'modal' }} />
       <Stack.Screen name="emergency" options={{ title: 'Emergency alerts' }} />
+      <Stack.Screen name="feedback" options={{ title: 'Feedback' }} />
     </Stack>
   );
 }
