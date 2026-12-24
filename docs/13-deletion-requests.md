@@ -46,7 +46,9 @@ There's no "pending" list or status yet, so keep track of the 30 days yourself. 
    activity log. The privacy policy tells the person these are kept.
 6. **Tell the person it's done**, and what was kept and why.
 
-Pressing Close account twice is harmless: the second time nothing changes. A resident's date of birth shows as
+Pressing Close account twice is harmless: the second time nothing changes. If storage can't delete a file at that
+moment, the message says how many are left; they keep their record and are retried by the nightly cleanup (and by
+pressing Close account again), so none is lost track of. A resident's date of birth shows as
 1970-01-01 after closing; that is only a stand-in, because the field can't be empty.
 
 For a manager's request the owner deactivates their staff record (Staff → Deactivate), which also turns off their
