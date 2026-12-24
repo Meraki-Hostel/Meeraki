@@ -13,4 +13,5 @@ r.patch("/self", validate(selfSchema), c.updateSelf);
 r.get("/:id", c.get);
 r.patch("/:id", validate(updateSchema), c.update);
 r.patch("/:id/status", validate(statusSchema), c.setStatus);
+r.post("/:id/close-account", c.closeAccount);
 export default r;

@@ -81,10 +81,20 @@ export async function downloadUrl(auth, id) {
   return { url: await storage().createDownloadUrl(u.key, u.fileName), fileName: u.fileName, contentType: u.contentType, expiresIn: env.storage.signedUrlTtl };
 }
 
-/** Removes an object and its row (replaced document, failed upload, cleanup job). */
+/**
+ * Removes a stored file, then its row (replaced document, failed upload, closed
+ * account, cleanup job). If storage refuses, the row is kept so the file can
+ * still be found and removed later. Returns whether it went.
+ */
 export async function deleteUpload(u) {
-  await storage().remove(u.key).catch((err) => console.error(`Could not delete stored file ${u.id}:`, err.message));
+  try {
+    await storage().remove(u.key);
+  } catch (err) {
+    console.error(`Could not delete stored file ${u.id}:`, err.message);
+    return false;
+  }
   await prisma.upload.deleteMany({ where: { id: u.id } });
+  return true;
 }
 
 /** Cleanup job: uploads issued more than a day ago and never confirmed. */

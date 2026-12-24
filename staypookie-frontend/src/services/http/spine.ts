@@ -1,7 +1,7 @@
 import { http } from './client';
 import type {
   IPropertyService, IRoomService, IStudentService,
-  PropertyWithStats, PropertyInput, RoomWithBeds, RoomInput, StudentListItem, StudentDetail, StudentInput, StudentSelfUpdate,
+  PropertyWithStats, PropertyInput, RoomWithBeds, RoomInput, StudentListItem, StudentDetail, StudentInput, StudentSelfUpdate, AccountClosure,
 } from '../interfaces';
 import type { Bed, BedStatus, ID, Property, Room, StudentProfile, PropertyStatus, StudentStatus } from '@/types/domain';
 
@@ -33,4 +33,5 @@ export const httpStudentService: IStudentService = {
   setStatus: (id: ID, status: StudentStatus) => http.patch<StudentProfile>(`/students/${id}/status`, { status }),
   updateSelf: (patch: StudentSelfUpdate) => http.patch<StudentProfile>('/students/self', patch),
   nextStudentCode: () => http.get<string>('/students/next-code'),
+  closeAccount: (id: ID) => http.post<AccountClosure>(`/students/${id}/close-account`),
 };

@@ -6,12 +6,14 @@ import type {
   EventView, FeedbackInput, FeedbackView, IAnalyticsService, IAnnouncementService, IComplaintService, IDocumentService,
   IEmergencyService, IEventService, IFeedbackService, IInventoryService, ILeaveService, IMaintenanceService,
   INotificationService, IPaymentService, IPropertyService, IRoomService, IStaffService, IStudentService, IVisitorService,
-  InventoryView, LeaveInput, LeaveView, MaintenanceUpdate, MaintenanceView, ManagerOverview, OnlinePaymentResult,
+  InventoryItemInput, InventoryTxnView, InventoryView, LeaveInput, LeaveView, MaintenanceInput, MaintenanceUpdate, MaintenanceView, ManagerOverview,
+  OnlinePaymentResult,
   OwnerOverview, PaymentView, PropertyWithStats, RecordPaymentInput, RoomWithBeds, SessionInfo, StaffView,
   StockAdjustInput, StudentDetail, StudentListItem, StudentSelfUpdate, TrendPoint, VisitorInput, VisitorView, WalkInInput,
+  DeletionRequest,
 } from '@/contract/interfaces';
 import type {
-  Announcement, Complaint, DocumentRecord, Feedback, InventoryItem, LeaveRequest, MaintenanceTicket, Notification,
+  Announcement, Complaint, DocumentRecord, Feedback, HostelEvent, InventoryItem, LeaveRequest, MaintenanceTicket, Notification,
   Payment, PendingOnlinePayment, Receipt, Role, StudentProfile, User, VisitorRequest,
 } from '@/contract/domain';
 import type { AppConfig, DeviceRegistration, DeviceView, LocalFile, MobileComplaintInput } from '@/contract/mobile';
@@ -43,6 +45,8 @@ export const auth = {
     await keepTokens(await http.post<LoginResponse>('/auth/change-password', { currentPassword, newPassword }));
   },
   updateProfile: (patch: { name?: string; phone?: string }) => http.patch<User>('/auth/profile', patch),
+  /** Residents and managers; an owner gets FORBIDDEN. Nothing is deleted straight away. */
+  requestAccountDeletion: () => http.post<DeletionRequest>('/account/deletion-request'),
 };
 
 export const app = {
@@ -112,24 +116,31 @@ export const visitors: IVisitorService = {
   cancel: (id) => http.post<VisitorRequest>(`/visitors/${id}/cancel`),
 };
 
-export const maintenance: Pick<IMaintenanceService, 'list' | 'update'> = {
+export const maintenance: Pick<IMaintenanceService, 'list' | 'create' | 'update'> = {
   list: (filters = {}) => http.get<MaintenanceView[]>('/maintenance', filters),
+  create: (input: MaintenanceInput) => http.post<MaintenanceTicket>('/maintenance', input),
   update: (id, patch: MaintenanceUpdate) => http.patch<MaintenanceTicket>(`/maintenance/${id}`, patch),
 };
 
-export const inventory: Pick<IInventoryService, 'list' | 'adjust'> = {
+export const inventory: Pick<IInventoryService, 'list' | 'transactions' | 'create' | 'adjust'> = {
   list: (filters = {}) => http.get<InventoryView[]>('/inventory', { ...filters, lowStockOnly: filters.lowStockOnly ? 'true' : undefined }),
+  transactions: (filters = {}) => http.get<InventoryTxnView[]>('/inventory/transactions', filters),
+  create: (input: InventoryItemInput) => http.post<InventoryItem>('/inventory', input),
   adjust: (input: StockAdjustInput) => http.post<InventoryItem>('/inventory/adjust', input),
 };
 
-export const announcements: Pick<IAnnouncementService, 'list' | 'create' | 'markRead'> = {
+export const announcements: Pick<IAnnouncementService, 'list' | 'create' | 'markRead' | 'markAllRead'> = {
   list: (filters = {}) => http.get<AnnouncementView[]>('/announcements', filters),
   create: (input: AnnouncementInput, publish) => http.post<Announcement>('/announcements', { ...input, publish }),
   markRead: async (id, read) => { await http.post(`/announcements/${id}/read`, { read }); },
+  markAllRead: async () => { await http.post('/announcements/read-all'); },
 };
 
-export const events: Pick<IEventService, 'list'> = {
+export const events: Pick<IEventService, 'list' | 'create' | 'update' | 'setStatus'> = {
   list: (filters = {}) => http.get<EventView[]>('/events', filters),
+  create: (input) => http.post<HostelEvent>('/events', input),
+  update: (id, input) => http.patch<HostelEvent>(`/events/${id}`, input),
+  setStatus: (id, status) => http.patch<HostelEvent>(`/events/${id}/status`, { status }),
 };
 
 export const staff: Pick<IStaffService, 'list'> = {
@@ -141,16 +152,18 @@ export const feedback: Pick<IFeedbackService, 'mine' | 'submit'> = {
   submit: (input: FeedbackInput) => http.post<Feedback>('/feedback', input),
 };
 
-export const documents: Pick<IDocumentService, 'mine' | 'fileUrl' | 'remove'> & {
+export const documents: Pick<IDocumentService, 'mine' | 'forStudent' | 'review' | 'fileUrl' | 'remove'> & {
   upload(docId: string, file: LocalFile): Promise<DocumentRecord>;
 } = {
   mine: () => http.get<DocumentRecord[]>('/documents/mine'),
+  forStudent: (studentId) => http.get<DocumentRecord[]>('/documents', { studentId }),
   async upload(docId, file) {
     const uploadId = await uploadFile('document', file);
     return http.post<DocumentRecord>(`/documents/${docId}/upload`, { uploadId });
   },
   remove: (docId) => http.post<DocumentRecord>(`/documents/${docId}/remove`),
   fileUrl: async (docId) => (await http.get<{ url: string }>(`/documents/${docId}/file`)).url,
+  review: (docId, decision, note) => http.post<DocumentRecord>(`/documents/${docId}/review`, { decision, note }),
 };
 
 export const emergency: IEmergencyService = {
