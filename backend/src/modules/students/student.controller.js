@@ -1,4 +1,5 @@
 import * as svc from "./student.service.js";
+import { closeAccount as closeAccountSvc } from "./student.close.js";
 import { ok } from "../../utils/respond.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import { actorName } from "../../utils/sideEffects.js";
@@ -10,3 +11,4 @@ export const create = asyncHandler(async (req, res) => ok(res, await svc.create(
 export const update = asyncHandler(async (req, res) => ok(res, await svc.update(req.auth, req.params.id, req.body, await actorName(req.auth))));
 export const setStatus = asyncHandler(async (req, res) => ok(res, await svc.setStatus(req.auth, req.params.id, req.body.status, { force: req.body.force, actorName: await actorName(req.auth) })));
 export const updateSelf = asyncHandler(async (req, res) => ok(res, await svc.updateSelf(req.auth, req.body)));
+export const closeAccount = asyncHandler(async (req, res) => ok(res, await closeAccountSvc(req.auth, req.params.id, await actorName(req.auth))));
