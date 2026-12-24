@@ -20,6 +20,7 @@ docs tell you *what*, *why*, and *what's left*.
 | [09-launch-checklist.md](09-launch-checklist.md) | Go-live checklist and dates. |
 | [10-mobile-app.md](10-mobile-app.md) | Mobile app (Expo, all roles): scope, API use, backend work, milestones. |
 | [11-backups-and-restore.md](11-backups-and-restore.md) | Database backups, what a restore covers and doesn't, and how to rehearse one safely. |
+| [12-accounts-and-access.md](12-accounts-and-access.md) | Outside services, DNS, who owns each account and who else has access. |
 | [13-deletion-requests.md](13-deletion-requests.md) | Account and data deletion requests: how they arrive and what the hostel does. |
 | [14-play-store-release.md](14-play-store-release.md) | Publishing the app on Google Play: setup, builds, store text, declaration answers. |
 
