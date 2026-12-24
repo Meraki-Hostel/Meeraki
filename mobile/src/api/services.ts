@@ -6,7 +6,8 @@ import type {
   EventView, FeedbackInput, FeedbackView, IAnalyticsService, IAnnouncementService, IComplaintService, IDocumentService,
   IEmergencyService, IEventService, IFeedbackService, IInventoryService, ILeaveService, IMaintenanceService,
   INotificationService, IPaymentService, IPropertyService, IRoomService, IStaffService, IStudentService, IVisitorService,
-  InventoryItemInput, InventoryTxnView, InventoryView, LeaveInput, LeaveView, MaintenanceUpdate, MaintenanceView, ManagerOverview, OnlinePaymentResult,
+  InventoryItemInput, InventoryTxnView, InventoryView, LeaveInput, LeaveView, MaintenanceInput, MaintenanceUpdate, MaintenanceView, ManagerOverview,
+  OnlinePaymentResult,
   OwnerOverview, PaymentView, PropertyWithStats, RecordPaymentInput, RoomWithBeds, SessionInfo, StaffView,
   StockAdjustInput, StudentDetail, StudentListItem, StudentSelfUpdate, TrendPoint, VisitorInput, VisitorView, WalkInInput,
 } from '@/contract/interfaces';
@@ -112,8 +113,9 @@ export const visitors: IVisitorService = {
   cancel: (id) => http.post<VisitorRequest>(`/visitors/${id}/cancel`),
 };
 
-export const maintenance: Pick<IMaintenanceService, 'list' | 'update'> = {
+export const maintenance: Pick<IMaintenanceService, 'list' | 'create' | 'update'> = {
   list: (filters = {}) => http.get<MaintenanceView[]>('/maintenance', filters),
+  create: (input: MaintenanceInput) => http.post<MaintenanceTicket>('/maintenance', input),
   update: (id, patch: MaintenanceUpdate) => http.patch<MaintenanceTicket>(`/maintenance/${id}`, patch),
 };
 

@@ -61,7 +61,7 @@ export function ProfilePage() {
           <Card className="p-5">
             <CardHeader title="Preferences" subtitle="Saved to your account." />
             <div className="mt-2 divide-y divide-line/70">
-              <Switch label="Email digest" description="Saved for later. Email delivery isn’t set up yet, so no digest is sent." checked={user.preferences.emailDigest} onChange={(v) => void pref.run({ preferences: { emailDigest: v } })} />
+              <Switch label="Email digest" description="A weekly email of anything you haven’t read." checked={user.preferences.emailDigest} onChange={(v) => void pref.run({ preferences: { emailDigest: v } })} />
               <Switch label="Compact tables" description="Show more rows per page in lists." checked={user.preferences.compactTables} onChange={(v) => void pref.run({ preferences: { compactTables: v } })} />
             </div>
           </Card>

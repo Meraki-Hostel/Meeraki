@@ -106,7 +106,7 @@ the web page in the browser.
 | Complaints — assign, update status, add note | Bulk charge generation |
 | Emergency alerts — acknowledge, resolve | Staff create / edit |
 | Record cash / UPI payment; send reminders | Activity log |
-| Maintenance tickets — update status, cost | |
+| Maintenance tickets — raise a ticket, update status, cost | Maintenance — assign staff or vendor, cost estimate |
 | Inventory — add an item, stock in / out, stock history | |
 | Students & rooms — **read-only** lookup; verify or reject documents | |
 | Announcements — post | |
