@@ -6,7 +6,8 @@ import type {
   EventView, FeedbackInput, FeedbackView, IAnalyticsService, IAnnouncementService, IComplaintService, IDocumentService,
   IEmergencyService, IEventService, IFeedbackService, IInventoryService, ILeaveService, IMaintenanceService,
   INotificationService, IPaymentService, IPropertyService, IRoomService, IStaffService, IStudentService, IVisitorService,
-  InventoryView, LeaveInput, LeaveView, MaintenanceInput, MaintenanceUpdate, MaintenanceView, ManagerOverview, OnlinePaymentResult,
+  InventoryItemInput, InventoryTxnView, InventoryView, LeaveInput, LeaveView, MaintenanceInput, MaintenanceUpdate, MaintenanceView, ManagerOverview,
+  OnlinePaymentResult,
   OwnerOverview, PaymentView, PropertyWithStats, RecordPaymentInput, RoomWithBeds, SessionInfo, StaffView,
   StockAdjustInput, StudentDetail, StudentListItem, StudentSelfUpdate, TrendPoint, VisitorInput, VisitorView, WalkInInput,
 } from '@/contract/interfaces';
@@ -118,8 +119,10 @@ export const maintenance: Pick<IMaintenanceService, 'list' | 'create' | 'update'
   update: (id, patch: MaintenanceUpdate) => http.patch<MaintenanceTicket>(`/maintenance/${id}`, patch),
 };
 
-export const inventory: Pick<IInventoryService, 'list' | 'adjust'> = {
+export const inventory: Pick<IInventoryService, 'list' | 'transactions' | 'create' | 'adjust'> = {
   list: (filters = {}) => http.get<InventoryView[]>('/inventory', { ...filters, lowStockOnly: filters.lowStockOnly ? 'true' : undefined }),
+  transactions: (filters = {}) => http.get<InventoryTxnView[]>('/inventory/transactions', filters),
+  create: (input: InventoryItemInput) => http.post<InventoryItem>('/inventory', input),
   adjust: (input: StockAdjustInput) => http.post<InventoryItem>('/inventory/adjust', input),
 };
 

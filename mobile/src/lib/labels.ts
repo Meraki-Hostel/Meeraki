@@ -1,5 +1,6 @@
 import type {
-  AnnouncementCategory, ComplaintCategory, ComplaintStatus, DocumentType, EventCategory, FeedbackCategory, MaintenanceCategory, PaymentMethod, Priority,
+  AnnouncementCategory, ComplaintCategory, ComplaintStatus, DocumentType, EventCategory, FeedbackCategory, InventoryCategory, MaintenanceCategory,
+  PaymentMethod, Priority,
 } from '@/contract/domain';
 import type { EmergencyType } from '@/contract/interfaces';
 
@@ -39,6 +40,11 @@ export const ANNOUNCEMENT_CATEGORIES: Opt<AnnouncementCategory> = [
 export const EVENT_CATEGORIES: Opt<EventCategory> = [
   { value: 'cultural', label: 'Cultural' }, { value: 'sports', label: 'Sports' }, { value: 'workshop', label: 'Workshop' },
   { value: 'festival', label: 'Festival' }, { value: 'meeting', label: 'Meeting' }, { value: 'health', label: 'Health' },
+];
+export const INVENTORY_CATEGORIES: Opt<InventoryCategory> = [
+  { value: 'linen', label: 'Linen' }, { value: 'furniture', label: 'Furniture' }, { value: 'kitchen', label: 'Kitchen' },
+  { value: 'cleaning', label: 'Cleaning' }, { value: 'electrical', label: 'Electrical' }, { value: 'stationery', label: 'Stationery' },
+  { value: 'safety', label: 'Safety' },
 ];
 export const DOCUMENT_LABELS: Record<DocumentType, string> = {
   id_proof: 'ID proof', admission_letter: 'Admission letter', photo: 'Photo', police_verification: 'Police verification',

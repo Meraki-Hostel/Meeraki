@@ -16,7 +16,9 @@ export default function ManagerLayout() {
       <Stack.Screen name="rooms" options={{ title: 'Rooms & beds' }} />
       <Stack.Screen name="maintenance/index" options={{ title: 'Maintenance' }} />
       <Stack.Screen name="maintenance/new" options={{ title: 'New ticket', presentation: 'modal' }} />
-      <Stack.Screen name="inventory" options={{ title: 'Inventory' }} />
+      <Stack.Screen name="inventory/index" options={{ title: 'Inventory' }} />
+      <Stack.Screen name="inventory/new" options={{ title: 'Add item', presentation: 'modal' }} />
+      <Stack.Screen name="inventory/[id]" options={{ title: 'Stock history' }} />
       <Stack.Screen name="announcements/index" options={{ title: 'Announcements' }} />
       <Stack.Screen name="announcements/new" options={{ title: 'New announcement', presentation: 'modal' }} />
       <Stack.Screen name="events/index" options={{ title: 'Events' }} />
