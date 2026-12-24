@@ -43,7 +43,7 @@ export function ComplaintDetail({ id }: { id: string }) {
     if (status !== 'resolved' && status !== 'closed') { void update.run(x.id, { status }); return; }
     Alert.alert(
       status === 'closed' ? 'Close this complaint?' : 'Mark this complaint resolved?',
-      status === 'closed' ? 'Nobody can add comments to a closed complaint.' : 'You can change the status again later if needed.',
+      status === 'closed' ? "This can't be undone. No one will be able to comment on it or change its status." : 'You can move it back to In progress later.',
       [
         { text: 'Cancel', style: 'cancel' },
         { text: status === 'closed' ? 'Close' : 'Mark resolved', onPress: () => { void update.run(x.id, { status }); } },
