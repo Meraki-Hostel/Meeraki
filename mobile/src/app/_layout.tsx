@@ -60,6 +60,7 @@ function RootStack() {
         <Stack.Screen name="account/delete" options={{ title: 'Delete my account' }} />
         <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
         <Stack.Screen name="account/password" options={{ title: 'Change password' }} />
+        <Stack.Screen name="account/help" options={{ title: 'Help & support' }} />
       </Stack.Protected>
     </Stack>
   );
