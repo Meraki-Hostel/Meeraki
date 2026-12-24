@@ -16,12 +16,12 @@ All 22 modules are built (PR #35). What is left is **deploying, verifying and th
 
 ## Accounts, hosting, database
 
-- [ ] **Hosting accounts and domain** — the API is on Render and the web app at `app.staypookie.com` (DNS checked from outside on 2026-12-23, PR #123). Services, DNS and owners are listed in PR #123; still to do: give a second person access to each service. #119 · Owner: Pawan · Target: TBD
+- [ ] **Hosting accounts and domain** — the API is on Render and the web app at `app.staypookie.com` (DNS checked from outside on 2026-12-23, PR #123). Services, DNS and owners are listed in [12-accounts-and-access.md](12-accounts-and-access.md); still to do: give a second person access to each service. #119 · Owner: Pawan · Target: TBD
 - [ ] **Local dev and tests kept off the live database** ([D-0003](06-decisions.md)) — PR #131 · #75 · Owner: Neeraj-NP · Target: TBD
 - [x] Demo accounts and demo hostels stay active on production until about Dec 2027 (D-0003); a read-only script lists them — PR #112
 - [ ] **First owner** — confirm the real organization and owner, set a strong password, remove the seed owner env vars. #120 · Owner: Pawan · Target: TBD
 - [ ] **Production env and migrations** — API hosted **in Singapore, the database's region** (see "Deploying" in `backend/README.md`); prod env vars set: `NODE_ENV`, `DATABASE_URL`, `DIRECT_URL`, two distinct JWT secrets, `APP_TIMEZONE`, `PAYMENT_MODE`, Razorpay keys, `CORS_ORIGINS` = the web app URL (see "Boot-time guards" below); `VITE_API_BASE_URL` set on the web host; `npm run prisma:deploy` run, and the production seed if needed. #121 · Owner: Pawan · Target: TBD
-- [ ] **Review the docs** — the `[review]` lines in [01-vision.md](01-vision.md). PR #123 · #122 · Owner: Pawan · Target: TBD
+- [x] `[review]` lines in [01-vision.md](01-vision.md) resolved — PR #123 · #122
 
 ## Reliability
 
