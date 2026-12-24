@@ -51,5 +51,11 @@ next is testing on real phones and the store release.
 - **PF-4 — Hostel landing-page builder** _(build last)_: plan-gated
   templates, public page at `staypookie.com/hostel/<name>`. [review] plan
   tier, custom domains, template editability.
+- **PF-5 — SMS alerts:** rent reminders and urgent updates by SMS. Needs an
+  Indian SMS provider with DLT registration (sender ID + approved templates),
+  so it costs money and lead time. Until then the profile has no SMS switch
+  and nothing in the product promises SMS (#73). The `smsAlerts` preference
+  is still stored, ready for when it's built. [review] provider, which events,
+  who pays.
 
-_Last reviewed: 2026-11-13_
+_Last reviewed: 2026-12-18_

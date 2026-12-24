@@ -24,7 +24,7 @@ online and reconciled automatically, and daily requests (complaints, leave,
 visitors) are handled in one place that works on a phone.
 
 - **Market:** small-to-mid Indian hostels/PGs (one owner, one or a few buildings).
-- **First customers:** several real hostels already use StayPookie in production, each with its own owner account. ("CV Raman" in seed data is a test hostel, not a customer.)
+- **First customers:** several real hostels already use StayPookie in production, each with its own owner account. ("CV Raman" in the production data is a test hostel, not a customer.)
 - **Why pay for it:** one dashboard replacing rent-register + WhatsApp + cash-book, with online rent collection as the headline feature.
 - **Launch:** the 11 Nov 2026 date has passed; the new public go-live date is to be agreed. Every module is built; what's left is deploy + verify — see [09-launch-checklist.md](09-launch-checklist.md).
 

@@ -3,6 +3,7 @@
 > **Status: built, not yet released.** `mobile/` has every screen below for all
 > three roles, and the backend work (B1–B4) is done with tests. Still ahead:
 > running it on real phones, push credentials, and the store release (M5).
+> Publishing steps: [14-play-store-release.md](14-play-store-release.md).
 > Items marked **[review]** still need a decision. Update this doc in the same
 > PR as the code that changes it.
 
@@ -106,9 +107,9 @@ the web page in the browser.
 | Complaints — assign, update status, add note | Bulk charge generation |
 | Emergency alerts — acknowledge, resolve | Staff create / edit |
 | Record cash / UPI payment; send reminders | Activity log |
-| Maintenance tickets — update status, cost | |
-| Inventory — stock in / out | |
-| Students & rooms — **read-only** lookup | |
+| Maintenance tickets — raise a ticket, update status, cost | Maintenance — assign staff or vendor, cost estimate |
+| Inventory — add an item, stock in / out, stock history | |
+| Students & rooms — **read-only** lookup; verify or reject documents | |
 | Announcements — post | |
 
 ### Owner — overview on the go

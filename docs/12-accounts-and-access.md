@@ -6,7 +6,7 @@ Rule: every service has an **owner** and at least one **second person** with acc
 
 _Checked from outside on 2026-12-23 (DNS lookups and public URLs)._
 
-> **Open risk:** today one person holds every account. Before launch, give at least one more team member access to each service (or to a shared password manager vault) and fill in the last column.
+> **Open risk:** today one person holds every account except GitHub. Before launch, give at least one more team member access to each service (or to a shared password manager vault) and fill in the last column.
 
 ## Services
 
@@ -23,7 +23,7 @@ _Checked from outside on 2026-12-23 (DNS lookups and public URLs)._
 | **Google Play Console** | Android app listing (#77) | Not set up yet | pawankushwahh | **none** |
 | **Firebase** | FCM credentials for Android push | Not checked | pawankushwahh | **none** |
 | **Cloudflare R2** | Uploaded files (documents, complaint photos); used in production (`STORAGE_MODE=r2`) | Confirmed by Pawan | pawankushwahh | **none** |
-| **GitHub** | Code, issues, CI (`Meraki-Hostel` org) | — | pawankushwahh | **none** |
+| **GitHub** | Code, issues, CI (`Meraki-Hostel` org) | All four are org owners and repo admins | pawankushwahh | Rakshita-0206, Bhagwati23, Neeraj-NP |
 
 ## DNS records (as of 2026-12-23)
 

@@ -159,3 +159,86 @@ describe("complaints: photo attachments", () => {
     assert.equal((await raise(w.users.studentA, { attachments: [id] })).status, 409);
   });
 });
+
+describe("complaints: video attachments", () => {
+  async function issue(user, over = {}) {
+    const s = await as(user);
+    return s.post("/uploads", { purpose: "complaint", fileName: "clip.mp4", contentType: "video/mp4", sizeBytes: 1024, ...over });
+  }
+  async function uploadClip(user, { fileName = "clip.mp4", contentType = "video/mp4", bytes = Buffer.alloc(2048, 1) } = {}) {
+    const res = await issue(user, { fileName, contentType, sizeBytes: bytes.length });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    const put = await rawRequest().put(new URL(res.body.data.url).pathname).set("Content-Type", contentType).send(bytes);
+    assert.equal(put.status, 200);
+    return res.body.data.uploadId;
+  }
+  const photo = async (user) => {
+    const bytes = Buffer.from("fake-jpeg-bytes");
+    const res = await issue(user, { fileName: "leak.jpg", contentType: "image/jpeg", sizeBytes: bytes.length });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    const put = await rawRequest().put(new URL(res.body.data.url).pathname).set("Content-Type", "image/jpeg").send(bytes);
+    assert.equal(put.status, 200);
+    return res.body.data.uploadId;
+  };
+
+  test("an MP4 clip is accepted and attached to a complaint", async () => {
+    const id = await uploadClip(w.users.studentA);
+    const res = await raise(w.users.studentA, { attachments: [id] });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    assert.equal(res.body.data.attachmentFiles[0].contentType, "video/mp4");
+  });
+
+  test("a QuickTime (.mov) clip is accepted and attached", async () => {
+    const id = await uploadClip(w.users.studentA, { fileName: "clip.mov", contentType: "video/quicktime" });
+    const res = await raise(w.users.studentA, { attachments: [id] });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    assert.equal(res.body.data.attachmentFiles[0].contentType, "video/quicktime");
+  });
+
+  test("unsupported video formats are refused with a file error", async () => {
+    for (const [fileName, contentType] of [["clip.webm", "video/webm"], ["clip.avi", "video/x-msvideo"]]) {
+      const res = await issue(w.users.studentA, { fileName, contentType });
+      assert.equal(res.status, 422, contentType);
+      assert.ok(res.body.error.fieldErrors.file, contentType);
+    }
+  });
+
+  test("a video cannot be uploaded as a document", async () => {
+    const res = await issue(w.users.studentA, { purpose: "document" });
+    assert.equal(res.status, 422);
+    assert.ok(res.body.error.fieldErrors.file);
+  });
+
+  test("an oversized video is refused before any upload link is issued", async () => {
+    const before = await prisma.upload.count();
+    const res = await issue(w.users.studentA, { sizeBytes: 6 * 1024 * 1024 });
+    assert.equal(res.status, 422);
+    assert.match(res.body.error.fieldErrors.file, /larger than 5 MB/);
+    assert.equal(await prisma.upload.count(), before);
+  });
+
+  test("a photo and a video can be attached to the same complaint", async () => {
+    const ids = [await photo(w.users.studentA), await uploadClip(w.users.studentA)];
+    const res = await raise(w.users.studentA, { attachments: ids });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    assert.deepEqual(res.body.data.attachmentFiles.map((f) => f.contentType).sort(), ["image/jpeg", "video/mp4"]);
+  });
+
+  test("at most three attachments are allowed", async () => {
+    const ids = [await photo(w.users.studentA), await uploadClip(w.users.studentA), await photo(w.users.studentA), await uploadClip(w.users.studentA)];
+    const res = await raise(w.users.studentA, { attachments: ids });
+    assert.equal(res.status, 422);
+    assert.ok(res.body.error.fieldErrors.attachments);
+    assert.equal(res.body.error.fieldErrors.attachments, "Attach at most 3 files");
+    assert.equal((await raise(w.users.studentA, { attachments: ids.slice(0, 3) })).status, 201);
+  });
+
+  test("a manager can get a signed link to a video, another property's manager cannot", async () => {
+    const id = await uploadClip(w.users.studentA);
+    assert.equal((await raise(w.users.studentA, { attachments: [id] })).status, 201);
+    const ok = await (await as(w.users.managerA)).get(`/uploads/${id}/url`);
+    assert.equal(ok.status, 200, JSON.stringify(ok.body));
+    assert.ok(ok.body.data.url);
+    assert.equal((await (await as(w.users.managerB)).get(`/uploads/${id}/url`)).status, 403);
+  });
+});

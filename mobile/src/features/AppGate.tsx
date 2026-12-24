@@ -29,7 +29,9 @@ export function AppGate({ children }: { children: ReactNode }) {
         </Body>
         {STORE_URL ? (
           <Button title="Open the store" icon="download-outline" style={{ marginTop: space.lg }} onPress={() => { void Linking.openURL(STORE_URL); }} />
-        ) : null}
+        ) : (
+          <Body style={{ marginTop: space.lg }}>Please contact your hostel admin for the latest version.</Body>
+        )}
       </View>
     );
   }

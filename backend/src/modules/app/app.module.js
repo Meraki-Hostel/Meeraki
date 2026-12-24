@@ -11,6 +11,7 @@ r.get("/config", (_req, res) => ok(res, {
   latestVersion: env.mobile.latestVersion,
   pushEnabled: pushEnabled(),
   onlinePayments: env.payments.mode !== "disabled",
+  uploadMaxMb: env.storage.maxMb,
 }));
 
 export const path = "/app";

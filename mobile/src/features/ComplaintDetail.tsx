@@ -8,6 +8,7 @@ import { useUser } from '@/auth/session';
 import { Badge, Body, Button, Card, Chips, ErrorState, Field, Loading, Notice, Row, Screen, Section, Strong } from '@/components/ui';
 import { color, space } from '@/components/theme';
 import type { ComplaintStatus } from '@/contract/domain';
+import { AssignStaff } from '@/features/AssignStaff';
 import { useAction, useApi } from '@/hooks/api';
 import { dateTime, humanize } from '@/lib/format';
 import { COMPLAINT_STATUSES } from '@/lib/labels';
@@ -57,14 +58,16 @@ export function ComplaintDetail({ id }: { id: string }) {
       </Card>
 
       {(x.attachmentFiles ?? []).length > 0 && (
-        <Section title="Photos">
+        <Section title="Photos & videos">
           <Card>
             {(x.attachmentFiles ?? []).map((f) => (
-              <Row key={f.id} title={f.fileName} subtitle={`${f.sizeKb} KB`} icon="image-outline" onPress={() => { void openAttachment(f.id); }} />
+              <Row key={f.id} title={f.fileName} subtitle={`${f.sizeKb} KB`} icon={f.contentType?.startsWith('video/') ? 'videocam-outline' : 'image-outline'} onPress={() => { void openAttachment(f.id); }} />
             ))}
           </Card>
         </Section>
       )}
+
+      {staff && x.status !== 'closed' && <AssignStaff complaint={x} />}
 
       {staff && (
         <Section title="Update status">
