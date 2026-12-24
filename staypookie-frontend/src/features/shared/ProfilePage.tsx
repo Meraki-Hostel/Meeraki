@@ -7,8 +7,9 @@ import { Card, CardHeader, DescriptionList } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { Input, Switch } from '@/components/ui/Field';
+import { Input, PasswordInput, Switch } from '@/components/ui/Field';
 import { formatDateTime, formatPhone } from '@/lib/format';
+import { passwordStrength } from '@/lib/validation';
 import { useSession } from '@/app/providers/SessionProvider';
 
 export function ProfilePage() {
@@ -56,16 +57,53 @@ export function ProfilePage() {
               </div>
             </form>
           </Card>
+          <ChangePasswordCard />
           <Card className="p-5">
             <CardHeader title="Preferences" subtitle="Saved to your account." />
             <div className="mt-2 divide-y divide-line/70">
-              <Switch label="Email digest" description="Saved for later. Email delivery isn’t set up yet, so no digest is sent." checked={user.preferences.emailDigest} onChange={(v) => void pref.run({ preferences: { emailDigest: v } })} />
-              <Switch label="SMS alerts" description="Saved for later. SMS isn’t set up yet, so no alerts are sent." checked={user.preferences.smsAlerts} onChange={(v) => void pref.run({ preferences: { smsAlerts: v } })} />
+              <Switch label="Email digest" description="A weekly email of anything you haven’t read." checked={user.preferences.emailDigest} onChange={(v) => void pref.run({ preferences: { emailDigest: v } })} />
               <Switch label="Compact tables" description="Show more rows per page in lists." checked={user.preferences.compactTables} onChange={(v) => void pref.run({ preferences: { compactTables: v } })} />
             </div>
           </Card>
         </div>
       </div>
     </>
+  );
+}
+
+/** Changing the password signs out every other device; the API hands this one a fresh session. */
+function ChangePasswordCard() {
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const reset = () => { setCurrent(''); setNext(''); setConfirm(''); };
+  const change = useMutation(services.auth.changePassword, { success: 'Password changed. Other devices have been signed out.', onSuccess: reset });
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const v: Record<string, string> = {};
+    if (!current) v.currentPassword = 'Enter your current password';
+    if (next.length < 8) v.newPassword = 'Password must be at least 8 characters';
+    else if (passwordStrength(next).score < 2) v.newPassword = 'Add a number or symbol to make it stronger';
+    else if (next === current) v.newPassword = 'Choose a password different from the current one';
+    if (confirm !== next) v.confirm = 'Passwords do not match';
+    change.setFieldErrors(v);
+    if (Object.keys(v).length) return;
+    void change.run(current, next);
+  };
+
+  return (
+    <Card className="p-5">
+      <CardHeader title="Password" subtitle="Changing it signs you out on every other device. This one stays signed in." />
+      <form onSubmit={submit} noValidate className="mt-4 grid gap-4 sm:grid-cols-2">
+        <PasswordInput label="Current password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} error={change.fieldErrors.currentPassword} className="sm:col-span-2" required />
+        <PasswordInput label="New password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} error={change.fieldErrors.newPassword ?? change.fieldErrors.password} hint="At least 8 characters, with a number or symbol" required />
+        <PasswordInput label="Confirm new password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} error={change.fieldErrors.confirm} required />
+        <div className="flex justify-end gap-2 sm:col-span-2">
+          <Button variant="ghost" onClick={() => { reset(); change.clearErrors(); }}>Clear</Button>
+          <Button type="submit" loading={change.pending}>Change password</Button>
+        </div>
+      </form>
+    </Card>
   );
 }

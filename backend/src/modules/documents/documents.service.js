@@ -24,11 +24,19 @@ export function view(d) {
 
 /** One record per document type, created on first look. */
 export async function ensureRecords(student) {
-  await prisma.documentRecord.createMany({
-    data: DOCUMENT_TYPES.map((type) => ({ studentId: student.id, propertyId: student.propertyId, type })),
-    skipDuplicates: true,
-  });
-  const rows = await prisma.documentRecord.findMany({ where: { studentId: student.id }, include: { upload: true } });
+  const load = () => prisma.documentRecord.findMany({ where: { studentId: student.id }, include: { upload: true } });
+  let rows = await load();
+  // Write only when a record is missing (the first view, or after a new type is
+  // added), not on every page view. skipDuplicates still covers two views racing.
+  const have = new Set(rows.map((r) => r.type));
+  const missing = DOCUMENT_TYPES.filter((type) => !have.has(type));
+  if (missing.length) {
+    await prisma.documentRecord.createMany({
+      data: missing.map((type) => ({ studentId: student.id, propertyId: student.propertyId, type })),
+      skipDuplicates: true,
+    });
+    rows = await load();
+  }
   return rows.sort((a, b) => DOCUMENT_TYPES.indexOf(a.type) - DOCUMENT_TYPES.indexOf(b.type));
 }
 

@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { maintenance } from '@/api/services';
@@ -17,6 +18,7 @@ const NEXT: Record<MaintenanceStatus, MaintenanceStatus[]> = {
 };
 
 export default function Maintenance() {
+  const router = useRouter();
   const [status, setStatus] = useState<MaintenanceStatus | 'active'>('active');
   const list = useApi(['maintenance', status], async () => {
     const rows = await maintenance.list(status === 'active' ? {} : { status });
@@ -24,12 +26,13 @@ export default function Maintenance() {
   });
   return (
     <Screen onRefresh={list.refetch} refreshing={list.refreshing}>
+      <Button title="New ticket" icon="add" onPress={() => router.push('/manager/maintenance/new')} style={{ marginBottom: space.md }} />
       <Chips<MaintenanceStatus | 'active'> value={status} onChange={setStatus}
         options={[{ value: 'active', label: 'Active' }, { value: 'open', label: 'Open' }, { value: 'in_progress', label: 'In progress' }, { value: 'on_hold', label: 'On hold' }, { value: 'completed', label: 'Done' }]} />
       {list.loading ? <Loading /> : list.error ? <ErrorState error={list.error} onRetry={list.refetch} /> : (list.data ?? []).length === 0 ? (
         <Empty title="No tickets" icon="hammer-outline" />
       ) : (list.data ?? []).map((t) => <Ticket key={t.id} t={t} />)}
-      <Body muted>New tickets with vendors and cost estimates are raised on the web app.</Body>
+      <Body muted>Assigning staff or a vendor and adding a cost estimate are done on the web app.</Body>
     </Screen>
   );
 }

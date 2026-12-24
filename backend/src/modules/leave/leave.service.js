@@ -11,6 +11,7 @@ const addDays = (d, n) => new Date(day(d).getTime() + n * 864e5).toISOString().s
 const MAX_LEAVE_DAYS = 30;
 
 export async function toViews(rows) {
+  if (!rows.length) return []; // nothing to name; skip two empty lookups
   const ids = (k) => [...new Set(rows.map((r) => r[k]))];
   const [students, props] = await Promise.all([
     prisma.studentProfile.findMany({ where: { id: { in: ids("studentId") } }, select: { id: true, name: true, roomId: true } }),
