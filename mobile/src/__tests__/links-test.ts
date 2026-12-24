@@ -37,6 +37,8 @@ test.each([
   ['/student/rent', 'student', '/student/rent'],
   ['/notifications', 'student', NOTIFICATIONS_ROUTE],
   ['/profile', 'manager', '/manager/me'],
+  ['/help', 'student', '/account/help'],
+  ['/help', 'owner', '/account/help'],
 ] as const)('search result %s for %s → %s', (link, role, to) => {
   expect(searchRouteFor(link, role)).toBe(to);
 });
@@ -44,6 +46,5 @@ test.each([
 test('search results with no app screen open on the web, not home or notifications', () => {
   expect(searchRouteFor('/manager/staff', 'manager')).toBeNull();
   expect(searchRouteFor('/owner/settings', 'owner')).toBeNull();
-  expect(searchRouteFor('/help', 'student')).toBeNull();
   expect(searchRouteFor('/student/something-new', 'student')).toBeNull();
 });
