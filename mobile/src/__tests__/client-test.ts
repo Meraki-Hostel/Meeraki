@@ -98,6 +98,26 @@ test('a server outage during refresh keeps the session (offline, not signed out)
   await expect(tokens.refreshToken()).resolves.toBe('R1');
 });
 
+test.each<[string, Reply]>([
+  ['a block page from the proxy (429, not our envelope)', { status: 429 }],
+  ['a block page from the proxy (403, not our envelope)', { status: 403 }],
+  ['a 401 that is not from the API', { status: 401 }],
+  ['the API rate limit', { status: 429, body: { data: null, error: { code: 'CONFLICT', message: 'Too many requests.' } } }],
+  ['a Wi-Fi login page (200, not JSON)', { status: 200 }],
+])('%s during refresh keeps the session', async (_name, reply) => {
+  await tokens.set({ accessToken: 'OLD', refreshToken: 'R1' });
+  const ended = jest.fn();
+  setSessionEndedHandler(ended);
+  replies.push(fail(401, 'UNAUTHENTICATED'), () => reply);
+  await expect(http.get('/a')).rejects.toMatchObject({ code: 'UNAVAILABLE' });
+  expect(ended).not.toHaveBeenCalled();
+  await expect(tokens.refreshToken()).resolves.toBe('R1');
+
+  // Once the block is gone, the same session carries on.
+  replies.push(fail(401, 'UNAUTHENTICATED'), ok({ accessToken: 'NEW', refreshToken: 'R2' }), ok('done'));
+  await expect(http.get('/a')).resolves.toBe('done');
+});
+
 test('with only a stored refresh token, the first request refreshes before sending', async () => {
   await tokens.set({ refreshToken: 'R1' });
   replies.push(ok({ accessToken: 'NEW', refreshToken: 'R2' }), ok('done'));
