@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-  Activity, BarChart3, BedDouble, Boxes, Building2, CalendarDays, ClipboardList, CreditCard, DoorOpen, FileText, Gauge,
+  Activity, BarChart3, BedDouble, Boxes, Building2, CalendarDays, ClipboardList, CreditCard, DoorOpen, FileText, Gauge, Gift,
   Home, IndianRupee, Landmark, LifeBuoy, Megaphone, MessageCircleQuestion, MessageSquareWarning, Settings, Siren, Sparkles, Star, UserRound, Users, Wrench,
 } from 'lucide-react';
 import type { Role } from '@/types/domain';
@@ -70,6 +70,7 @@ export const NAV: Record<Role, NavGroup[]> = {
     { heading: 'My stay', items: [
       { label: 'Profile', to: '/student/profile', icon: UserRound },
       { label: 'Documents', to: '/student/documents', icon: FileText },
+      { label: 'Refer a friend', to: '/student/refer', icon: Gift },
       { label: 'Feedback', to: '/student/feedback', icon: Star },
       { label: 'Emergency', to: '/student/emergency', icon: Siren },
     ] },

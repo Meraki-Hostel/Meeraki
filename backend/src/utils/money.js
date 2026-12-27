@@ -13,6 +13,9 @@ export function chargeStatus(amount, paid, dueDateISO, todayISO) {
   return "pending";
 }
 
+/** What the resident really has to pay: the charge less its credits (e.g. a referral reward). */
+export const owed = (charge) => charge.amount - charge.credit;
+
 export function withBalance(charge, payments, todayISO) {
   const paid = payments
     .filter((p) => p.chargeId === charge.id)
@@ -20,8 +23,8 @@ export function withBalance(charge, payments, todayISO) {
   return {
     ...charge,
     paid,
-    balance: Math.max(0, charge.amount - paid),
-    status: chargeStatus(charge.amount, paid, iso(charge.dueDate), todayISO),
+    balance: Math.max(0, owed(charge) - paid),
+    status: chargeStatus(owed(charge), paid, iso(charge.dueDate), todayISO),
   };
 }
 

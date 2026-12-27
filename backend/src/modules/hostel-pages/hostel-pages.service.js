@@ -8,7 +8,7 @@ import { publicView } from "./public-view.js";
 import { missingDetails, readDetails } from "./details.js";
 import { requireStorage, storage } from "../../services/storage.js";
 
-const pageUrl = (slug) => `${env.appUrl}/hostel/${slug}`;
+export const pageUrl = (slug) => `${env.appUrl}/hostel/${slug}`;
 
 /** "Lotus Residency", "Lucknow" → "lotus-residency-lucknow" */
 export function suggestSlug(name, city = "") {
@@ -30,6 +30,8 @@ const ownerView = (property, page) => ({
   /** What still has to be filled in before the page can be published. */
   missing: missingDetails(readDetails(page?.details)),
   hasAgreement: Boolean(page?.agreementAt),
+  /** Rupees off a resident's rent per friend who moves in. 0 = off. */
+  referralReward: page?.referralReward ?? 0,
   /** False until the owner saves the page for the first time. */
   saved: Boolean(page),
   url: page ? pageUrl(page.slug) : undefined,
@@ -76,6 +78,18 @@ export async function saveDetails(auth, propertyId, details, actorName) {
   const row = await prisma.$transaction(async (tx) => {
     const r = await tx.hostelPage.update({ where: { propertyId }, data: { details, detailsUpdatedAt: new Date() } });
     await logActivity(tx, auth, actorName, "property", `Public price list and rules updated: ${property.name}`, propertyId, `/owner/properties/${propertyId}?tab=page`);
+    return r;
+  });
+  return ownerView(property, row);
+}
+
+/** What a resident gets for bringing a friend. Friends who already asked keep the amount promised then. */
+export async function setReferralReward(auth, propertyId, amount, actorName) {
+  const { property, page } = await load(auth, propertyId);
+  requirePage(page);
+  const row = await prisma.$transaction(async (tx) => {
+    const r = await tx.hostelPage.update({ where: { propertyId }, data: { referralReward: amount } });
+    await logActivity(tx, auth, actorName, "property", amount ? `Referral reward set to ₹${amount.toLocaleString("en-IN")}: ${property.name}` : `Referral rewards turned off: ${property.name}`, propertyId, `/owner/properties/${propertyId}?tab=page`);
     return r;
   });
   return ownerView(property, row);

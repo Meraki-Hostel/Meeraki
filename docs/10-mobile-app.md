@@ -96,6 +96,7 @@ the web page in the browser.
 | Profile — edit contact / emergency details | `auth/profile`, `students` |
 | Documents — view, upload | `documents`, `uploads` |
 | Feedback | `feedback` |
+| Refer a friend — share link, progress | `referrals` |
 | Emergency — one-tap alert | `emergency` |
 
 ### Manager / Warden — daily operations

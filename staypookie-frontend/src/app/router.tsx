@@ -34,7 +34,7 @@ const S = {
   Home: lazyNamed(student, 'StudentHome'), Profile: lazyNamed(student, 'StudentProfilePage'), Rent: lazyNamed(student, 'StudentRentPage'),
   Complaints: lazyNamed(student, 'StudentComplaintsPage'), Leave: lazyNamed(student, 'StudentLeavePage'), Visitors: lazyNamed(student, 'StudentVisitorsPage'),
   Notices: lazyNamed(student, 'StudentNoticesPage'), Documents: lazyNamed(student, 'StudentDocumentsPage'), Feedback: lazyNamed(student, 'StudentFeedbackPage'),
-  Emergency: lazyNamed(student, 'StudentEmergencyPage'),
+  Emergency: lazyNamed(student, 'StudentEmergencyPage'), Refer: lazyNamed(student, 'StudentReferPage'),
 };
 const PublicHostelPage = lazyNamed(() => import('@/features/public'), 'PublicHostelPage');
 const Shared = {
@@ -129,6 +129,7 @@ export function AppRoutes() {
         <Route path="visitors" element={gated('visitors', <S.Visitors />)} />
         <Route path="notices" element={gated('announcements', <S.Notices />)} />
         <Route path="documents" element={gated('documents', <S.Documents />)} />
+        <Route path="refer" element={gated('referrals', <S.Refer />)} />
         <Route path="feedback" element={gated('feedback', <S.Feedback />)} />
         <Route path="emergency" element={gated('emergency', <S.Emergency />)} />
         <Route path="*" element={<NotFoundPage />} />

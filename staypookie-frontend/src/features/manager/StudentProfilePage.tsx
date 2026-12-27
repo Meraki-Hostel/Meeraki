@@ -130,7 +130,7 @@ export function StudentProfilePage() {
             <ul className="mt-3 divide-y divide-line/70">
               {d.charges.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 py-3 text-sm">
-                  <div className="flex-1"><p className="font-medium">{formatPeriod(c.period)}</p><p className="text-xs text-dust">Due {formatDate(c.dueDate)} · paid {formatINR(c.paid)} of {formatINR(c.amount)}</p></div>
+                  <div className="flex-1"><p className="font-medium">{formatPeriod(c.period)}</p><p className="text-xs text-dust">Due {formatDate(c.dueDate)} · paid {formatINR(c.paid)} of {formatINR(c.amount)}{c.credit > 0 && ` · ${formatINR(c.credit)} referral credit`}</p></div>
                   <StatusBadge kind="charge" value={c.status} />
                 </li>
               ))}

@@ -42,7 +42,7 @@ export function RecordPaymentModal({ open, onClose, studentId, chargeId, onRecor
           options={outstanding.map((c) => ({ value: c.id, label: `${c.studentName}${c.roomNumber ? ` · Rm ${c.roomNumber}` : ''} — ${formatPeriod(c.period)} — ${formatINR(c.balance)} due` }))} />
         {charge && (
           <p className="rounded-xl bg-sand/60 px-3 py-2 text-xs text-bark sm:col-span-2">
-            Rent {formatINR(charge.amount)} · paid {formatINR(charge.paid)} · balance <strong>{formatINR(charge.balance)}</strong> · due {formatDate(charge.dueDate)}
+            Rent {formatINR(charge.amount)}{charge.credit > 0 && ` · referral credit ${formatINR(charge.credit)}`} · paid {formatINR(charge.paid)} · balance <strong>{formatINR(charge.balance)}</strong> · due {formatDate(charge.dueDate)}
           </p>
         )}
         <Input label="Amount (₹)" type="number" inputMode="numeric" min={1} required value={amount} onChange={(e) => setAmount(e.target.value)} error={m.fieldErrors.amount} />

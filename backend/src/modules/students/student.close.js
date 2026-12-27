@@ -18,7 +18,7 @@ export const closedEmail = (userId) => `closed-${userId}${CLOSED_DOMAIN}`;
 const cleared = () => ({
   email: "", phone: "", dob: null, college: "", course: "", address: "", bloodGroup: "",
   guardianName: "", guardianRelation: "", guardianPhone: "", emergencyName: "", emergencyPhone: "",
-  closedAt: new Date(),
+  referralCode: null, closedAt: new Date(),
 });
 
 export async function closeAccount(auth, id, actorName = "Owner") {

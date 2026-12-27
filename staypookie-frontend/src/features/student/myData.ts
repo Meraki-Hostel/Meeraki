@@ -38,7 +38,7 @@ export async function buildMyData() {
     },
     charges: me.charges.map((c) => ({
       period: c.period, kind: sentenceCase(c.kind ?? 'rent'), description: c.description, amount: c.amount,
-      dueDate: c.dueDate, paid: c.paid, balance: c.balance, status: sentenceCase(c.status),
+      dueDate: c.dueDate, credit: c.credit, paid: c.paid, balance: c.balance, status: sentenceCase(c.status),
     })),
     payments: me.payments.map((p) => ({
       receiptNo: p.receiptNo, forPeriod: periodOf.get(p.chargeId) ?? null, amount: p.amount, method: METHOD_LABEL[p.method],

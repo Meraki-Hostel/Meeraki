@@ -16,6 +16,7 @@ export const FEATURE_LABEL = {
   maintenance: 'Maintenance',
   payouts: 'Payout accounts',
   plans: 'Plans',
+  referrals: 'Refer a friend',
   search: 'Search',
   settings: 'Settings',
   staff: 'Staff',
@@ -35,7 +36,7 @@ export const ROUTE_FEATURE: Record<string, Feature> = {
   '/manager/inventory': 'inventory', '/manager/staff': 'staff', '/manager/announcements': 'announcements', '/manager/events': 'events',
   '/manager/feedback': 'feedback',
   '/student/notices': 'announcements', '/student/complaints': 'complaints', '/student/leave': 'leave', '/student/visitors': 'visitors',
-  '/student/documents': 'documents', '/student/feedback': 'feedback', '/student/emergency': 'emergency',
+  '/student/refer': 'referrals', '/student/documents': 'documents', '/student/feedback': 'feedback', '/student/emergency': 'emergency',
 };
 export const routeAvailable = (path: string): boolean => {
   const f = ROUTE_FEATURE[path];

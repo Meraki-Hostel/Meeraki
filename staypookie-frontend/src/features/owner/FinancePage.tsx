@@ -53,7 +53,7 @@ export function chargeColumns(showProperty: boolean, onRemind?: (c: ChargeView) 
     { key: 'period', header: 'Period', cell: (c) => formatPeriod(c.period), sortValue: (c) => c.period, hideBelow: 'sm' },
     { key: 'due', header: 'Due date', cell: (c) => formatDate(c.dueDate), sortValue: (c) => c.dueDate },
     { key: 'amount', header: 'Rent', align: 'right', cell: (c) => formatINR(c.amount), sortValue: (c) => c.amount, hideBelow: 'lg' },
-    { key: 'paid', header: 'Paid', align: 'right', cell: (c) => formatINR(c.paid), sortValue: (c) => c.paid },
+    { key: 'paid', header: 'Paid', align: 'right', cell: (c) => <>{formatINR(c.paid)}{c.credit > 0 && <span className="block text-xs text-dust">+ {formatINR(c.credit)} credit</span>}</>, sortValue: (c) => c.paid },
     { key: 'bal', header: 'Balance', align: 'right', cell: (c) => <span className={c.balance ? 'font-semibold' : 'text-dust'}>{formatINR(c.balance)}</span>, sortValue: (c) => c.balance },
     { key: 'status', header: 'Status', cell: (c) => <StatusBadge kind="charge" value={c.status} />, sortValue: (c) => ['overdue', 'partial', 'pending', 'paid'].indexOf(c.status) },
     ...(onRemind ? [{ key: 'act', header: 'Remind', align: 'right' as const, cell: (c: ChargeView) => <IconButton size="sm" label={c.balance ? `Send reminder to ${c.studentName}` : 'Already paid'} disabled={!c.balance} onClick={(e) => { e.stopPropagation(); onRemind(c); }}><BellRing className="size-4" /></IconButton> }] : []),
@@ -91,7 +91,7 @@ export function FinancePage() {
   const payRows = useMemo(() => (payments.data ?? []).filter((p) => !ds || `${p.studentName} ${p.receiptNo} ${p.reference}`.toLowerCase().includes(ds)), [payments.data, ds]);
 
   const doExport = () => tab === 'dues'
-    ? exportCSV(`rent-ledger-${period}`, chargeRows, [{ header: 'Resident', value: (c) => c.studentName }, { header: 'Code', value: (c) => c.studentCode }, { header: 'Property', value: (c) => c.propertyName }, { header: 'Period', value: (c) => c.period }, { header: 'Due date', value: (c) => c.dueDate }, { header: 'Amount', value: (c) => c.amount }, { header: 'Paid', value: (c) => c.paid }, { header: 'Balance', value: (c) => c.balance }, { header: 'Status', value: (c) => c.status }])
+    ? exportCSV(`rent-ledger-${period}`, chargeRows, [{ header: 'Resident', value: (c) => c.studentName }, { header: 'Code', value: (c) => c.studentCode }, { header: 'Property', value: (c) => c.propertyName }, { header: 'Period', value: (c) => c.period }, { header: 'Due date', value: (c) => c.dueDate }, { header: 'Amount', value: (c) => c.amount }, { header: 'Referral credit', value: (c) => c.credit }, { header: 'Paid', value: (c) => c.paid }, { header: 'Balance', value: (c) => c.balance }, { header: 'Status', value: (c) => c.status }])
     : exportCSV(`transactions-${period}`, payRows, [{ header: 'Receipt', value: (p) => p.receiptNo }, { header: 'Resident', value: (p) => p.studentName }, { header: 'Property', value: (p) => p.propertyName }, { header: 'Paid on', value: (p) => p.paidOn }, { header: 'Period', value: (p) => p.period }, { header: 'Method', value: (p) => p.method }, { header: 'Reference', value: (p) => p.reference }, { header: 'Amount', value: (p) => p.amount }]);
 
   return (

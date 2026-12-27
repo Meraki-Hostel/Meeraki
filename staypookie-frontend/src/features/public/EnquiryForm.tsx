@@ -11,7 +11,7 @@ import { formatPeriod, formatPhone } from '@/lib/format';
 import { rules, validate } from '@/lib/validation';
 
 /** Asks only for what the hostel needs to call back. */
-export function EnquiryForm({ hostel, source }: { hostel: PublicHostel; source: 'page' | 'qr' }) {
+export function EnquiryForm({ hostel, source, referral }: { hostel: PublicHostel; source: 'page' | 'qr'; referral?: string }) {
   const { values: f, errors, setErrors, set } = useForm({ name: '', phone: '', filledBy: '' as EnquiryBy | '', moveInMonth: '', budget: '', website: '' });
   const [sent, setSent] = useState(false);
   const send = useMutation(services.enquiries.send, { onSuccess: () => setSent(true), toastErrors: false });
@@ -34,7 +34,7 @@ export function EnquiryForm({ hostel, source }: { hostel: PublicHostel; source: 
     if (!f.filledBy) found.filledBy = 'Choose one';
     setErrors(found);
     if (Object.keys(found).length) return;
-    void send.run(hostel.slug, { name: f.name, phone: f.phone, filledBy: f.filledBy as EnquiryBy, moveInMonth: f.moveInMonth || undefined, budget: Number(f.budget) || undefined, source, website: f.website || undefined });
+    void send.run(hostel.slug, { name: f.name, phone: f.phone, filledBy: f.filledBy as EnquiryBy, moveInMonth: f.moveInMonth || undefined, budget: Number(f.budget) || undefined, source, ref: referral, website: f.website || undefined });
   };
 
   return (
@@ -48,6 +48,7 @@ export function EnquiryForm({ hostel, source }: { hostel: PublicHostel; source: 
       <Input label="Budget per month (₹)" type="number" min={0} inputMode="numeric" value={f.budget} onChange={(e) => set('budget', e.target.value)} error={err('budget')} hint="Optional" />
       {/* Only form-filling bots see this field. */}
       <div className="absolute -left-[9999px]" aria-hidden><label>Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={(e) => set('website', e.target.value)} /></label></div>
+      {referral && <p className="text-sm text-bark sm:col-span-2">A resident shared this page with you. If you move in, they may get money off their rent. Your rent stays the same, and they are not told your name.</p>}
       <div className="sm:col-span-2">
         {send.error && !Object.keys(send.fieldErrors).length && <p role="alert" className="mb-3 text-sm font-medium text-brick">{send.error}</p>}
         <Button type="submit" size="lg" loading={send.pending}>Send enquiry</Button>

@@ -3,6 +3,7 @@ import { appRouteFor, HOME, NOTIFICATIONS_ROUTE, searchRouteFor } from '@/lib/li
 test.each([
   ['/student/rent', 'student', '/student/rent'],
   ['/student/leave', 'student', '/student/requests?tab=leave'],
+  ['/student/refer', 'student', '/student/refer'],
   ['/student/complaints', 'student', '/student/requests'],
   ['/manager/complaints?id=c-1', 'manager', '/manager/complaints/c-1'],
   ['/owner/complaints?id=c-2', 'owner', '/owner/complaints/c-2'],

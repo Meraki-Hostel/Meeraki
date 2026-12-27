@@ -36,14 +36,14 @@ export const tone: Record<Tone, { fg: string; bg: string }> = {
 export function statusTone(status?: string): Tone {
   switch (status) {
     case 'paid': case 'approved': case 'resolved': case 'closed': case 'completed': case 'verified':
-    case 'checked_out': case 'active': case 'published': case 'captured':
+    case 'checked_out': case 'active': case 'published': case 'captured': case 'moved_in':
       return 'good';
     case 'pending': case 'partial': case 'in_progress': case 'assigned': case 'on_hold': case 'uploaded':
-    case 'acknowledged': case 'notice': case 'invited': case 'scheduled':
+    case 'acknowledged': case 'notice': case 'invited': case 'scheduled': case 'contacted': case 'visited':
       return 'warn';
     case 'overdue': case 'rejected': case 'open': case 'urgent': case 'missing': case 'cancelled': case 'failed':
       return 'bad';
-    case 'checked_in': case 'high':
+    case 'checked_in': case 'high': case 'new':
       return 'info';
     default:
       return 'neutral';

@@ -11,4 +11,5 @@ export const saveSchema = z.object({
 });
 export const captionSchema = z.object({ caption: z.string().trim().max(120, "Keep the caption under 120 characters") });
 export const orderSchema = z.object({ ids: z.array(z.string()).min(1).max(100) });
+export const referralSchema = z.object({ amount: z.coerce.number().int("Use whole rupees").min(0, "Use 0 to turn it off").max(50000, "Use at most ₹50,000") });
 export const publishSchema = z.object({ published: z.boolean() });

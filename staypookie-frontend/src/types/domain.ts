@@ -155,6 +155,8 @@ export interface HostelPage {
   missing: string[];
   /** True while a sample agreement (PDF) is stored. */
   hasAgreement: boolean;
+  /** Rupees off a resident's rent for each friend who moves in. 0 = off. */
+  referralReward: number;
   /** False until the owner saves the page for the first time; `slug` is then only a suggestion. */
   saved: boolean;
   /** Full link to share. Present once saved. */
@@ -216,6 +218,25 @@ export interface Enquiry {
   studentName?: string;
   /** Staff member who typed in a walk-in or call. */
   addedBy?: string;
+  /** Set when the person came through a resident's personal link. */
+  referrerName?: string;
+  /** Rupees promised to that resident when the enquiry arrived. */
+  rewardAmount?: number;
+  rewardGiven?: boolean;
+}
+/** A resident's own link and how it is doing. Friends are never named. */
+export interface MyReferrals {
+  /** False while the hostel has no referral offer, or no public page. The history stays visible. */
+  active: boolean;
+  hostelName: string;
+  /** Rupees off the rent per friend. 0 while not active. */
+  reward: number;
+  /** Full link to share. Present while active. */
+  link?: string;
+  earned: number;
+  /** Earned but not yet taken off any rent. */
+  left: number;
+  friends: Array<{ askedOn: ISODate; status: EnquiryStatus; reward: number; rewardGiven: boolean }>;
 }
 
 // ── Payout accounts: where online rent is paid out ───────────────────────────
@@ -364,6 +385,8 @@ export interface PendingOnlinePayment {
 
 /** Derived read model: a charge with its payment totals. */
 export interface ChargeWithBalance extends RentCharge {
+  /** Taken off without a payment, e.g. a referral reward. balance = amount - credit - paid. */
+  credit: number;
   paid: number;
   balance: number;
   status: ChargeStatus;

@@ -4,6 +4,7 @@ import { requireRole, assertPropertyAccess } from "../../utils/scope.js";
 import { iso, todayISO, currentPeriod, withBalance } from "../../utils/money.js";
 import { ledgerRows } from "../../utils/ledger.js";
 import { logActivity, notifyStudentUsers } from "../../utils/sideEffects.js";
+import { settleReferralsQuietly } from "../referrals/referral.settle.js";
 import { settingsFor } from "../settings/settings.service.js";
 
 const inr = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
@@ -65,6 +66,8 @@ export async function generateRent({ period = currentPeriod(), orgId, propertyId
       }
     }
   }
+  // Rewards still waiting are taken off the rent that was just raised.
+  await settleReferralsQuietly({ orgId, propertyId });
   return created;
 }
 
@@ -149,7 +152,7 @@ export async function createCharge(auth, actorName, input) {
 
 /**
  * Corrects a charge (waive part of it, fix the due date). The amount can never go
- * below what has already been paid against it. A reason is required and logged.
+ * below what has already been paid or credited against it. A reason is required and logged.
  */
 export async function adjustCharge(auth, actorName, id, { amount, dueDate, description, reason }) {
   requireRole(auth, "owner", "manager");
@@ -162,7 +165,8 @@ export async function adjustCharge(auth, actorName, id, { amount, dueDate, descr
     await tx.$queryRaw`SELECT "id" FROM "RentCharge" WHERE "id" = ${id} FOR UPDATE`;
     const charge = await tx.rentCharge.findUnique({ where: { id } });
     const paid = withBalance(charge, await ledgerRows(tx, { chargeId: id }), todayISO()).paid;
-    if (amount !== undefined && amount < paid) throw invalid({ amount: `Amount cannot be less than the ${inr(paid)} already paid` });
+    const settled = paid + charge.credit;
+    if (amount !== undefined && amount < settled) throw invalid({ amount: `Amount cannot be less than the ${inr(settled)} already paid${charge.credit ? " or credited" : ""}` });
     const updated = await tx.rentCharge.update({
       where: { id },
       data: {

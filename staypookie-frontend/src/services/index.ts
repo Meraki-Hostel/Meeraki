@@ -4,7 +4,7 @@ import { httpPropertyService, httpRoomService, httpStudentService } from './http
 import { httpActivityService, httpNotificationService } from './http/misc';
 import { httpAnalyticsService } from './http/analytics';
 import { httpPayoutService } from './http/payouts';
-import { httpEnquiryService } from './http/enquiries';
+import { httpEnquiryService, httpReferralService } from './http/enquiries';
 import { httpHostelPageService } from './http/hostel-pages';
 import {
   httpAnnouncementService, httpComplaintService, httpDocumentService, httpEmergencyService, httpEventService, httpFeedbackService,
@@ -45,6 +45,7 @@ export const services: Services = {
   payouts: httpPayoutService,
   hostelPages: httpHostelPageService,
   enquiries: httpEnquiryService,
+  referrals: httpReferralService,
   search: httpSearchService,
   emergency: httpEmergencyService,
   uploads: httpUploadService,

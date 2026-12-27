@@ -18,6 +18,7 @@ import { downloadBlob } from '@/lib/export';
 import { HostelPhotosCard } from './HostelPhotosCard';
 import { HostelDetailsCard } from './HostelDetailsCard';
 import { AgreementCard } from './AgreementCard';
+import { ReferralCard } from './ReferralCard';
 
 /** Owner: write, preview, publish and share the hostel's public page. */
 export function PublicPageTab({ propertyId }: { propertyId: string }) {
@@ -31,6 +32,7 @@ export function PublicPageTab({ propertyId }: { propertyId: string }) {
             {page.saved && <HostelDetailsCard page={page} />}
             <HostelPhotosCard propertyId={propertyId} />
             {page.saved && <AgreementCard page={page} />}
+            {page.saved && <ReferralCard key={page.referralReward} page={page} />}
           </div>
           <PublishCard page={page} />
         </div>

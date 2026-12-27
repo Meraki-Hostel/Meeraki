@@ -1,7 +1,7 @@
 import { prisma } from "../../config/prisma.js";
 import { notFound, invalid } from "../../utils/ApiError.js";
 import { requireRole, assertPropertyAccess } from "../../utils/scope.js";
-import { withBalance, todayISO, currentPeriod } from "../../utils/money.js";
+import { withBalance, owed, todayISO, currentPeriod } from "../../utils/money.js";
 import { ledgerRows } from "../../utils/ledger.js";
 import { summary } from "../payments/payment.service.js";
 import { list as listProperties, get as getProperty } from "../properties/property.service.js";
@@ -57,8 +57,8 @@ async function monthFigures(propertyIds, period) {
     const occupiedNow = bedRows.find((b) => b.status === "occupied")?._count ?? 0;
     const billed = new Set(charges.filter((c) => c.propertyId === id && c.kind === "rent").map((c) => c.studentId)).size;
     const occupiedBeds = period === currentPeriod() ? occupiedNow : Math.min(billed, totalBeds);
-    const expected = wb.reduce((a, c) => a + c.amount, 0);
-    const collected = wb.reduce((a, c) => a + Math.max(0, Math.min(c.paid, c.amount)), 0);
+    const expected = wb.reduce((a, c) => a + owed(c), 0);
+    const collected = wb.reduce((a, c) => a + Math.max(0, Math.min(c.paid, owed(c))), 0);
     return {
       propertyId: id, period, beds: totalBeds, occupiedBeds,
       occupancyPct: totalBeds ? Math.round((occupiedBeds / totalBeds) * 100) : 0,

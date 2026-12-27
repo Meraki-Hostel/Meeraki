@@ -43,7 +43,7 @@ export function PaymentsPage() {
       <PageHeader title="Payments" subtitle="Record rent, issue receipts and nudge residents with outstanding dues."
         actions={<>
           <Button variant="secondary" icon={<Download className="size-4" />} onClick={() => (tab === 'dues'
-            ? exportCSV(`dues-${period}`, chargeRows, [{ header: 'Resident', value: (c) => c.studentName }, { header: 'Room', value: (c) => c.roomNumber }, { header: 'Period', value: (c) => c.period }, { header: 'Due date', value: (c) => c.dueDate }, { header: 'Amount', value: (c) => c.amount }, { header: 'Paid', value: (c) => c.paid }, { header: 'Balance', value: (c) => c.balance }, { header: 'Status', value: (c) => c.status }])
+            ? exportCSV(`dues-${period}`, chargeRows, [{ header: 'Resident', value: (c) => c.studentName }, { header: 'Room', value: (c) => c.roomNumber }, { header: 'Period', value: (c) => c.period }, { header: 'Due date', value: (c) => c.dueDate }, { header: 'Amount', value: (c) => c.amount }, { header: 'Referral credit', value: (c) => c.credit }, { header: 'Paid', value: (c) => c.paid }, { header: 'Balance', value: (c) => c.balance }, { header: 'Status', value: (c) => c.status }])
             : exportCSV('payments', payRows, [{ header: 'Receipt', value: (p) => p.receiptNo }, { header: 'Resident', value: (p) => p.studentName }, { header: 'Paid on', value: (p) => p.paidOn }, { header: 'Method', value: (p) => p.method }, { header: 'Reference', value: (p) => p.reference }, { header: 'Amount', value: (p) => p.amount }]))}>Export CSV</Button>
           <Button icon={<CreditCard className="size-4" />} onClick={() => setRecordFor({})}>Record payment</Button>
         </>} />

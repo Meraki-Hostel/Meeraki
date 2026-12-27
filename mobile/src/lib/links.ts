@@ -18,6 +18,7 @@ const EXACT: Record<string, string> = {
   '/student/visitors': '/student/requests?tab=visitors',
   '/student/profile': '/student/profile',
   '/student/documents': '/student/documents',
+  '/student/refer': '/student/refer',
   '/student/feedback': '/student/feedback',
   '/student/emergency': '/student/emergency',
   // manager
