@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { services } from '@/services';
 import type { StudentInput } from '@/services/interfaces';
+import type { Enquiry } from '@/types/domain';
 import { useQuery } from '@/hooks/useQuery';
 import { useMutation } from '@/hooks/useMutation';
 import { Modal } from '@/components/ui/Modal';
@@ -17,13 +18,13 @@ import { formatDate, formatINR, formatPhone } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
 const STEPS = ['Personal', 'Guardian & emergency', 'Bed & rent', 'Review'];
-type Form = Record<keyof Omit<StudentInput, 'year' | 'monthlyRent' | 'bedId' | 'deposit' | 'sendInvite'>, string> & { year: string; monthlyRent: string; bedId: string; deposit: string };
+type Form = Record<keyof Omit<StudentInput, 'year' | 'monthlyRent' | 'bedId' | 'deposit' | 'sendInvite' | 'enquiryId'>, string> & { year: string; monthlyRent: string; bedId: string; deposit: string };
 type Created = Awaited<ReturnType<typeof services.students.create>> & { invite?: { inviteLink: string; emailSent: boolean } };
 
 const blank = (): Form => ({ name: '', email: '', phone: '', gender: 'male', dob: '', studentCode: '', college: '', course: '', year: '1', address: '', bloodGroup: 'O+', guardianName: '', guardianRelation: 'Father', guardianPhone: '', emergencyName: '', emergencyPhone: '', joinedOn: todayISO(), monthlyRent: '', bedId: '', deposit: '' });
 
 /** Four-step add-student wizard. Validates per step; the service re-validates duplicates on submit. */
-export function StudentWizard({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function StudentWizard({ open, onClose, enquiry }: { open: boolean; onClose: () => void; enquiry?: Enquiry }) {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [f, setF] = useState<Form>(blank);
@@ -33,9 +34,11 @@ export function StudentWizard({ open, onClose }: { open: boolean; onClose: () =>
   const rooms = useQuery(() => (open ? services.rooms.list() : Promise.resolve([])), [open]);
   useEffect(() => {
     if (!open) return;
-    setStep(0); setErrors({}); setSendInvite(true); const b = blank(); setF(b);
+    setStep(0); setErrors({}); setSendInvite(true);
+    // A parent asks with their own name and number, so those belong to the guardian.
+    setF({ ...blank(), ...(enquiry && (enquiry.filledBy === 'parent' ? { guardianName: enquiry.name, guardianPhone: enquiry.phone } : { name: enquiry.name, phone: enquiry.phone })) });
     void services.students.nextStudentCode().then((code) => setF((x) => ({ ...x, studentCode: code })));
-  }, [open]);
+  }, [open, enquiry]);
   const set = (k: keyof Form, v: string) => { setF((x) => ({ ...x, [k]: v })); setErrors((e) => ({ ...e, [k]: '' })); };
   const bedRoom = rooms.data?.find((r) => r.beds.some((b) => b.id === f.bedId));
   const bed = bedRoom?.beds.find((b) => b.id === f.bedId);
@@ -74,10 +77,10 @@ export function StudentWizard({ open, onClose }: { open: boolean; onClose: () =>
     return Object.keys(v).length === 0;
   };
   const next = () => { if (checkStep()) setStep((s) => s + 1); };
-  const submit = () => void create.run({ ...f, gender: f.gender as StudentInput['gender'], year: Number(f.year), monthlyRent: Number(f.monthlyRent), bedId: f.bedId || undefined, deposit: Number(f.deposit) || undefined, sendInvite });
+  const submit = () => void create.run({ ...f, gender: f.gender as StudentInput['gender'], year: Number(f.year), monthlyRent: Number(f.monthlyRent), bedId: f.bedId || undefined, deposit: Number(f.deposit) || undefined, sendInvite, enquiryId: enquiry?.id });
 
   return (
-    <Modal open={open} onClose={onClose} size="xl" title="Add student" description="Admission details, guardian, and bed allotment."
+    <Modal open={open} onClose={onClose} size="xl" title="Add student" description={enquiry ? `From the enquiry by ${enquiry.name}. It is marked as moved in when you save.` : 'Admission details, guardian, and bed allotment.'}
       footer={<>
         {step > 0 && <Button variant="ghost" onClick={() => setStep((s) => s - 1)}>Back</Button>}
         <Button variant="secondary" onClick={onClose}>Cancel</Button>

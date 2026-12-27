@@ -8,6 +8,7 @@ export const FEATURE_LABEL = {
   complaints: 'Complaints',
   documents: 'Documents',
   emergency: 'Emergency alerts',
+  enquiries: 'Enquiries',
   events: 'Events',
   feedback: 'Feedback',
   inventory: 'Inventory',
@@ -28,9 +29,9 @@ export const isAvailable = (f: Feature): boolean => AVAILABLE.has(f);
 
 /** Route → module, for hiding navigation entries and gating their URLs. */
 export const ROUTE_FEATURE: Record<string, Feature> = {
-  '/owner/analytics': 'analytics', '/owner/staff': 'staff', '/owner/complaints': 'complaints', '/owner/events': 'events',
+  '/owner/analytics': 'analytics', '/owner/staff': 'staff', '/owner/complaints': 'complaints', '/owner/enquiries': 'enquiries', '/owner/events': 'events',
   '/owner/inventory': 'inventory', '/owner/payouts': 'payouts', '/owner/plans': 'plans', '/owner/settings': 'settings',
-  '/manager/complaints': 'complaints', '/manager/leave': 'leave', '/manager/visitors': 'visitors', '/manager/maintenance': 'maintenance',
+  '/manager/enquiries': 'enquiries', '/manager/complaints': 'complaints', '/manager/leave': 'leave', '/manager/visitors': 'visitors', '/manager/maintenance': 'maintenance',
   '/manager/inventory': 'inventory', '/manager/staff': 'staff', '/manager/announcements': 'announcements', '/manager/events': 'events',
   '/manager/feedback': 'feedback',
   '/student/notices': 'announcements', '/student/complaints': 'complaints', '/student/leave': 'leave', '/student/visitors': 'visitors',

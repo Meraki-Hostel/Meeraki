@@ -20,6 +20,7 @@ test.each([
 test('web-only pages open the role home, not a dead end', () => {
   expect(appRouteFor('/owner/settings', 'owner')).toBe(HOME.owner);
   expect(appRouteFor('/manager/activity', 'manager')).toBe(HOME.manager);
+  expect(appRouteFor('/manager/enquiries', 'manager')).toBe(HOME.manager);
 });
 
 test("another role's link, unknown or missing links open the notifications list", () => {

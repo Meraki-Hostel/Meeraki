@@ -49,6 +49,8 @@ export async function closeAccount(auth, id, actorName = "Owner") {
     ]);
     await tx.documentRecord.deleteMany({ where: { studentId: id } });
     await tx.invitation.deleteMany({ where: { studentId: id } });
+    // Still counted as a move-in, without saying who asked.
+    await tx.enquiry.updateMany({ where: { studentId: id }, data: { name: "", phone: "" } });
     await tx.studentProfile.update({ where: { id }, data: cleared() });
 
     if (user) {

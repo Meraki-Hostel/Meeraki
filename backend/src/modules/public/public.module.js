@@ -4,7 +4,10 @@ import { publishedPhoto } from "../hostel-pages/photos.service.js";
 import { sendPdf } from "../hostel-pages/send-pdf.js";
 import { ok } from "../../utils/respond.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
-import { publicLimiter } from "../../middleware/rateLimit.js";
+import { enquiryLimiter, publicLimiter } from "../../middleware/rateLimit.js";
+import { validate } from "../../middleware/validate.js";
+import { publicEnquirySchema } from "../enquiries/enquiry.validation.js";
+import { createFromPage } from "../enquiries/enquiry.service.js";
 
 // Everything under /public is open to the internet: no login, rate limited per IP.
 const routes = Router();
@@ -18,6 +21,7 @@ routes.get("/photos/:id/:size.jpg", asyncHandler(async (req, res) => {
 routes.use(publicLimiter);
 routes.get("/hostels/:slug", asyncHandler(async (req, res) => ok(res, await pages.publicPage(req.params.slug))));
 routes.get("/hostels/:slug/agreement.pdf", asyncHandler(async (req, res) => { sendPdf(res, await pages.publicAgreement(req.params.slug), "public, max-age=300"); }));
+routes.post("/hostels/:slug/enquiries", enquiryLimiter, validate(publicEnquirySchema), asyncHandler(async (req, res) => ok(res, await createFromPage(req.params.slug, req.body), 201)));
 
 export const path = "/public";
 export { routes };

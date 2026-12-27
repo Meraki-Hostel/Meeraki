@@ -14,6 +14,7 @@ export function useNavBadges(role: Role | null): Partial<Record<BadgeKey, number
       if (isAvailable('announcements')) jobs.push(services.announcements.list().then((n) => { out.notices = n.filter((x) => !x.isRead).length; }));
     } else {
       if (isAvailable('complaints')) jobs.push(services.complaints.list({ status: 'open' }).then((c) => { out.complaints = c.length; }));
+      if (isAvailable('enquiries')) jobs.push(services.enquiries.list({ status: 'new' }).then((e) => { out.enquiries = e.length; }));
       if (isAvailable('inventory')) jobs.push(services.inventory.list({ lowStockOnly: true }).then((i) => { out.lowStock = i.length; }));
       if (role === 'manager') {
         if (isAvailable('leave')) jobs.push(services.leave.list({ status: 'pending' }).then((l) => { out.leave = l.length; }));

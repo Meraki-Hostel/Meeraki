@@ -1,11 +1,11 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   Activity, BarChart3, BedDouble, Boxes, Building2, CalendarDays, ClipboardList, CreditCard, DoorOpen, FileText, Gauge,
-  Home, IndianRupee, Landmark, LifeBuoy, Megaphone, MessageSquareWarning, Settings, Siren, Sparkles, Star, UserRound, Users, Wrench,
+  Home, IndianRupee, Landmark, LifeBuoy, Megaphone, MessageCircleQuestion, MessageSquareWarning, Settings, Siren, Sparkles, Star, UserRound, Users, Wrench,
 } from 'lucide-react';
 import type { Role } from '@/types/domain';
 
-export type BadgeKey = 'complaints' | 'leave' | 'visitors' | 'notices' | 'maintenance' | 'lowStock';
+export type BadgeKey = 'complaints' | 'leave' | 'visitors' | 'notices' | 'maintenance' | 'lowStock' | 'enquiries';
 export interface NavItem { label: string; to: string; icon: LucideIcon; badge?: BadgeKey }
 export interface NavGroup { heading?: string; items: NavItem[] }
 
@@ -15,6 +15,7 @@ export const NAV: Record<Role, NavGroup[]> = {
     { items: [
       { label: 'Dashboard', to: '/owner/dashboard', icon: Gauge },
       { label: 'Properties', to: '/owner/properties', icon: Building2 },
+      { label: 'Enquiries', to: '/owner/enquiries', icon: MessageCircleQuestion, badge: 'enquiries' },
       { label: 'Analytics', to: '/owner/analytics', icon: BarChart3 },
       { label: 'Finance', to: '/owner/finance', icon: IndianRupee },
     ] },
@@ -34,6 +35,7 @@ export const NAV: Record<Role, NavGroup[]> = {
     { items: [
       { label: 'Dashboard', to: '/manager/dashboard', icon: Gauge },
       { label: 'Rooms & beds', to: '/manager/rooms', icon: BedDouble },
+      { label: 'Enquiries', to: '/manager/enquiries', icon: MessageCircleQuestion, badge: 'enquiries' },
       { label: 'Students', to: '/manager/students', icon: Users },
       { label: 'Payments', to: '/manager/payments', icon: CreditCard },
     ] },

@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Download, UserPlus } from 'lucide-react';
 import { services } from '@/services';
 import type { StudentListItem } from '@/services/interfaces';
-import type { StudentStatus } from '@/types/domain';
+import type { Enquiry, StudentStatus } from '@/types/domain';
 import { useQuery } from '@/hooks/useQuery';
 import { useDebounced } from '@/hooks/misc';
 import { useCurrentUser } from '@/app/providers/SessionProvider';
@@ -27,10 +27,13 @@ export function StudentsPage() {
   const [status, setStatus] = useState('');
   const [dues, setDues] = useState('');
   const [wizard, setWizard] = useState(false);
+  /** Set when the manager came here from an enquiry to admit that person. */
+  const [enquiry, setEnquiry] = useState<Enquiry>();
   const ds = useDebounced(search);
   const q = useQuery(() => services.students.list({ search: ds, status: (status || undefined) as StudentStatus | undefined }), [ds, status]);
   useEffect(() => {
-    if ((location.state as { openWizard?: boolean } | null)?.openWizard) { setWizard(true); navigate(location.pathname, { replace: true, state: null }); }
+    const from = location.state as { openWizard?: boolean; enquiry?: Enquiry } | null;
+    if (from?.openWizard) { setEnquiry(from.enquiry); setWizard(true); navigate(location.pathname, { replace: true, state: null }); }
   }, [location, navigate]);
   const rows = useMemo(() => (q.data ?? []).filter((s) => !dues || (dues === 'due' ? s.balance > 0 : s.balance === 0)), [q.data, dues]);
 
@@ -60,7 +63,7 @@ export function StudentsPage() {
           onRowClick={(s) => navigate(`/manager/students/${s.id}`)} rowLabel={(s) => `Open ${s.name}`}
           empty={<EmptyState title="No students match" message="Clear filters or add a student." action={<Button size="sm" onClick={() => setWizard(true)}>Add student</Button>} />} />
       </Card>
-      <StudentWizard open={wizard} onClose={() => setWizard(false)} />
+      <StudentWizard open={wizard} enquiry={enquiry} onClose={() => { setWizard(false); setEnquiry(undefined); }} />
     </>
   );
 }

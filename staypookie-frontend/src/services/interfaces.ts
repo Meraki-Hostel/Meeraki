@@ -1,7 +1,7 @@
 import type {
   ActivityCategory, ActivityLog, Announcement, AnnouncementAudience, AnnouncementCategory, Bed, BedStatus, ChargeStatus,
   ChargeWithBalance, Complaint, ComplaintCategory, ComplaintStatus, DocumentRecord, Feedback, FeedbackCategory, HostelEvent,
-  EventCategory, EventStatus, HostelDetails, HostelPage, HostelPhoto, ID, InventoryCategory, InventoryItem, InventoryTransaction, InventoryTxnType, Invitation,
+  Enquiry, EnquiryBy, EnquirySource, EnquiryStatus, EventCategory, EventStatus, HostelDetails, HostelPage, HostelPhoto, ID, InventoryCategory, InventoryItem, InventoryTransaction, InventoryTxnType, Invitation,
   LeaveRequest, MaintenanceCategory, MaintenanceStatus, MaintenanceTicket, Notification, NotificationCategory,
   OrganizationSettings, Payment, PaymentMethod, PayoutAccount, PayoutBusinessType, PendingOnlinePayment, Priority, RentCharge, Property, PropertyStatus, PropertyType, PublicHostel, Receipt, Role, Room,
   RoomStatus, RoomType, Session, Shift, StaffMember, StaffRole, StaffStatus, StudentProfile, StudentStatus, SubscriptionPlan, User,
@@ -81,6 +81,8 @@ export interface StudentInput {
   joinedOn: string; monthlyRent: number; bedId?: ID;
   /** Admission extras: email an invitation to create a sign-in, and raise a refundable deposit. */
   sendInvite?: boolean; deposit?: number;
+  /** The enquiry this resident came from; it becomes "moved in". */
+  enquiryId?: ID;
 }
 export type StudentSelfUpdate = Pick<StudentProfile, 'email' | 'phone' | 'address' | 'emergencyName' | 'emergencyPhone' | 'bloodGroup'>;
 export interface RecordPaymentInput { chargeId: ID; amount: number; method: PaymentMethod; paidOn: string; reference: string; note?: string }
@@ -145,6 +147,23 @@ export interface IPropertyService {
   create(input: PropertyInput): Promise<Property>;
   update(id: ID, input: Partial<PropertyInput>): Promise<Property>;
   setStatus(id: ID, status: PropertyStatus): Promise<Property>;
+}
+export interface PublicEnquiryInput { name: string; phone: string; filledBy: EnquiryBy; moveInMonth?: string; budget?: number; source: 'page' | 'qr'; /** Hidden from people; a filled value marks a bot. */ website?: string }
+export interface EnquiryInput extends Omit<PublicEnquiryInput, 'source' | 'website'> { source: 'walk_in' | 'phone'; /** Owners choose the hostel; a manager's own is used. */ propertyId?: ID }
+export interface EnquiryCounts { enquiries: number; visits: number; moveIns: number }
+/** Enquiries received in `month`, and how many of those have visited or moved in so far. */
+export interface EnquirySummary { month: string; total: EnquiryCounts; bySource: Array<EnquiryCounts & { source: EnquirySource }> }
+export interface IEnquiryService {
+  /** No login: the form on a hostel's public page. */
+  send(slug: string, input: PublicEnquiryInput): Promise<void>;
+  list(filters?: { propertyId?: ID; status?: EnquiryStatus; month?: string }): Promise<Enquiry[]>;
+  summary(filters: { month: string; propertyId?: ID }): Promise<EnquirySummary>;
+  create(input: EnquiryInput): Promise<Enquiry>;
+  /** `moved_in` needs the resident they became. */
+  setStatus(id: ID, status: EnquiryStatus, studentId?: ID): Promise<Enquiry>;
+  /** Residents of that hostel who can be linked, likely matches (same phone number) first. */
+  residents(id: ID): Promise<Array<{ id: ID; name: string; likely: boolean }>>;
+  remove(id: ID): Promise<{ id: ID }>;
 }
 export interface HostelPageInput { slug: string; description: string }
 export interface IHostelPageService {
@@ -336,5 +355,5 @@ export interface Services {
   complaints: IComplaintService; leave: ILeaveService; visitors: IVisitorService; maintenance: IMaintenanceService;
   inventory: IInventoryService; announcements: IAnnouncementService; events: IEventService; staff: IStaffService;
   feedback: IFeedbackService; documents: IDocumentService; notifications: INotificationService; activity: IActivityService;
-  analytics: IAnalyticsService; settings: ISettingsService; payouts: IPayoutService; hostelPages: IHostelPageService; search: ISearchService; emergency: IEmergencyService; uploads: IUploadService;
+  analytics: IAnalyticsService; settings: ISettingsService; payouts: IPayoutService; hostelPages: IHostelPageService; enquiries: IEnquiryService; search: ISearchService; emergency: IEmergencyService; uploads: IUploadService;
 }

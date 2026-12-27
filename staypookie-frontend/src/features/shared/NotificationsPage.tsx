@@ -14,7 +14,7 @@ import { now } from '@/lib/clock';
 import { cn } from '@/lib/cn';
 import type { NotificationCategory } from '@/types/domain';
 
-const CATS: NotificationCategory[] = ['payment', 'complaint', 'leave', 'visitor', 'notice', 'event', 'maintenance', 'inventory', 'system'];
+const CATS: NotificationCategory[] = ['payment', 'complaint', 'leave', 'visitor', 'notice', 'event', 'maintenance', 'inventory', 'enquiry', 'system'];
 
 export function NotificationsPage() {
   const [view, setView] = useState<'all' | 'unread'>('all');
