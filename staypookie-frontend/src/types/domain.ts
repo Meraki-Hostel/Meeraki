@@ -121,6 +121,25 @@ export interface Property {
 }
 
 // ── Public hostel page: /hostel/<slug>, readable without login ───────────────
+export type HostelChargeItem = 'electricity' | 'food' | 'laundry' | 'maintenance' | 'other';
+/** included = part of the rent; monthly = everyone pays it; metered = depends on use; optional = only if wanted. */
+export type HostelChargeKind = 'included' | 'monthly' | 'metered' | 'optional' | 'one_time' | 'not_offered';
+/** `label` names an `other` charge. `amount` is set for monthly, optional and one-time charges. */
+export interface HostelCharge { item: HostelChargeItem; label: string; kind: HostelChargeKind; amount?: number; note: string }
+/** Price list, deposit rules and the section for parents. Empty text or no number means the owner has not filled it in. */
+export interface HostelDetails {
+  charges: HostelCharge[];
+  /** 0 = no deposit. */
+  depositAmount?: number;
+  depositRule: string;
+  noticeDays?: number;
+  wardenName: string;
+  wardenPhone: string;
+  entryTimings: string;
+  safety: string[];
+  foodMenu: string;
+  licenceNumber: string;
+}
 /** The owner's settings for one hostel's public page. */
 export interface HostelPage {
   propertyId: ID;
@@ -130,6 +149,12 @@ export interface HostelPage {
   description: string;
   published: boolean;
   publishedAt?: ISODateTime;
+  details: HostelDetails;
+  detailsUpdatedAt?: ISODateTime;
+  /** What is still needed before the page can be published. */
+  missing: string[];
+  /** True while a sample agreement (PDF) is stored. */
+  hasAgreement: boolean;
   /** False until the owner saves the page for the first time; `slug` is then only a suggestion. */
   saved: boolean;
   /** Full link to share. Present once saved. */
@@ -138,8 +163,8 @@ export interface HostelPage {
 /** A photo on the public page, as the owner manages it. The first one is the cover. `url` is a short-lived link. */
 export interface HostelPhoto { id: ID; caption: string; addedAt: ISODateTime; url: string }
 export interface PublicPhoto { small: string; large: string; caption: string; addedOn: ISODateTime }
-/** Rooms of the same kind, grouped. Rent is per bed per month. */
-export interface PublicRoomType { type: RoomType; ac: boolean; attachedBath: boolean; rentFrom: number; rentTo: number; freeBeds: number }
+/** Rooms of the same kind, grouped. Rent is per bed per month; `total` adds the fixed monthly charges and is absent until the price list is complete. */
+export interface PublicRoomType { type: RoomType; ac: boolean; attachedBath: boolean; rentFrom: number; rentTo: number; totalFrom?: number; totalTo?: number; freeBeds: number }
 /** Everything a visitor can read about a hostel. Never holds resident details or internal ids. */
 export interface PublicHostel {
   slug: string;
@@ -156,6 +181,9 @@ export interface PublicHostel {
   photos: PublicPhoto[];
   roomTypes: PublicRoomType[];
   freeBeds: number;
+  details: HostelDetails;
+  detailsUpdatedAt?: ISODateTime;
+  hasAgreement: boolean;
   /** When a bed last changed. Absent when the hostel has no rooms yet. */
   bedsUpdatedAt?: ISODateTime;
 }

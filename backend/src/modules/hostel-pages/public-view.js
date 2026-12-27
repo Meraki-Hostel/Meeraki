@@ -1,5 +1,6 @@
 import { prisma } from "../../config/prisma.js";
 import { publicPhotos } from "./photos.service.js";
+import { missingDetails, monthlyExtras, readDetails } from "./details.js";
 
 /**
  * What anyone on the internet may read about a hostel. Built field by field, never
@@ -30,6 +31,12 @@ export async function publicView(page, property, { preview = false } = {}) {
   const roomTypes = [...groups.values()].sort((a, b) =>
     ORDER.indexOf(a.type) - ORDER.indexOf(b.type) || a.rentFrom - b.rentFrom || Number(a.ac) - Number(b.ac));
 
+  const details = readDetails(page.details);
+  // A total is shown only when every usual charge has been answered; otherwise it would look complete and not be.
+  const complete = missingDetails(details).length === 0;
+  const extras = monthlyExtras(details);
+  for (const g of roomTypes) if (complete) { g.totalFrom = g.rentFrom + extras; g.totalTo = g.rentTo + extras; }
+
   return {
     slug: page.slug,
     name: property.name,
@@ -44,6 +51,9 @@ export async function publicView(page, property, { preview = false } = {}) {
     photos: await publicPhotos(property.id, { preview }),
     roomTypes,
     freeBeds: roomTypes.reduce((n, g) => n + g.freeBeds, 0),
+    details,
+    detailsUpdatedAt: page.detailsUpdatedAt?.toISOString(),
+    hasAgreement: Boolean(page.agreementAt),
     // When a bed last changed, so visitors can judge how fresh the count is.
     bedsUpdatedAt: changed ? changed.toISOString() : undefined,
   };

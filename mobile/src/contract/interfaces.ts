@@ -4,7 +4,7 @@
 import type {
   ActivityCategory, ActivityLog, Announcement, AnnouncementAudience, AnnouncementCategory, Bed, BedStatus, ChargeStatus,
   ChargeWithBalance, Complaint, ComplaintCategory, ComplaintStatus, DocumentRecord, Feedback, FeedbackCategory, HostelEvent,
-  EventCategory, EventStatus, HostelPage, HostelPhoto, ID, InventoryCategory, InventoryItem, InventoryTransaction, InventoryTxnType, Invitation,
+  EventCategory, EventStatus, HostelDetails, HostelPage, HostelPhoto, ID, InventoryCategory, InventoryItem, InventoryTransaction, InventoryTxnType, Invitation,
   LeaveRequest, MaintenanceCategory, MaintenanceStatus, MaintenanceTicket, Notification, NotificationCategory,
   OrganizationSettings, Payment, PaymentMethod, PayoutAccount, PayoutBusinessType, PendingOnlinePayment, Priority, RentCharge, Property, PropertyStatus, PropertyType, PublicHostel, Receipt, Role, Room,
   RoomStatus, RoomType, Session, Shift, StaffMember, StaffRole, StaffStatus, StudentProfile, StudentStatus, SubscriptionPlan, User,
@@ -154,7 +154,13 @@ export interface IHostelPageService {
   /** Owner only: settings of one hostel's public page. */
   get(propertyId: ID): Promise<HostelPage>;
   save(propertyId: ID, input: HostelPageInput): Promise<HostelPage>;
+  /** Can be saved half-filled until the page is public. */
+  saveDetails(propertyId: ID, details: HostelDetails): Promise<HostelPage>;
+  /** Refused while anything in `missing` is still open. */
   setPublished(propertyId: ID, published: boolean): Promise<HostelPage>;
+  addAgreement(propertyId: ID, file: File): Promise<HostelPage>;
+  removeAgreement(propertyId: ID): Promise<HostelPage>;
+  agreementPdf(propertyId: ID): Promise<Blob>;
   /** What visitors will see, also before publishing. */
   preview(propertyId: ID): Promise<PublicHostel>;
   qrPng(propertyId: ID): Promise<Blob>;
@@ -167,6 +173,8 @@ export interface IHostelPageService {
   removePhoto(propertyId: ID, photoId: ID): Promise<HostelPhoto[]>;
   /** No login needed. Null when there is no published page at this link. */
   publicHostel(slug: string): Promise<PublicHostel | null>;
+  /** Address of a published hostel's sample agreement. */
+  publicAgreementUrl(slug: string): string;
 }
 export interface IRoomService {
   list(filters?: { propertyId?: ID }): Promise<RoomWithBeds[]>;

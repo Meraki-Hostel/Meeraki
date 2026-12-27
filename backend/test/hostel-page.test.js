@@ -3,6 +3,7 @@ import { describe, test, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { prisma, resetDb, seedWorld, seedOtherOrg, disconnect } from "./helpers/db.js";
 import { api, as } from "./helpers/api.js";
+import { fullDetails } from "./helpers/hostelPage.js";
 import { suggestSlug } from "../src/modules/hostel-pages/hostel-pages.service.js";
 
 let w;
@@ -18,7 +19,11 @@ beforeEach(async () => {
 after(async () => { await resetDb(); await disconnect(); });
 
 const base = () => `/hostel-pages/${w.A.id}`;
-const save = (body = {}) => owner.put(base(), { slug: "hostel-a", description: "Near the metro.", ...body });
+const save = async (body = {}) => {
+  const res = await owner.put(base(), { slug: "hostel-a", description: "Near the metro.", ...body });
+  if (res.status === 200) await owner.put(`${base()}/details`, fullDetails());
+  return res;
+};
 const publish = (published = true) => owner.post(`${base()}/publish`, { published });
 
 describe("public hostel page: visitors", () => {
@@ -46,9 +51,9 @@ describe("public hostel page: visitors", () => {
     await publish();
     const { data } = (await anon.get("/public/hostels/hostel-a")).body;
     assert.deepEqual(Object.keys(data).sort(), [
-      "address", "amenities", "bedsUpdatedAt", "city", "description", "freeBeds", "locality", "name", "phone", "photos", "pincode", "roomTypes", "slug", "type",
+      "address", "amenities", "bedsUpdatedAt", "city", "description", "details", "detailsUpdatedAt", "freeBeds", "hasAgreement", "locality", "name", "phone", "photos", "pincode", "roomTypes", "slug", "type",
     ]);
-    assert.deepEqual(Object.keys(data.roomTypes[0]).sort(), ["ac", "attachedBath", "freeBeds", "rentFrom", "rentTo", "type"]);
+    assert.deepEqual(Object.keys(data.roomTypes[0]).sort(), ["ac", "attachedBath", "freeBeds", "rentFrom", "rentTo", "totalFrom", "totalTo", "type"]);
     const text = JSON.stringify(data);
     for (const secret of [w.A.id, w.org.id, w.residentA.id, w.residentA.name, w.residentA.phone, w.roomA.room.id, w.roomA.beds[0].id, w.users.managerA.name]) {
       assert.ok(!text.includes(secret), `leaked ${secret}`);
@@ -163,7 +168,7 @@ describe("public hostel page: owner", () => {
     await save();
     await publish();
     const rows = await prisma.activityLog.findMany({ where: { propertyId: w.A.id }, orderBy: { createdAt: "asc" } });
-    assert.deepEqual(rows.map((r) => r.message), ["Public page updated: Hostel A", "Public page published: Hostel A"]);
+    assert.deepEqual(rows.map((r) => r.message), ["Public page updated: Hostel A", "Public price list and rules updated: Hostel A", "Public page published: Hostel A"]);
   });
 
   test("suggested links are always valid", () => {

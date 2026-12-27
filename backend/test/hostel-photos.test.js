@@ -5,6 +5,7 @@ import request from "supertest";
 import sharp from "sharp";
 import { prisma, resetDb, seedWorld, seedOtherOrg, disconnect } from "./helpers/db.js";
 import { api, app, as, mintToken } from "./helpers/api.js";
+import { publishPage as publishHostelPage } from "./helpers/hostelPage.js";
 import { localStorageDriver, setStorageDriver } from "../src/services/storage.js";
 
 let w;
@@ -34,10 +35,7 @@ const picture = (width = 2400, height = 1200) => sharp({ create: { width, height
 const jpeg = () => picture().jpeg().toBuffer();
 const upload = (body, { user = w.users.owner, type = "image/jpeg", path = base() } = {}) =>
   request(app).post(`/api/v1${path}`).set("Authorization", `Bearer ${mintToken(user)}`).set("Content-Type", type).send(body);
-const publishPage = async () => {
-  await owner.put(`/hostel-pages/${w.A.id}`, { slug: "hostel-a", description: "" });
-  await owner.post(`/hostel-pages/${w.A.id}/publish`, { published: true });
-};
+const publishPage = () => publishHostelPage(owner, w.A.id);
 
 describe("hostel photos", () => {
   test("a photo is stored only as smaller copies, without location or camera data", async () => {

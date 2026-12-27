@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as pages from "../hostel-pages/hostel-pages.service.js";
 import { publishedPhoto } from "../hostel-pages/photos.service.js";
+import { sendPdf } from "../hostel-pages/send-pdf.js";
 import { ok } from "../../utils/respond.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import { publicLimiter } from "../../middleware/rateLimit.js";
@@ -16,6 +17,7 @@ routes.get("/photos/:id/:size.jpg", asyncHandler(async (req, res) => {
 }));
 routes.use(publicLimiter);
 routes.get("/hostels/:slug", asyncHandler(async (req, res) => ok(res, await pages.publicPage(req.params.slug))));
+routes.get("/hostels/:slug/agreement.pdf", asyncHandler(async (req, res) => { sendPdf(res, await pages.publicAgreement(req.params.slug), "public, max-age=300"); }));
 
 export const path = "/public";
 export { routes };
