@@ -5,7 +5,7 @@ import type {
   ActivityCategory, ActivityLog, Announcement, AnnouncementAudience, AnnouncementCategory, Bed, BedStatus, ChargeStatus,
   ChargeWithBalance, Complaint, ComplaintCategory, ComplaintStatus, DocumentRecord, Feedback, FeedbackCategory, HostelEvent,
   Enquiry, EnquiryBy, EnquirySource, EnquiryStatus, EventCategory, EventStatus, HostelDetails, HostelPage, HostelPhoto, ID, InventoryCategory, InventoryItem, InventoryTransaction, InventoryTxnType, Invitation,
-  LeaveRequest, MaintenanceCategory, MaintenanceStatus, MaintenanceTicket, Notification, NotificationCategory,
+  LeaveRequest, MyReferrals, MaintenanceCategory, MaintenanceStatus, MaintenanceTicket, Notification, NotificationCategory,
   OrganizationSettings, Payment, PaymentMethod, PayoutAccount, PayoutBusinessType, PendingOnlinePayment, Priority, RentCharge, Property, PropertyStatus, PropertyType, PublicHostel, Receipt, Role, Room,
   RoomStatus, RoomType, Session, Shift, StaffMember, StaffRole, StaffStatus, StudentProfile, StudentStatus, SubscriptionPlan, User,
   UserPreferences, VisitorRequest,
@@ -151,8 +151,8 @@ export interface IPropertyService {
   update(id: ID, input: Partial<PropertyInput>): Promise<Property>;
   setStatus(id: ID, status: PropertyStatus): Promise<Property>;
 }
-export interface PublicEnquiryInput { name: string; phone: string; filledBy: EnquiryBy; moveInMonth?: string; budget?: number; source: 'page' | 'qr'; /** Hidden from people; a filled value marks a bot. */ website?: string }
-export interface EnquiryInput extends Omit<PublicEnquiryInput, 'source' | 'website'> { source: 'walk_in' | 'phone'; /** Owners choose the hostel; a manager's own is used. */ propertyId?: ID }
+export interface PublicEnquiryInput { name: string; phone: string; filledBy: EnquiryBy; moveInMonth?: string; budget?: number; source: 'page' | 'qr'; /** A resident's personal code, from the link they shared. */ ref?: string; /** Hidden from people; a filled value marks a bot. */ website?: string }
+export interface EnquiryInput extends Omit<PublicEnquiryInput, 'source' | 'website' | 'ref'> { source: 'walk_in' | 'phone'; /** Owners choose the hostel; a manager's own is used. */ propertyId?: ID }
 export interface EnquiryCounts { enquiries: number; visits: number; moveIns: number }
 /** Enquiries received in `month`, and how many of those have visited or moved in so far. */
 export interface EnquirySummary { month: string; total: EnquiryCounts; bySource: Array<EnquiryCounts & { source: EnquirySource }> }
@@ -168,6 +168,10 @@ export interface IEnquiryService {
   residents(id: ID): Promise<Array<{ id: ID; name: string; likely: boolean }>>;
   remove(id: ID): Promise<{ id: ID }>;
 }
+export interface IReferralService {
+  /** The signed-in resident's own link and referrals. */
+  mine(): Promise<MyReferrals>;
+}
 export interface HostelPageInput { slug: string; description: string }
 export interface IHostelPageService {
   /** Owner only: settings of one hostel's public page. */
@@ -176,6 +180,8 @@ export interface IHostelPageService {
   /** Can be saved half-filled until the page is public. */
   saveDetails(propertyId: ID, details: HostelDetails): Promise<HostelPage>;
   /** Refused while anything in `missing` is still open. */
+  /** 0 turns referral rewards off. */
+  setReferralReward(propertyId: ID, amount: number): Promise<HostelPage>;
   setPublished(propertyId: ID, published: boolean): Promise<HostelPage>;
   addAgreement(propertyId: ID, file: File): Promise<HostelPage>;
   removeAgreement(propertyId: ID): Promise<HostelPage>;
@@ -358,5 +364,5 @@ export interface Services {
   complaints: IComplaintService; leave: ILeaveService; visitors: IVisitorService; maintenance: IMaintenanceService;
   inventory: IInventoryService; announcements: IAnnouncementService; events: IEventService; staff: IStaffService;
   feedback: IFeedbackService; documents: IDocumentService; notifications: INotificationService; activity: IActivityService;
-  analytics: IAnalyticsService; settings: ISettingsService; payouts: IPayoutService; hostelPages: IHostelPageService; enquiries: IEnquiryService; search: ISearchService; emergency: IEmergencyService; uploads: IUploadService;
+  analytics: IAnalyticsService; settings: ISettingsService; payouts: IPayoutService; hostelPages: IHostelPageService; enquiries: IEnquiryService; referrals: IReferralService; search: ISearchService; emergency: IEmergencyService; uploads: IUploadService;
 }

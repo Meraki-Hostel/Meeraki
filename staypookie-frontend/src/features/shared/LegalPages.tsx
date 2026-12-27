@@ -81,6 +81,7 @@ export function PrivacyPage() {
       <ul>
         <li><strong>Who gets it:</strong> only the hostel you asked. Its manager and owner use it to call or message you about a bed.</li>
         <li><strong>Under 18:</strong> a parent or guardian should ask, with their own name and number.</li>
+        <li><strong>If a resident sent you the link:</strong> the hostel sees which resident it was. The resident sees that someone asked and how far it got, but not your name or number.</li>
         <li><strong>How long:</strong> if you don&apos;t move in, it is deleted 12 months after the hostel last updated it. If you do, it is kept with your resident record.</li>
         <li><strong>To have it deleted sooner,</strong> or to stop being contacted, tell the hostel. The phone number is on its page.</li>
       </ul>

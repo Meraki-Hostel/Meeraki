@@ -17,6 +17,8 @@ const person = {
 export const publicEnquirySchema = z.object({
   ...person,
   source: z.enum(["page", "qr"]).catch("page"),
+  // A resident's personal code, from the link they shared.
+  ref: z.string().max(40).optional().catch(undefined),
   // Hidden from people; only form-filling bots put something here.
   website: z.string().max(500).optional(),
 });

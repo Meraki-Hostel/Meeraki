@@ -46,7 +46,7 @@ export default function RecordPayment() {
       <Card>
         <Strong>{c.studentName} · {c.studentCode}</Strong>
         <Body>{humanize(c.kind ?? 'rent')} {period(c.period)} · due {date(c.dueDate)}</Body>
-        <Body muted>Balance {inr(c.balance)}{c.paid ? ` (${inr(c.paid)} paid)` : ''}</Body>
+        <Body muted>Balance {inr(c.balance)}{c.paid ? ` (${inr(c.paid)} paid)` : ''}{c.credit > 0 ? ` · ${inr(c.credit)} referral credit` : ''}</Body>
       </Card>
       <Notice error={record.error} />
       <Field label="Amount received (₹)" value={amount} onChangeText={setAmount} error={record.fieldErrors.amount} keyboardType="numeric" />

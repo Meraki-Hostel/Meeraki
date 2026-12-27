@@ -13,7 +13,7 @@ import { linkMoveIn } from "../enquiries/enquiry.service.js";
 const inr = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
 
 function serialize(s) {
-  const { createdAt, updatedAt, ...rest } = s;
+  const { createdAt, updatedAt, referralCode, ...rest } = s; // the code is the resident's own (/referrals/me)
   return {
     ...rest, roomId: s.roomId ?? undefined, bedId: s.bedId ?? undefined,
     // Both are absent only after the owner closed the account (student.close.js).

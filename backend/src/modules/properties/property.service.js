@@ -1,7 +1,7 @@
 import { prisma } from "../../config/prisma.js";
 import { invalid } from "../../utils/ApiError.js";
 import { requireRole, assertPropertyAccess } from "../../utils/scope.js";
-import { withBalance, iso, todayISO, currentPeriod } from "../../utils/money.js";
+import { withBalance, owed, iso, todayISO, currentPeriod } from "../../utils/money.js";
 import { ledgerRows } from "../../utils/ledger.js";
 import { logActivity } from "../../utils/sideEffects.js";
 import { assertWithinPlan } from "../settings/settings.service.js";
@@ -40,8 +40,8 @@ export async function statsForMany(properties, period = currentPeriod()) {
       availableBeds: total - occupied - unavailable, unavailableBeds: unavailable,
       occupancyPct: total ? Math.round((occupied / total) * 100) : 0,
       students: count(studentGroups, p.id),
-      expectedRent: wb.reduce((a, c) => a + c.amount, 0),
-      collectedRent: wb.reduce((a, c) => a + Math.max(0, Math.min(c.paid, c.amount)), 0),
+      expectedRent: wb.reduce((a, c) => a + owed(c), 0),
+      collectedRent: wb.reduce((a, c) => a + Math.max(0, Math.min(c.paid, owed(c))), 0),
       openComplaints: count(complaintGroups, p.id),
       managerName: p.managerStaffId ? managerName.get(p.managerStaffId) : undefined,
     });

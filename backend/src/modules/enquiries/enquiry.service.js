@@ -5,6 +5,7 @@ import { iso, todayISO } from "../../utils/money.js";
 import { normalizePhone } from "../../utils/validators.js";
 import { logActivity, notifyStaffUsers } from "../../utils/sideEffects.js";
 import { findPublished } from "../hostel-pages/hostel-pages.service.js";
+import { referralFor } from "../referrals/referral.service.js";
 import { SOURCES } from "./enquiry.validation.js";
 
 const DAY = 864e5;
@@ -17,13 +18,14 @@ const inMonth = (month) => {
   return { gte: from, lt: new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 1)) };
 };
 
-const include = { property: { select: { name: true } }, student: { select: { name: true } } };
+const include = { property: { select: { name: true } }, student: { select: { name: true } }, referrer: { select: { name: true } }, reward: { select: { id: true } } };
 const view = (e) => ({
   id: e.id, propertyId: e.propertyId, propertyName: e.property.name,
   name: e.name, phone: e.phone, filledBy: e.filledBy, moveInMonth: e.moveInMonth ?? undefined, budget: e.budget ?? undefined,
   source: e.source, status: e.status, receivedOn: iso(e.receivedOn), createdAt: e.createdAt.toISOString(),
   firstReplyAt: e.firstReplyAt?.toISOString(), visitedAt: e.visitedAt?.toISOString(),
   studentId: e.studentId ?? undefined, studentName: e.student?.name, addedBy: e.addedBy ?? undefined,
+  referrerName: e.referrer?.name, rewardAmount: e.rewardAmount ?? undefined, rewardGiven: e.referrerId ? Boolean(e.reward) : undefined,
 });
 
 /**
@@ -31,7 +33,7 @@ const view = (e) => ({
  * same hostel. Enquiries for one hostel queue on its row, so two submissions at
  * the same moment cannot both be "first".
  */
-async function addOrMerge(tx, propertyId, { name, phone, filledBy, moveInMonth, budget, source }, addedBy) {
+async function addOrMerge(tx, propertyId, { name, phone, filledBy, moveInMonth, budget, source, ref }, addedBy) {
   await tx.$queryRaw`SELECT "id" FROM "Property" WHERE "id" = ${propertyId} FOR NO KEY UPDATE`;
   const open = await tx.enquiry.findFirst({ where: { propertyId, phone, status: { in: OPEN } } });
   if (open) {
@@ -39,8 +41,10 @@ async function addOrMerge(tx, propertyId, { name, phone, filledBy, moveInMonth, 
     const row = await tx.enquiry.update({ where: { id: open.id }, data: { moveInMonth: moveInMonth ?? open.moveInMonth, budget: budget ?? open.budget }, include });
     return { row, isNew: false };
   }
+  // Only a new enquiry can be a referral: whoever reached the friend first keeps the credit.
+  const referral = ref ? await referralFor(tx, propertyId, ref, phone) : null;
   const row = await tx.enquiry.create({
-    data: { propertyId, name, phone, filledBy, moveInMonth, budget, source, addedBy, receivedOn: day(todayISO()) }, include,
+    data: { propertyId, name, phone, filledBy, moveInMonth, budget, source: referral ? "referral" : source, ...referral, addedBy, receivedOn: day(todayISO()) }, include,
   });
   return { row, isNew: true };
 }
@@ -113,6 +117,9 @@ export async function linkMoveIn(tx, enquiryId, student) {
 
 export async function setStatus(auth, id, { status, studentId }, actorName) {
   const { propertyId } = await load(auth, id);
+  if (await prisma.referralReward.findUnique({ where: { enquiryId: id }, select: { id: true } })) {
+    throw conflict("A referral reward was already given for this enquiry, so it can't be changed.");
+  }
   return prisma.$transaction(async (tx) => {
     if (status === "moved_in") {
       const student = studentId ? await tx.studentProfile.findUnique({ where: { id: studentId } }) : null;

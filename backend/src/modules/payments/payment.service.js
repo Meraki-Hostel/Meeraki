@@ -2,11 +2,12 @@ import { prisma } from "../../config/prisma.js";
 import { env } from "../../config/env.js";
 import { invalid, notFound, forbidden, conflict, notConfigured } from "../../utils/ApiError.js";
 import { requireRole, propertyScope, assertPropertyAccess } from "../../utils/scope.js";
-import { withBalance, iso, todayISO, currentPeriod, currentYear, counted } from "../../utils/money.js";
+import { withBalance, owed, iso, todayISO, currentPeriod, currentYear, counted } from "../../utils/money.js";
 import { ledgerRows, balanceOf, countedRefund } from "../../utils/ledger.js";
 import { nextValue, pad } from "../../utils/counters.js";
 import { logActivity, notifyStudentUsers, notifyStaffUsers } from "../../utils/sideEffects.js";
 import { createOrder, fetchPayment, refundPayment, verifyCheckoutSignature } from "./payment.gateway.js";
+import { settleReferralsQuietly } from "../referrals/referral.settle.js";
 import { activeAccountFor } from "../payouts/payout.service.js";
 
 const inr = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
@@ -51,6 +52,9 @@ async function insertPayment(tx, actorName, { chargeId, studentId, propertyId, a
     },
   });
 }
+
+/** A friend's first rent may just have been paid in full. */
+const afterPayment = (studentId) => settleReferralsQuietly({ friendId: studentId });
 
 // Charges a given auth can see, scoped like the frontend.
 async function chargeScopeWhere(auth, propertyId) {
@@ -132,8 +136,8 @@ export async function summary(auth, filters = {}) {
   const today = todayISO();
   const wb = charges.map((c) => withBalance(c, rows, today));
 
-  const expected = wb.reduce((a, c) => a + c.amount, 0);
-  const collected = wb.reduce((a, c) => a + Math.max(0, Math.min(c.paid, c.amount)), 0);
+  const expected = wb.reduce((a, c) => a + owed(c), 0);
+  const collected = wb.reduce((a, c) => a + Math.max(0, Math.min(c.paid, owed(c))), 0);
   const overdue = wb.filter((c) => c.status === "overdue");
   const pending = wb.filter((c) => c.status === "pending" || c.status === "partial");
   return {
@@ -202,6 +206,7 @@ export async function recordPayment(auth, actorName, input) {
     await notifyStudentUsers(tx, charge.studentId, "Payment received", `${inr(input.amount)} received. Receipt ${p.receiptNo}.`, "payment", "/student/rent");
     return p;
   });
+  await afterPayment(created.studentId);
   return { ...created, paidOn: iso(created.paidOn), createdAt: undefined };
 }
 
@@ -309,6 +314,7 @@ export async function payNow(auth, actorName, chargeId, method) {
     await notifyStudentUsers(tx, charge.studentId, "Simulated payment recorded", `${inr(balance)} (simulated, no money moved). Receipt ${p.receiptNo}.`, "payment", "/student/rent");
     return p;
   });
+  await afterPayment(created.studentId);
   return { ...created, paidOn: iso(created.paidOn), createdAt: undefined };
 }
 
@@ -373,7 +379,7 @@ export async function confirmWebhookPayment({ orderId, gatewayPaymentId, amountP
     return { mismatch: true };
   }
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     // The charge lock serialises concurrent deliveries; re-read after taking it.
     const charge = await lockCharge(tx, pending.chargeId);
     const fresh = await tx.payment.findUnique({ where: { id: pending.id } });
@@ -398,6 +404,8 @@ export async function confirmWebhookPayment({ orderId, gatewayPaymentId, amountP
       "payment", "/manager/payments", "/owner/finance");
     return { confirmed: true };
   });
+  if (result.confirmed) await afterPayment(pending.studentId);
+  return result;
 }
 
 // The gateway reported a failed attempt: close the order so the student can retry.
@@ -436,7 +444,7 @@ export async function refund(auth, actorName, paymentId, { amount, reason, adjus
     const already = await tx.refund.aggregate({ where: { paymentId: p.id, ...countedRefund }, _sum: { amount: true } });
     const left = p.amount - (already._sum.amount ?? 0);
     if (amount > left) throw invalid({ amount: `At most ${inr(left)} of this payment can still be refunded` });
-    if (adjustCharge && amount > charge.amount) throw invalid({ amount: "Cannot reduce the charge below zero" });
+    if (adjustCharge && amount > owed(charge)) throw invalid({ amount: "Cannot reduce the charge below zero" });
     if (adjustCharge) await tx.rentCharge.update({ where: { id: charge.id }, data: { amount: charge.amount - amount } });
     const r = await tx.refund.create({
       data: {

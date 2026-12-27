@@ -16,6 +16,7 @@ export const httpHostelPageService: IHostelPageService = {
   removeAgreement: (propertyId: ID) => http.del<HostelPage>(`/hostel-pages/${propertyId}/agreement`),
   agreementPdf: (propertyId: ID) => http.blob(`/hostel-pages/${propertyId}/agreement`),
   publicAgreementUrl: (slug: string) => `${API}/public/hostels/${encodeURIComponent(slug)}/agreement.pdf`,
+  setReferralReward: (propertyId: ID, amount: number) => http.put<HostelPage>(`/hostel-pages/${propertyId}/referral-reward`, { amount }),
   setPublished: (propertyId: ID, published: boolean) => http.post<HostelPage>(`/hostel-pages/${propertyId}/publish`, { published }),
   preview: async (propertyId: ID) => withPhotoUrls(await http.get<PublicHostel>(`/hostel-pages/${propertyId}/preview`)),
   qrPng: (propertyId: ID) => http.blob(`/hostel-pages/${propertyId}/qr`),

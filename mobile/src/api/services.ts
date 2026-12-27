@@ -5,7 +5,7 @@ import type {
   AnnouncementInput, AnnouncementView, ChargeView, CollectionSummary, ComplaintUpdate, ComplaintView, EmergencyAlertView,
   EventView, FeedbackInput, FeedbackSummary, FeedbackView, IAnalyticsService, IAnnouncementService, IComplaintService, IDocumentService,
   IEmergencyService, IEventService, IFeedbackService, IInventoryService, ILeaveService, IMaintenanceService,
-  INotificationService, IPaymentService, IPropertyService, IRoomService, ISearchService, IStaffService, IStudentService, IVisitorService,
+  INotificationService, IPaymentService, IPropertyService, IReferralService, IRoomService, ISearchService, IStaffService, IStudentService, IVisitorService,
   InventoryItemInput, InventoryTxnView, InventoryView, LeaveInput, LeaveView, MaintenanceInput, MaintenanceUpdate, MaintenanceView, ManagerOverview,
   OnlinePaymentResult,
   OwnerOverview, PaymentView, PropertyWithStats, RecordPaymentInput, Refund, RoomWithBeds, SearchResult, SessionInfo, StaffView,
@@ -13,7 +13,7 @@ import type {
   DeletionRequest,
 } from '@/contract/interfaces';
 import type {
-  Announcement, Complaint, DocumentRecord, Feedback, HostelEvent, InventoryItem, LeaveRequest, MaintenanceTicket, Notification,
+  Announcement, Complaint, DocumentRecord, Feedback, HostelEvent, InventoryItem, LeaveRequest, MaintenanceTicket, MyReferrals, Notification,
   Payment, PendingOnlinePayment, Receipt, Role, StudentProfile, User, VisitorRequest,
 } from '@/contract/domain';
 import type { AppConfig, DeviceRegistration, DeviceView, LocalFile, MobileComplaintInput } from '@/contract/mobile';
@@ -149,6 +149,10 @@ export const events: Pick<IEventService, 'list' | 'create' | 'update' | 'setStat
 
 export const staff: Pick<IStaffService, 'list'> = {
   list: (filters = {}) => http.get<StaffView[]>('/staff', filters),
+};
+
+export const referrals: Pick<IReferralService, 'mine'> = {
+  mine: () => http.get<MyReferrals>('/referrals/me'),
 };
 
 export const feedback: Pick<IFeedbackService, 'list' | 'summary' | 'mine' | 'submit'> = {

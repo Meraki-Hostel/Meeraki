@@ -136,7 +136,7 @@ export function StudentRentPage() {
           <ul className="mt-3 divide-y divide-line/70">
             {charges.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center gap-3 py-3">
-                <div className="min-w-0 flex-1"><p className="text-sm font-medium">{formatPeriod(c.period)} <span className="font-normal text-dust">· {c.description}</span></p><p className="text-xs text-dust">Due {formatDate(c.dueDate)} · {formatINR(c.paid)} of {formatINR(c.amount)} paid</p></div>
+                <div className="min-w-0 flex-1"><p className="text-sm font-medium">{formatPeriod(c.period)} <span className="font-normal text-dust">· {c.description}</span></p><p className="text-xs text-dust">Due {formatDate(c.dueDate)} · {formatINR(c.paid)} of {formatINR(c.amount)} paid{c.credit > 0 && ` · ${formatINR(c.credit)} referral credit`}</p></div>
                 <StatusBadge kind="charge" value={c.status} />
                 {c.balance > 0 && <Button size="sm" onClick={() => setPaying(c)}>Pay {formatINR(c.balance)}</Button>}
               </li>

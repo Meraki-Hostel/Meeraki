@@ -120,11 +120,11 @@ export function EnquiriesBoard({ scope }: { scope: Scope }) {
   const columns: Column<Enquiry>[] = [
     { key: 'name', header: 'Person', cell: (e) => <div className="min-w-[150px]"><p className="font-medium">{e.name || 'Details removed'}</p>{e.filledBy === 'parent' && <p className="text-xs text-dust">Parent</p>}{e.phone && <a href={`tel:+91${e.phone}`} className="inline-flex items-center gap-1 text-sm text-clay-700 hover:underline"><Phone className="size-3.5" aria-hidden />{formatPhone(e.phone)}</a>}</div>, sortValue: (e) => e.name },
     { key: 'wants', header: 'Move-in · budget', cell: (e) => <div><p>{e.moveInMonth ? formatPeriod(e.moveInMonth) : 'Not sure yet'}</p><p className="text-xs text-dust">{e.budget ? `${formatINR(e.budget)} a month` : 'No budget given'}</p></div>, sortValue: (e) => e.moveInMonth ?? '9999' },
-    { key: 'source', header: 'Source', cell: (e) => <div><p>{SOURCE[e.source]}</p><p className="text-xs text-dust">{scope === 'owner' ? e.propertyName : e.addedBy ? `Added by ${e.addedBy}` : null}</p></div>, sortValue: (e) => e.source },
+    { key: 'source', header: 'Source', cell: (e) => <div><p>{SOURCE[e.source]}{e.referrerName && ` by ${e.referrerName}`}</p>{e.referrerName && <p className="text-xs text-dust">{formatINR(e.rewardAmount ?? 0)} reward {e.rewardGiven ? 'given' : 'after first rent'}</p>}<p className="text-xs text-dust">{scope === 'owner' ? e.propertyName : e.addedBy ? `Added by ${e.addedBy}` : null}</p></div>, sortValue: (e) => e.source },
     { key: 'received', header: 'Received', cell: (e) => <div><p>{formatDateTime(e.createdAt)}</p><p className={e.status === 'new' ? 'text-xs font-medium text-brick' : 'text-xs text-dust'}>{replyTime(e) ?? (e.status === 'new' ? 'Not contacted yet' : null)}</p></div>, sortValue: (e) => e.createdAt },
     { key: 'status', header: 'Status', cell: (e) => (
       <div className="w-40">
-        <Select label={`Status of ${e.name}`} hideLabel value={e.status} disabled={!e.phone || change.pending} onChange={(ev) => pick(e, ev.target.value as EnquiryStatus)} options={statusOptions('enquiry')} />
+        <Select label={`Status of ${e.name}`} hideLabel value={e.status} disabled={!e.phone || e.rewardGiven || change.pending} onChange={(ev) => pick(e, ev.target.value as EnquiryStatus)} options={statusOptions('enquiry')} />
         {e.studentName && <p className="mt-1 text-xs text-dust">Resident: {e.studentName}</p>}
       </div>) },
     { key: 'del', header: '', align: 'right', cell: (e) => (e.studentId ? null : <IconButton label={`Delete the enquiry from ${e.name}`} onClick={() => void remove(e)}><Trash2 className="size-4" /></IconButton>) },

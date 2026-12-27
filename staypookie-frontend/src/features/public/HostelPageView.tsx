@@ -125,7 +125,7 @@ function ForParents({ hostel, agreementUrl }: { hostel: PublicHostel; agreementU
 }
 
 /** The public page itself. Used by the live page and by the owner's preview, so both always match. */
-export function HostelPageView({ hostel, preview = false, source = 'page' }: { hostel: PublicHostel; preview?: boolean; source?: 'page' | 'qr' }) {
+export function HostelPageView({ hostel, preview = false, source = 'page', referral }: { hostel: PublicHostel; preview?: boolean; source?: 'page' | 'qr'; referral?: string }) {
   return (
     <div className="space-y-5">
       <Card className="p-5 sm:p-7">
@@ -140,7 +140,7 @@ export function HostelPageView({ hostel, preview = false, source = 'page' }: { h
 
       <div id="enquiry" className="scroll-mt-4">
         <Section title="Ask about a bed">
-          {preview ? <p className="text-sm text-dust">Visitors fill in their name, number, move-in month and budget here. It goes to your Enquiries list.</p> : <EnquiryForm hostel={hostel} source={source} />}
+          {preview ? <p className="text-sm text-dust">Visitors fill in their name, number, move-in month and budget here. It goes to your Enquiries list.</p> : <EnquiryForm hostel={hostel} source={source} referral={referral} />}
         </Section>
       </div>
 

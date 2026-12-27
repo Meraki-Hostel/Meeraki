@@ -24,7 +24,7 @@ export function PublicHostelPage() {
         {q.error ? <ErrorState message={q.error} onRetry={q.reload} />
           : hostel === undefined ? <PageSkeleton />
           : hostel === null ? <EmptyState title="Hostel page not found" message="This link is wrong, or the hostel has taken its page down. Ask the hostel for its current link." />
-          : <HostelPageView hostel={hostel} source={params.get('src') === 'qr' ? 'qr' : 'page'} />}
+          : <HostelPageView hostel={hostel} source={params.get('src') === 'qr' ? 'qr' : 'page'} referral={params.get('ref') ?? undefined} />}
       </main>
       <footer className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 pb-10 text-xs text-dust sm:px-6">
         <span className="inline-flex items-center gap-2">Hostel page by <BrandLogo compact /> StayPookie</span>

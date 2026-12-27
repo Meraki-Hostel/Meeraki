@@ -2,7 +2,7 @@ import express, { Router } from "express";
 import * as svc from "./hostel-pages.service.js";
 import { detailsSchema } from "./details.js";
 import * as photos from "./photos.service.js";
-import { captionSchema, orderSchema, publishSchema, saveSchema } from "./hostel-pages.validation.js";
+import { captionSchema, orderSchema, publishSchema, referralSchema, saveSchema } from "./hostel-pages.validation.js";
 import { invalid } from "../../utils/ApiError.js";
 import { sendPdf } from "./send-pdf.js";
 import { ok } from "../../utils/respond.js";
@@ -18,6 +18,7 @@ routes.get("/:propertyId", asyncHandler(async (req, res) => ok(res, await svc.ge
 routes.put("/:propertyId", validate(saveSchema), asyncHandler(async (req, res) => ok(res, await svc.save(req.auth, req.params.propertyId, req.body, await actorName(req.auth)))));
 routes.put("/:propertyId/details", validate(detailsSchema), asyncHandler(async (req, res) => ok(res, await svc.saveDetails(req.auth, req.params.propertyId, req.body, await actorName(req.auth)))));
 routes.post("/:propertyId/publish", validate(publishSchema), asyncHandler(async (req, res) => ok(res, await svc.setPublished(req.auth, req.params.propertyId, req.body.published, await actorName(req.auth)))));
+routes.put("/:propertyId/referral-reward", validate(referralSchema), asyncHandler(async (req, res) => ok(res, await svc.setReferralReward(req.auth, req.params.propertyId, req.body.amount, await actorName(req.auth)))));
 routes.get("/:propertyId/preview", asyncHandler(async (req, res) => ok(res, await svc.preview(req.auth, req.params.propertyId))));
 routes.get("/:propertyId/qr", asyncHandler(async (req, res) => {
   const png = await svc.qrPng(req.auth, req.params.propertyId);

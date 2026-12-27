@@ -69,7 +69,7 @@ export default function StudentRent() {
                   <Strong>{humanize(c.kind ?? 'rent')} · {period(c.period)}</Strong>
                   <Badge label={c.status} />
                 </View>
-                <Body muted>Due {date(c.dueDate)}{c.paid > 0 ? ` · ${inr(c.paid)} already paid` : ''}</Body>
+                <Body muted>Due {date(c.dueDate)}{c.paid > 0 ? ` · ${inr(c.paid)} already paid` : ''}{c.credit > 0 ? ` · ${inr(c.credit)} referral credit` : ''}</Body>
                 {!!c.description && <Body muted>{c.description}</Body>}
                 <Button title={`Pay ${inr(c.balance)}`} icon="card-outline" onPress={() => { void pay(c); }}
                   loading={paying === c.id} disabled={!!paying && paying !== c.id} style={{ marginTop: space.md }} />

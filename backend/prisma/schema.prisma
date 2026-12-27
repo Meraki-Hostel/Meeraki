@@ -471,6 +471,7 @@ model Property {
   hostelPage    HostelPage?
   photos        PropertyPhoto[]
   enquiries     Enquiry[]
+  referralRewards ReferralReward[]
 
   @@unique([id, orgId]) // target of the same-org composite relations
   @@index([status])
@@ -491,6 +492,8 @@ model HostelPage {
   detailsUpdatedAt DateTime?
   // Set while a sample agreement (PDF) is stored for this hostel.
   agreementAt      DateTime?
+  // Rupees a resident gets off their rent when a friend they referred moves in. 0 = off.
+  referralReward   Int       @default(0)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
@@ -551,14 +554,43 @@ model Enquiry {
   studentId    String?       @unique
   // Staff member who typed in a walk-in or a call. Null when the person used the form.
   addedBy      String?
+  // Referral: the resident whose link was used, and the reward promised at that time.
+  referrerId   String?
+  rewardAmount Int?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
   property Property        @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   student  StudentProfile? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  referrer StudentProfile? @relation("Referrer", fields: [referrerId], references: [id], onDelete: SetNull)
+  reward   ReferralReward?
 
   @@index([propertyId, receivedOn])
   @@index([propertyId, phone])
+  @@index([referrerId])
+}
+
+// A referral reward that was earned. Created once per friend (unique), then taken
+// off the referrer's rent as ChargeCredit rows until `left` is 0.
+model ReferralReward {
+  id         String   @id @default(uuid())
+  enquiryId  String   @unique
+  referrerId String
+  friendId   String   @unique
+  propertyId String
+  amount     Int
+  left       Int // not yet taken off any rent
+  createdAt  DateTime @default(now())
+
+  enquiry  Enquiry        @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  referrer StudentProfile @relation("RewardedResident", fields: [referrerId], references: [id], onDelete: Cascade)
+  friend   StudentProfile @relation("ReferredFriend", fields: [friendId], references: [id], onDelete: Cascade)
+  property Property       @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  credits  ChargeCredit[]
+  // CHECK (amount > 0 AND "left" BETWEEN 0 AND amount) in SQL.
+
+  @@index([referrerId])
+  @@index([propertyId])
 }
 
 model Room {
@@ -629,6 +661,8 @@ model StudentProfile {
   emergencyPhone   String        @default("")
   // Set when the owner closed this resident's account after a deletion request (modules/students/student.close.js).
   closedAt         DateTime?
+  // In the resident's personal link (/hostel/<slug>?ref=<code>). Made when they first open the page.
+  referralCode     String?       @unique
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
@@ -645,6 +679,10 @@ model StudentProfile {
   documents   DocumentRecord[]
   emergencies EmergencyAlert[]
   enquiry     Enquiry?
+  referred    Enquiry[]        @relation("Referrer")
+  rewards     ReferralReward[] @relation("RewardedResident")
+  broughtBy   ReferralReward?  @relation("ReferredFriend")
+  credits     ChargeCredit[]
 
   @@index([propertyId, status])
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "StudentProfile_name_trgm")
@@ -683,6 +721,9 @@ model RentCharge {
   dueDate     DateTime
   description String     @default("")
   createdBy   String     @default("system")
+  // Rupees taken off by credits: always the sum of this charge's ChargeCredit rows.
+  // The amount itself never changes, so the charge and its receipts stay as issued.
+  credit      Int        @default(0)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @default(now()) @updatedAt
 
@@ -690,6 +731,7 @@ model RentCharge {
   property Property       @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   payments Payment[]
   refunds  Refund[]
+  credits  ChargeCredit[]
   // Also in SQL only (Prisma cannot express partial indexes):
   //   "RentCharge_one_per_period" UNIQUE (studentId, period, kind) WHERE kind IN ('rent','late_fee')
   //   "RentCharge_one_deposit"   UNIQUE (studentId)               WHERE kind = 'deposit'
@@ -697,6 +739,26 @@ model RentCharge {
 
   @@index([studentId, period])
   @@index([propertyId, period])
+}
+
+// Money taken off a charge without anybody paying it, e.g. a referral reward.
+// Not a payment: it never counts as collected.
+model ChargeCredit {
+  id         String   @id @default(uuid())
+  chargeId   String
+  studentId  String
+  amount     Int
+  reason     String
+  rewardId   String?
+  createdAt  DateTime @default(now())
+
+  charge  RentCharge      @relation(fields: [chargeId], references: [id], onDelete: Cascade)
+  student StudentProfile  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  reward  ReferralReward? @relation(fields: [rewardId], references: [id], onDelete: SetNull)
+  // CHECK (amount > 0) in SQL.
+
+  @@index([chargeId])
+  @@index([studentId])
 }
 
 model Payment {
