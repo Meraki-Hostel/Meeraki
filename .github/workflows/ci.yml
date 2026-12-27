@@ -1,8 +1,8 @@
 name: CI
 
 on:
+  # Every PR, including one stacked on another branch.
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 
@@ -80,6 +80,8 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Link preview tests
+        run: npm test
       - name: Typecheck and build
         run: npm run build
         env:

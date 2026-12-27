@@ -38,7 +38,7 @@ Demo logins (dev seed only, `npm run db:seed`): `owner@demo.com` / `manager@demo
 
 ## Verifying a change
 
-- Frontend: `npm run typecheck && npm run lint && npm run build && npm run check:bundle` in `staypookie-frontend/`.
+- Frontend: `npm test && npm run typecheck && npm run lint && npm run build && npm run check:bundle` in `staypookie-frontend/`.
 - Backend: `npm run test:db:up && npm run test:strict` in `backend/` (disposable Postgres, never the dev or prod DB — the test harness also refuses to run against anything but a local database whose name ends in `_test`; `test-db.sh` uses Docker, but any local Postgres reachable at a `*_test` database works).
 - Mobile: `npm run verify` in `mobile/` (contract check + typecheck + lint + tests), then click through on a phone.
 - Prototype: `npm run build && npm run check:isolation` in `prototype/`.

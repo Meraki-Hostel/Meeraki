@@ -120,6 +120,41 @@ export interface Property {
   imageVariant: number;
 }
 
+// ── Public hostel page: /hostel/<slug>, readable without login ───────────────
+/** The owner's settings for one hostel's public page. */
+export interface HostelPage {
+  propertyId: ID;
+  propertyName: string;
+  propertyStatus: PropertyStatus;
+  slug: string;
+  description: string;
+  published: boolean;
+  publishedAt?: ISODateTime;
+  /** False until the owner saves the page for the first time; `slug` is then only a suggestion. */
+  saved: boolean;
+  /** Full link to share. Present once saved. */
+  url?: string;
+}
+/** Rooms of the same kind, grouped. Rent is per bed per month. */
+export interface PublicRoomType { type: RoomType; ac: boolean; attachedBath: boolean; rentFrom: number; rentTo: number; freeBeds: number }
+/** Everything a visitor can read about a hostel. Never holds resident details or internal ids. */
+export interface PublicHostel {
+  slug: string;
+  name: string;
+  type: PropertyType;
+  city: string;
+  locality: string;
+  address: string;
+  pincode: string;
+  phone: string;
+  amenities: string[];
+  description: string;
+  roomTypes: PublicRoomType[];
+  freeBeds: number;
+  /** When a bed last changed. Absent when the hostel has no rooms yet. */
+  bedsUpdatedAt?: ISODateTime;
+}
+
 // ── Payout accounts: where online rent is paid out ───────────────────────────
 export type PayoutBusinessType =
   | 'individual' | 'proprietorship' | 'partnership' | 'llp' | 'private_limited' | 'public_limited' | 'trust' | 'society' | 'ngo';

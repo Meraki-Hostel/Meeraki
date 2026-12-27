@@ -36,6 +36,7 @@ const S = {
   Notices: lazyNamed(student, 'StudentNoticesPage'), Documents: lazyNamed(student, 'StudentDocumentsPage'), Feedback: lazyNamed(student, 'StudentFeedbackPage'),
   Emergency: lazyNamed(student, 'StudentEmergencyPage'),
 };
+const PublicHostelPage = lazyNamed(() => import('@/features/public'), 'PublicHostelPage');
 const Shared = {
   Notifications: lazyNamed(shared, 'NotificationsPage'), Profile: lazyNamed(shared, 'ProfilePage'), Help: lazyNamed(shared, 'HelpPage'),
   Privacy: lazyNamed(shared, 'PrivacyPage'), Terms: lazyNamed(shared, 'TermsPage'),
@@ -67,6 +68,8 @@ export function AppRoutes() {
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/invite/accept" element={<InviteAcceptPage />} />
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
+      {/* A hostel's public page: same for everyone, signed in or not. */}
+      <Route path="/hostel/:slug" element={page(<PublicHostelPage />)} />
       <Route path="/help" element={<PublicEntry><Shared.Help /></PublicEntry>} />
       <Route path="/privacy" element={<PublicEntry><Shared.Privacy /></PublicEntry>} />
       <Route path="/terms" element={<PublicEntry><Shared.Terms /></PublicEntry>} />

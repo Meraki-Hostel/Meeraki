@@ -48,7 +48,8 @@ next is testing on real phones and the store release.
   data to Drive sheets/folders for business continuity. [review] which
   tables, retention, Drive ownership — decide alongside credentials/export in
   [06-decisions.md](06-decisions.md).
-- **PF-4 — Hostel landing-page builder** _(build last)_: plan-gated
+- **PF-4 — Hostel landing-page builder** _(build last)_: a first public page with
+  one fixed design is built (#140, `/hostel/<name>` on the web app). Still to come: plan-gated
   templates, public page at `staypookie.com/hostel/<name>`. [review] plan
   tier, custom domains, template editability.
 - **PF-5 — SMS alerts:** rent reminders and urgent updates by SMS. Needs an

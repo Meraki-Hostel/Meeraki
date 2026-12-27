@@ -25,8 +25,9 @@ const HAS_STAFF = isAvailable('staff');
 import { cn } from '@/lib/cn';
 import { EditPropertyModal, PropertyActions } from './PropertiesPages';
 import { PropertyRoomsTab } from './PropertyRoomsTab';
+import { PublicPageTab } from './PublicPageTab';
 
-type Tab = 'overview' | 'rooms' | 'residents' | 'finance' | 'activity';
+type Tab = 'overview' | 'rooms' | 'residents' | 'finance' | 'page' | 'activity';
 
 export function PropertyDetailPage() {
   const { propertyId = '' } = useParams();
@@ -103,7 +104,7 @@ export function PropertyDetailPage() {
 
       <Tabs label="Property sections" value={tab} onChange={(t) => setTab(t === 'overview' ? null : t)} items={[
         { value: 'overview', label: 'Overview' }, { value: 'rooms', label: 'Rooms', count: s.rooms }, { value: 'residents', label: 'Residents', count: s.students },
-        { value: 'finance', label: 'Finance' }, { value: 'activity', label: 'Activity' },
+        { value: 'finance', label: 'Finance' }, { value: 'page', label: 'Public page' }, { value: 'activity', label: 'Activity' },
       ]} />
 
       {tab === 'overview' && (
@@ -181,6 +182,8 @@ export function PropertyDetailPage() {
           </Card>
         </TabPanel>
       )}
+
+      {tab === 'page' && <TabPanel><PublicPageTab propertyId={propertyId} /></TabPanel>}
 
       {tab === 'activity' && <TabPanel><Card className="p-5">{activity.data ? <ActivityFeed items={activity.data} /> : <Skeleton className="h-48" />}</Card></TabPanel>}
 

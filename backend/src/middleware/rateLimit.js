@@ -61,3 +61,9 @@ export const globalLimiter = rateLimit({
   max: (req) => (userOrIp(req).startsWith("user:") ? 1200 : 300),
   handler: tooMany("Too many requests. Wait a moment and try again."),
 });
+
+// Public hostel pages: readable by anyone, so capped per IP below the global limit.
+export const publicLimiter = rateLimit({
+  windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false,
+  handler: tooMany("Too many requests. Wait a moment and try again."),
+});
