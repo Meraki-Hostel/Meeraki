@@ -485,6 +485,11 @@ model HostelPage {
   description String    @default("")
   published   Boolean   @default(false)
   publishedAt DateTime?
+  // Price list, deposit rules and the parents section: shape in hostel-pages/details.js.
+  details          Json      @default("{}")
+  detailsUpdatedAt DateTime?
+  // Set while a sample agreement (PDF) is stored for this hostel.
+  agreementAt      DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 

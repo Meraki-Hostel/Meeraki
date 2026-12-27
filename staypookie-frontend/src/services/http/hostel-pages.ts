@@ -1,7 +1,7 @@
 import { http } from './client';
 import { isServiceError } from '../errors';
 import type { HostelPageInput, IHostelPageService } from '../interfaces';
-import type { HostelPage, HostelPhoto, ID, PublicHostel } from '@/types/domain';
+import type { HostelDetails, HostelPage, HostelPhoto, ID, PublicHostel } from '@/types/domain';
 
 const API = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') ?? '';
 /** Public photo links are paths on the API; preview links are already full URLs. */
@@ -11,6 +11,11 @@ const withPhotoUrls = (h: PublicHostel): PublicHostel => ({ ...h, photos: h.phot
 export const httpHostelPageService: IHostelPageService = {
   get: (propertyId: ID) => http.get<HostelPage>(`/hostel-pages/${propertyId}`),
   save: (propertyId: ID, input: HostelPageInput) => http.put<HostelPage>(`/hostel-pages/${propertyId}`, input),
+  saveDetails: (propertyId: ID, details: HostelDetails) => http.put<HostelPage>(`/hostel-pages/${propertyId}/details`, details),
+  addAgreement: (propertyId: ID, file: File) => http.sendFile<HostelPage>(`/hostel-pages/${propertyId}/agreement`, file),
+  removeAgreement: (propertyId: ID) => http.del<HostelPage>(`/hostel-pages/${propertyId}/agreement`),
+  agreementPdf: (propertyId: ID) => http.blob(`/hostel-pages/${propertyId}/agreement`),
+  publicAgreementUrl: (slug: string) => `${API}/public/hostels/${encodeURIComponent(slug)}/agreement.pdf`,
   setPublished: (propertyId: ID, published: boolean) => http.post<HostelPage>(`/hostel-pages/${propertyId}/publish`, { published }),
   preview: async (propertyId: ID) => withPhotoUrls(await http.get<PublicHostel>(`/hostel-pages/${propertyId}/preview`)),
   qrPng: (propertyId: ID) => http.blob(`/hostel-pages/${propertyId}/qr`),

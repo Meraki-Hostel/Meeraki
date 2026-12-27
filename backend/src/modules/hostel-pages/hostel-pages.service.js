@@ -5,6 +5,8 @@ import { conflict, invalid, notFound } from "../../utils/ApiError.js";
 import { requireRole, assertPropertyAccess } from "../../utils/scope.js";
 import { logActivity } from "../../utils/sideEffects.js";
 import { publicView } from "./public-view.js";
+import { missingDetails, readDetails } from "./details.js";
+import { requireStorage, storage } from "../../services/storage.js";
 
 const pageUrl = (slug) => `${env.appUrl}/hostel/${slug}`;
 
@@ -23,6 +25,11 @@ const ownerView = (property, page) => ({
   description: page?.description ?? "",
   published: page?.published ?? false,
   publishedAt: page?.publishedAt?.toISOString(),
+  details: readDetails(page?.details),
+  detailsUpdatedAt: page?.detailsUpdatedAt?.toISOString(),
+  /** What still has to be filled in before the page can be published. */
+  missing: missingDetails(readDetails(page?.details)),
+  hasAgreement: Boolean(page?.agreementAt),
   /** False until the owner saves the page for the first time. */
   saved: Boolean(page),
   url: page ? pageUrl(page.slug) : undefined,
@@ -36,6 +43,11 @@ async function load(auth, propertyId) {
   return { property: rest, page };
 }
 const requirePage = (page) => { if (!page) throw conflict("Save the page first."); return page; };
+
+function requireComplete(details) {
+  const missing = missingDetails(details);
+  if (missing.length) throw conflict(`Visitors need the full price list. Still missing: ${missing.join(", ")}.`);
+}
 
 export async function get(auth, propertyId) {
   const { property, page } = await load(auth, propertyId);
@@ -57,11 +69,57 @@ export async function save(auth, propertyId, input, actorName) {
   }
 }
 
+/** Price list, deposit rules and the parents section. May be saved half-filled until the page is public. */
+export async function saveDetails(auth, propertyId, details, actorName) {
+  const { property, page } = await load(auth, propertyId);
+  if (requirePage(page).published) requireComplete(details);
+  const row = await prisma.$transaction(async (tx) => {
+    const r = await tx.hostelPage.update({ where: { propertyId }, data: { details, detailsUpdatedAt: new Date() } });
+    await logActivity(tx, auth, actorName, "property", `Public price list and rules updated: ${property.name}`, propertyId, `/owner/properties/${propertyId}?tab=page`);
+    return r;
+  });
+  return ownerView(property, row);
+}
+
+export const MAX_AGREEMENT_BYTES = 5 * 1024 * 1024;
+const agreementKey = (propertyId) => `public/property/${propertyId}/agreement.pdf`;
+
+/** A blank sample of the agreement residents sign. Replaces the previous one. */
+export async function saveAgreement(auth, propertyId, body) {
+  const { property, page } = await load(auth, propertyId);
+  requirePage(page);
+  requireStorage();
+  if (!Buffer.isBuffer(body) || body.subarray(0, 5).toString("latin1") !== "%PDF-") throw invalid({ agreement: "Choose a PDF file" });
+  await storage().put(agreementKey(propertyId), "application/pdf", body);
+  return ownerView(property, await prisma.hostelPage.update({ where: { propertyId }, data: { agreementAt: new Date() } }));
+}
+
+export async function removeAgreement(auth, propertyId) {
+  const { property, page } = await load(auth, propertyId);
+  if (!requirePage(page).agreementAt) return ownerView(property, page);
+  // Hidden first: if storage then refuses, nobody can open the file, and the next upload overwrites it.
+  const row = await prisma.hostelPage.update({ where: { propertyId }, data: { agreementAt: null } });
+  await storage().remove(agreementKey(propertyId)).catch((err) => console.error(`Could not delete agreement of ${propertyId}:`, err.message));
+  return ownerView(property, row);
+}
+
+export async function agreementFile(auth, propertyId) {
+  const { page } = await load(auth, propertyId);
+  if (!page?.agreementAt) throw notFound("Agreement");
+  return storage().get(agreementKey(propertyId));
+}
+export async function publicAgreement(slug) {
+  const page = await findPublished(slug);
+  if (!page.agreementAt) throw notFound("Agreement");
+  return storage().get(agreementKey(page.propertyId));
+}
+
 export async function setPublished(auth, propertyId, published, actorName) {
   const { property, page } = await load(auth, propertyId);
   requirePage(page);
   if (page.published === published) return ownerView(property, page);
   if (published && property.status !== "active") throw conflict("Set the property to Active before publishing its page.");
+  if (published) requireComplete(readDetails(page.details));
   const row = await prisma.$transaction(async (tx) => {
     const r = await tx.hostelPage.update({
       where: { propertyId }, data: { published, publishedAt: published ? new Date() : null },

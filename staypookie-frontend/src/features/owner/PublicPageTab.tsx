@@ -16,6 +16,8 @@ import { QueryBoundary, Skeleton } from '@/components/ui/States';
 import { HostelPageView } from '@/features/public/HostelPageView';
 import { downloadBlob } from '@/lib/export';
 import { HostelPhotosCard } from './HostelPhotosCard';
+import { HostelDetailsCard } from './HostelDetailsCard';
+import { AgreementCard } from './AgreementCard';
 
 /** Owner: write, preview, publish and share the hostel's public page. */
 export function PublicPageTab({ propertyId }: { propertyId: string }) {
@@ -26,7 +28,9 @@ export function PublicPageTab({ propertyId }: { propertyId: string }) {
         <div className="grid gap-5 lg:grid-cols-3">
           <div className="space-y-5 lg:col-span-2">
             <PageForm key={page.propertyId} page={page} />
+            {page.saved && <HostelDetailsCard page={page} />}
             <HostelPhotosCard propertyId={propertyId} />
+            {page.saved && <AgreementCard page={page} />}
           </div>
           <PublishCard page={page} />
         </div>
@@ -94,13 +98,14 @@ function PublishCard({ page }: { page: HostelPage }) {
             {page.published && <a href={page.url} target="_blank" rel="noopener noreferrer" className={buttonClass('secondary', 'sm')}><ExternalLink className="size-4" aria-hidden />Open page</a>}
           </div>
           {!page.published && <p className="text-xs text-dust">The link and QR code work only after you publish.</p>}
-          <Button className="w-full" variant={page.published ? 'secondary' : 'primary'} loading={publish.pending} onClick={() => void publish.run(!page.published)}>
+          {!page.published && page.missing.length > 0 && <p className="rounded-xl bg-amber-wash px-3 py-2 text-sm text-bark">Before you can publish, fill in: {page.missing.join(', ')}.</p>}
+          <Button className="w-full" disabled={!page.published && page.missing.length > 0} variant={page.published ? 'secondary' : 'primary'} loading={publish.pending} onClick={() => void publish.run(!page.published)}>
             {page.published ? 'Take page down' : 'Publish page'}
           </Button>
         </div>
       )}
       <Modal open={previewing} onClose={() => setPreviewing(false)} size="xl" title="Preview" description="This is what visitors will see.">
-        {preview.data ? <HostelPageView hostel={preview.data} /> : preview.error ? <p className="text-sm text-brick">{preview.error}</p> : <Skeleton className="h-72" />}
+        {preview.data ? <HostelPageView hostel={preview.data} preview /> : preview.error ? <p className="text-sm text-brick">{preview.error}</p> : <Skeleton className="h-72" />}
       </Modal>
     </Card>
   );
