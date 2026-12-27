@@ -75,7 +75,7 @@ export async function setPublished(auth, propertyId, published, actorName) {
 /** The page as visitors will see it, before or after publishing. */
 export async function preview(auth, propertyId) {
   const { property, page } = await load(auth, propertyId);
-  return publicView(requirePage(page), property);
+  return publicView(requirePage(page), property, { preview: true });
 }
 
 /** PNG for the gate and posters. `src=qr` lets the page tell scans from other visits. */

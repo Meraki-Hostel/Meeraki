@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { BedDouble, Check, MapPin, MessageCircle, Phone } from 'lucide-react';
-import type { PropertyType, PublicHostel, PublicRoomType, RoomType } from '@/types/domain';
+import type { PropertyType, PublicHostel, PublicPhoto, PublicRoomType, RoomType } from '@/types/domain';
 import { Card } from '@/components/ui/Card';
 import { buttonClass } from '@/components/ui/Button';
-import { formatDateTime, formatINR, formatPhone } from '@/lib/format';
+import { formatDateTime, formatINR, formatPeriod, formatPhone } from '@/lib/format';
 import { isIndianPhone, normalizePhone } from '@/lib/validation';
 import { cn } from '@/lib/cn';
 
@@ -35,6 +35,26 @@ function ContactButtons({ hostel, className }: { hostel: PublicHostel; className
   );
 }
 
+const added = (p: PublicPhoto) => `Added ${formatPeriod(p.addedOn.slice(0, 7))}`;
+
+/** Cover first, then the rest. Each opens full size; the month tells visitors how old it is. */
+function Gallery({ name, photos }: { name: string; photos: PublicPhoto[] }) {
+  if (!photos.length) return null;
+  return (
+    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3" aria-label={`Photos of ${name}`}>
+      {photos.map((p, i) => (
+        <li key={p.large} className={cn('min-w-0', i === 0 && 'col-span-2 sm:col-span-3')}>
+          <a href={p.large} target="_blank" rel="noopener noreferrer" className="block">
+            <img src={i === 0 ? p.large : p.small} alt={p.caption || `${name}, photo ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async"
+              className={cn('w-full rounded-2xl border border-line bg-sand object-cover', i === 0 ? 'aspect-[16/9]' : 'aspect-[4/3]')} />
+          </a>
+          <p className="mt-1 px-1 text-xs text-dust">{p.caption ? <><span className="text-bark">{p.caption}</span> · </> : null}{added(p)}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** The public page itself. Used by the live page and by the owner's preview, so both always match. */
 export function HostelPageView({ hostel }: { hostel: PublicHostel }) {
   return (
@@ -48,6 +68,8 @@ export function HostelPageView({ hostel }: { hostel: PublicHostel }) {
         </p>
         <ContactButtons hostel={hostel} className="mt-5" />
       </Card>
+
+      <Gallery name={hostel.name} photos={hostel.photos} />
 
       {hostel.description && <Section title="About"><p className="whitespace-pre-line text-[15px] leading-relaxed text-bark">{hostel.description}</p></Section>}
 

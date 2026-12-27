@@ -46,7 +46,7 @@ describe("public hostel page: visitors", () => {
     await publish();
     const { data } = (await anon.get("/public/hostels/hostel-a")).body;
     assert.deepEqual(Object.keys(data).sort(), [
-      "address", "amenities", "bedsUpdatedAt", "city", "description", "freeBeds", "locality", "name", "phone", "pincode", "roomTypes", "slug", "type",
+      "address", "amenities", "bedsUpdatedAt", "city", "description", "freeBeds", "locality", "name", "phone", "photos", "pincode", "roomTypes", "slug", "type",
     ]);
     assert.deepEqual(Object.keys(data.roomTypes[0]).sort(), ["ac", "attachedBath", "freeBeds", "rentFrom", "rentTo", "type"]);
     const text = JSON.stringify(data);

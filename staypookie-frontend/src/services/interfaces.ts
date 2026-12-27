@@ -1,7 +1,7 @@
 import type {
   ActivityCategory, ActivityLog, Announcement, AnnouncementAudience, AnnouncementCategory, Bed, BedStatus, ChargeStatus,
   ChargeWithBalance, Complaint, ComplaintCategory, ComplaintStatus, DocumentRecord, Feedback, FeedbackCategory, HostelEvent,
-  EventCategory, EventStatus, HostelPage, ID, InventoryCategory, InventoryItem, InventoryTransaction, InventoryTxnType, Invitation,
+  EventCategory, EventStatus, HostelPage, HostelPhoto, ID, InventoryCategory, InventoryItem, InventoryTransaction, InventoryTxnType, Invitation,
   LeaveRequest, MaintenanceCategory, MaintenanceStatus, MaintenanceTicket, Notification, NotificationCategory,
   OrganizationSettings, Payment, PaymentMethod, PayoutAccount, PayoutBusinessType, PendingOnlinePayment, Priority, RentCharge, Property, PropertyStatus, PropertyType, PublicHostel, Receipt, Role, Room,
   RoomStatus, RoomType, Session, Shift, StaffMember, StaffRole, StaffStatus, StudentProfile, StudentStatus, SubscriptionPlan, User,
@@ -155,6 +155,13 @@ export interface IHostelPageService {
   /** What visitors will see, also before publishing. */
   preview(propertyId: ID): Promise<PublicHostel>;
   qrPng(propertyId: ID): Promise<Blob>;
+  photos(propertyId: ID): Promise<HostelPhoto[]>;
+  /** The server stores resized copies only, without the photo's location or camera data. */
+  addPhoto(propertyId: ID, file: File): Promise<HostelPhoto[]>;
+  setPhotoCaption(propertyId: ID, photoId: ID, caption: string): Promise<HostelPhoto[]>;
+  /** Every photo id in its new order; the first becomes the cover. */
+  orderPhotos(propertyId: ID, ids: ID[]): Promise<HostelPhoto[]>;
+  removePhoto(propertyId: ID, photoId: ID): Promise<HostelPhoto[]>;
   /** No login needed. Null when there is no published page at this link. */
   publicHostel(slug: string): Promise<PublicHostel | null>;
 }

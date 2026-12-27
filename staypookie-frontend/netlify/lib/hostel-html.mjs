@@ -17,8 +17,9 @@ export function summary(hostel) {
   ].filter(Boolean).join(' ');
 }
 
-/** `html` is the built index.html; `pageUrl` is the clean public address of this page. */
-export function renderHostelHtml(html, hostel, pageUrl) {
+/** `html` is the built index.html; `pageUrl` is the clean public address of this page; photo links are paths on `apiUrl`. */
+export function renderHostelHtml(html, hostel, pageUrl, apiUrl) {
+  const cover = hostel.photos?.[0]?.large;
   const title = escapeHtml(`${hostel.name}, ${hostel.locality}, ${hostel.city}`);
   const description = escapeHtml(summary(hostel));
   const url = escapeHtml(pageUrl);
@@ -30,6 +31,7 @@ export function renderHostelHtml(html, hostel, pageUrl) {
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
+    ...(cover ? [`<meta property="og:image" content="${escapeHtml(apiUrl + cover)}" />`, '<meta name="twitter:card" content="summary_large_image" />'] : []),
   ].join('\n    ');
   // React replaces this text as soon as the app starts.
   const body = `<main><h1>${escapeHtml(hostel.name)}</h1><p>${description}</p><p>${escapeHtml(hostel.address)}</p><p>${escapeHtml(hostel.description)}</p></main>`;

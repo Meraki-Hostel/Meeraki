@@ -9,4 +9,6 @@ export const saveSchema = z.object({
     .regex(SLUG, "Use small letters, numbers and single hyphens only"),
   description: z.string().trim().max(2000, "Keep the description under 2,000 characters").default(""),
 });
+export const captionSchema = z.object({ caption: z.string().trim().max(120, "Keep the caption under 120 characters") });
+export const orderSchema = z.object({ ids: z.array(z.string()).min(1).max(100) });
 export const publishSchema = z.object({ published: z.boolean() });

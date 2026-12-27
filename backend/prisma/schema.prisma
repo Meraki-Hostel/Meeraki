@@ -469,6 +469,7 @@ model Property {
   emergencies   EmergencyAlert[]
   snapshots     MonthlySnapshot[]
   hostelPage    HostelPage?
+  photos        PropertyPhoto[]
 
   @@unique([id, orgId]) // target of the same-org composite relations
   @@index([status])
@@ -488,6 +489,20 @@ model HostelPage {
   updatedAt   DateTime  @updatedAt
 
   property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}
+
+// Photos for the public page. Kept apart from Upload (private student files): only
+// resized copies made by the API are stored, never the original or its metadata.
+model PropertyPhoto {
+  id         String   @id @default(uuid())
+  propertyId String
+  caption    String   @default("")
+  position   Int // 0 is the cover photo
+  createdAt  DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId, position])
 }
 
 model Room {

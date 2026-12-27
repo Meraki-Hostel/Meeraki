@@ -1,11 +1,14 @@
 import { prisma } from "../../config/prisma.js";
+import { publicPhotos } from "./photos.service.js";
 
 /**
  * What anyone on the internet may read about a hostel. Built field by field, never
  * by spreading a database row, so a column added later cannot leak by accident.
  * It holds no resident, bed or internal ids.
+ * `preview`: photo links are short-lived signed ones, because public photo links
+ * answer only once the page is published.
  */
-export async function publicView(page, property) {
+export async function publicView(page, property, { preview = false } = {}) {
   const rooms = await prisma.room.findMany({
     where: { propertyId: property.id },
     select: { type: true, ac: true, attachedBath: true, rent: true, status: true, beds: { select: { status: true, updatedAt: true } } },
@@ -38,6 +41,7 @@ export async function publicView(page, property) {
     phone: property.phone,
     amenities: property.amenities,
     description: page.description,
+    photos: await publicPhotos(property.id, { preview }),
     roomTypes,
     freeBeds: roomTypes.reduce((n, g) => n + g.freeBeds, 0),
     // When a bed last changed, so visitors can judge how fresh the count is.

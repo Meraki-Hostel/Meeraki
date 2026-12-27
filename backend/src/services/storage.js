@@ -11,7 +11,9 @@ import { notConfigured } from "../utils/ApiError.js";
 //
 // Both real modes expose the same contract, so the browser code is identical:
 // it PUTs the file to `url` with `headers`, then asks the API to confirm. Nothing
-// is ever public: every download is a signed link that expires in minutes.
+// is public: every download is a signed link that expires in minutes. The one
+// exception is hostel photos (`public/...` keys), which the API itself serves for
+// published hostel pages (modules/hostel-pages/photos.service.js).
 
 export const storageEnabled = () => env.storage.mode !== "disabled";
 export function requireStorage() {
@@ -58,6 +60,15 @@ const r2Driver = {
     const { getSignedUrl } = await import("@aws-sdk/s3-request-presigner");
     const cmd = new GetObjectCommand({ Bucket: env.storage.r2Bucket, Key: key, ResponseContentDisposition: disposition(fileName) });
     return getSignedUrl(await r2(), cmd, { expiresIn: ttl() });
+  },
+  async put(key, contentType, buffer) {
+    const { PutObjectCommand } = await import("@aws-sdk/client-s3");
+    await (await r2()).send(new PutObjectCommand({ Bucket: env.storage.r2Bucket, Key: key, ContentType: contentType, Body: buffer }));
+  },
+  async get(key) {
+    const { GetObjectCommand } = await import("@aws-sdk/client-s3");
+    const r = await (await r2()).send(new GetObjectCommand({ Bucket: env.storage.r2Bucket, Key: key }));
+    return Buffer.from(await r.Body.transformToByteArray());
   },
   async remove(key) {
     const { DeleteObjectCommand } = await import("@aws-sdk/client-s3");
@@ -112,7 +123,9 @@ const localDriver = {
     await fs.rm(localPath(key), { force: true });
     await fs.rm(`${localPath(key)}.meta.json`, { force: true });
   },
-  /** Used by the local upload route only. */
+  put: (key, contentType, buffer) => localDriver.write(key, contentType, buffer),
+  get: async (key) => (await localDriver.read(key)).buffer,
+  /** Used by the local upload route and `put`. */
   async write(key, contentType, buffer) {
     await fs.mkdir(path.dirname(localPath(key)), { recursive: true });
     await fs.writeFile(localPath(key), buffer);

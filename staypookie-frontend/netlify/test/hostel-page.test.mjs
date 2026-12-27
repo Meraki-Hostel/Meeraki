@@ -22,6 +22,12 @@ test('the hostel title, summary and link replace the app defaults', () => {
   assert.match(html, /src="\/src\/main\.tsx"/, 'the app still loads');
 });
 
+test('the cover photo is the preview image, and there is none without photos', () => {
+  const html = renderHostelHtml(INDEX, hostel({ photos: [{ large: '/public/photos/1/large.jpg' }] }), 'https://x.test/hostel/a', 'https://api.example.com/api/v1');
+  assert.match(html, /og:image" content="https:\/\/api\.example\.com\/api\/v1\/public\/photos\/1\/large\.jpg"/);
+  assert.ok(!renderHostelHtml(INDEX, hostel({ photos: [] }), 'https://x.test/hostel/a', 'https://a.test').includes('og:image'));
+});
+
 test('text written by an owner cannot inject HTML or break the page', () => {
   const html = renderHostelHtml(INDEX, hostel({ name: '"><script>alert(1)</script>', description: "$& $' <img src=x onerror=1>" }), 'https://x.test/hostel/a');
   assert.ok(!html.includes('<script>alert'));

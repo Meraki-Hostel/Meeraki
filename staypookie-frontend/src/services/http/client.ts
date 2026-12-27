@@ -28,7 +28,7 @@ const KNOWN_CODES: ServiceErrorCode[] = ['VALIDATION', 'NOT_FOUND', 'FORBIDDEN',
 
 async function raw(path: string, init: RequestInit, auth = true): Promise<Response> {
   const headers = new Headers(init.headers);
-  headers.set('Content-Type', 'application/json');
+  if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   if (auth && tokens.access) headers.set('Authorization', `Bearer ${tokens.access}`);
   try {
     return await fetch(`${BASE}${path}`, { ...init, headers });
@@ -80,6 +80,16 @@ async function request<T>(method: string, path: string, body?: unknown, auth = t
   return data;
 }
 
+/** Sends one file as the request body (for files the API itself processes, such as hostel photos). */
+async function sendFile<T>(path: string, file: File): Promise<T> {
+  const init = { method: 'POST', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } };
+  let res = await raw(path, init);
+  if (res.status === 401 && (await tryRefresh())) res = await raw(path, init);
+  const data = await parse<T>(res);
+  listeners.forEach((l) => l());
+  return data;
+}
+
 function qs(params?: object): string {
   if (!params) return '';
   const sp = new URLSearchParams();
@@ -103,6 +113,7 @@ export const http = {
   put: <T>(path: string, body?: unknown, auth = true) => request<T>('PUT', path, body, auth),
   del: <T>(path: string, auth = true) => request<T>('DELETE', path, undefined, auth),
   blob,
+  sendFile,
 };
 
 /**
