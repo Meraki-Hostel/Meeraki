@@ -1,11 +1,19 @@
 import { Router } from "express";
 import * as pages from "../hostel-pages/hostel-pages.service.js";
+import { publishedPhoto } from "../hostel-pages/photos.service.js";
 import { ok } from "../../utils/respond.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import { publicLimiter } from "../../middleware/rateLimit.js";
 
 // Everything under /public is open to the internet: no login, rate limited per IP.
 const routes = Router();
+// Photos come before the page limiter: one page loads many of them, and a whole
+// campus can share one IP. The global limit still applies.
+routes.get("/photos/:id/:size.jpg", asyncHandler(async (req, res) => {
+  const image = await publishedPhoto(req.params.id, req.params.size);
+  // helmet's default (same-origin) would stop the web app's domain from showing it.
+  res.set({ "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=3600", "Cross-Origin-Resource-Policy": "cross-origin" }).send(image);
+}));
 routes.use(publicLimiter);
 routes.get("/hostels/:slug", asyncHandler(async (req, res) => ok(res, await pages.publicPage(req.params.slug))));
 

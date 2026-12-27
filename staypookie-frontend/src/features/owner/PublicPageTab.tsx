@@ -15,6 +15,7 @@ import { Modal } from '@/components/ui/Modal';
 import { QueryBoundary, Skeleton } from '@/components/ui/States';
 import { HostelPageView } from '@/features/public/HostelPageView';
 import { downloadBlob } from '@/lib/export';
+import { HostelPhotosCard } from './HostelPhotosCard';
 
 /** Owner: write, preview, publish and share the hostel's public page. */
 export function PublicPageTab({ propertyId }: { propertyId: string }) {
@@ -23,7 +24,10 @@ export function PublicPageTab({ propertyId }: { propertyId: string }) {
     <QueryBoundary query={q} skeleton={<Skeleton className="h-72" />}>
       {(page) => (
         <div className="grid gap-5 lg:grid-cols-3">
-          <PageForm key={page.propertyId} page={page} />
+          <div className="space-y-5 lg:col-span-2">
+            <PageForm key={page.propertyId} page={page} />
+            <HostelPhotosCard propertyId={propertyId} />
+          </div>
           <PublishCard page={page} />
         </div>
       )}
@@ -52,7 +56,7 @@ function PageForm({ page }: { page: HostelPage }) {
   };
 
   return (
-    <Card className="p-5 lg:col-span-2">
+    <Card className="p-5">
       <CardHeader title="What visitors read" subtitle="Name, address, phone, amenities, rooms, rent and free beds come from this property. Change them with Edit or in Rooms." />
       <form onSubmit={submit} noValidate className="mt-5 space-y-4">
         <Input label="Page link" required value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value })} error={save.fieldErrors.slug}

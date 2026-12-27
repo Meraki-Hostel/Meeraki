@@ -92,7 +92,8 @@ Auth          POST /auth/login · /auth/refresh · /auth/logout · /auth/logout-
 Invitations   GET/POST /invitations · POST /invitations/:id/resend · /invitations/:id/revoke
 Properties    GET/POST /properties · GET/PATCH /properties/:id · PATCH /properties/:id/status
 Hostel page   GET/PUT /hostel-pages/:propertyId · POST /:propertyId/publish · GET /:propertyId/preview · /:propertyId/qr   (owner)
-Public        GET /public/hostels/:slug   (no login, rate limited per IP)
+              GET/POST /hostel-pages/:propertyId/photos · PUT …/photos/order · PATCH/DELETE …/photos/:photoId   (owner; POST body is the image)
+Public        GET /public/hostels/:slug · /public/photos/:id/{small,large}.jpg   (no login, rate limited per IP)
 Rooms & beds  GET/POST /rooms · PATCH /rooms/:id · PATCH /beds/:bedId/status · POST /beds/assign · /beds/vacate
 Students      GET/POST /students · GET /students/me · /students/next-code · PATCH /students/self
               GET/PATCH /students/:id · PATCH /students/:id/status

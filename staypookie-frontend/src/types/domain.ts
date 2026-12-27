@@ -135,6 +135,9 @@ export interface HostelPage {
   /** Full link to share. Present once saved. */
   url?: string;
 }
+/** A photo on the public page, as the owner manages it. The first one is the cover. `url` is a short-lived link. */
+export interface HostelPhoto { id: ID; caption: string; addedAt: ISODateTime; url: string }
+export interface PublicPhoto { small: string; large: string; caption: string; addedOn: ISODateTime }
 /** Rooms of the same kind, grouped. Rent is per bed per month. */
 export interface PublicRoomType { type: RoomType; ac: boolean; attachedBath: boolean; rentFrom: number; rentTo: number; freeBeds: number }
 /** Everything a visitor can read about a hostel. Never holds resident details or internal ids. */
@@ -149,6 +152,8 @@ export interface PublicHostel {
   phone: string;
   amenities: string[];
   description: string;
+  /** In display order; the first one is the cover. */
+  photos: PublicPhoto[];
   roomTypes: PublicRoomType[];
   freeBeds: number;
   /** When a bed last changed. Absent when the hostel has no rooms yet. */
