@@ -88,16 +88,15 @@ export interface OrganizationSettings {
   };
 }
 
-export type PlanTier = 'starter' | 'growth' | 'portfolio';
-export interface SubscriptionPlan {
-  id: ID;
-  tier: PlanTier;
-  name: string;
-  pricePerMonth: number;
-  propertyLimit: number;
-  bedLimit: number;
-  staffLimit: number;
-  features: string[];
+/** The one price, in rupees a month, charged on occupied beds across all of an owner's properties. */
+export interface Pricing {
+  /** This many beds are charged at `firstRate`, every bed after them at `nextRate`. */
+  firstBeds: number;
+  firstRate: number;
+  nextRate: number;
+  minimum: number;
+  /** Above this many beds the price is agreed with the owner directly. */
+  customAbove: number;
 }
 
 /* ---------- Property / rooms ---------- */

@@ -23,5 +23,4 @@ r.use(authenticate);
 r.get("/", asyncHandler(async (req, res) => ok(res, await svc.get(req.auth))));
 r.patch("/", validate(updateSchema), asyncHandler(async (req, res) => ok(res, await svc.update(req.auth, await actorName(req.auth), req.body))));
 r.get("/plan", asyncHandler(async (req, res) => ok(res, await svc.planUsage(req.auth))));
-r.post("/plan", validate(z.object({ planId: z.string().min(1) })), asyncHandler(async (req, res) => ok(res, await svc.changePlan(req.auth, await actorName(req.auth), req.body.planId))));
 export default r;

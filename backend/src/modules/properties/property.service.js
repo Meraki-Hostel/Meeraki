@@ -4,7 +4,6 @@ import { requireRole, assertPropertyAccess } from "../../utils/scope.js";
 import { withBalance, iso, todayISO, currentPeriod } from "../../utils/money.js";
 import { ledgerRows } from "../../utils/ledger.js";
 import { logActivity } from "../../utils/sideEffects.js";
-import { assertWithinPlan } from "../settings/settings.service.js";
 import { LOGIN_STAFF_ROLES } from "../invitations/invitation.service.js";
 
 const count = (groups, id, key = "_count") => groups.find((g) => g.propertyId === id)?.[key] ?? 0;
@@ -89,7 +88,6 @@ export async function create(auth, input, actorName = "Owner") {
   requireRole(auth, "owner");
   await assertOwnStaff(auth, input.managerStaffId);
   const p = await prisma.$transaction(async (tx) => {
-    await assertWithinPlan(tx, auth.orgId, { properties: 1 });
     const row = await tx.property.create({
       data: {
         orgId: auth.orgId, name: input.name, code: input.code, type: input.type, status: input.status ?? "onboarding",

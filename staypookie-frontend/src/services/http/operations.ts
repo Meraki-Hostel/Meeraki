@@ -113,7 +113,6 @@ export const httpSettingsService: ISettingsService = {
   get: () => http.get<OrganizationSettings>('/settings'),
   update: (patch: Partial<OrganizationSettings>) => http.patch<OrganizationSettings>('/settings', patch),
   planUsage: () => http.get<PlanUsage>('/settings/plan'),
-  changePlan: (planId: ID) => http.post<PlanUsage>('/settings/plan', { planId }),
 };
 
 export const httpSearchService: ISearchService = {

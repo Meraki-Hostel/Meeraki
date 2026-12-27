@@ -14,7 +14,7 @@ export const FEATURE_LABEL = {
   leave: 'Leave',
   maintenance: 'Maintenance',
   payouts: 'Payout accounts',
-  plans: 'Plans',
+  plans: 'Plan',
   search: 'Search',
   settings: 'Settings',
   staff: 'Staff',
