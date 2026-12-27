@@ -188,6 +188,36 @@ export interface PublicHostel {
   bedsUpdatedAt?: ISODateTime;
 }
 
+// ── Enquiries: people asking about a bed ─────────────────────────────────────
+export type EnquirySource = 'page' | 'qr' | 'referral' | 'walk_in' | 'phone';
+export type EnquiryStatus = 'new' | 'contacted' | 'visited' | 'moved_in' | 'not_interested';
+/** For someone under 18 a parent asks, with the parent's number. */
+export type EnquiryBy = 'adult' | 'parent';
+export interface Enquiry {
+  id: ID;
+  propertyId: ID;
+  propertyName: string;
+  /** Empty (with `phone`) after the resident's account was closed. */
+  name: string;
+  phone: string;
+  filledBy: EnquiryBy;
+  /** YYYY-MM */
+  moveInMonth?: string;
+  /** Rupees per month. */
+  budget?: number;
+  source: EnquirySource;
+  status: EnquiryStatus;
+  receivedOn: ISODate;
+  createdAt: ISODateTime;
+  firstReplyAt?: ISODateTime;
+  visitedAt?: ISODateTime;
+  /** The resident they became. Set exactly while status is `moved_in`. */
+  studentId?: ID;
+  studentName?: string;
+  /** Staff member who typed in a walk-in or call. */
+  addedBy?: string;
+}
+
 // ── Payout accounts: where online rent is paid out ───────────────────────────
 export type PayoutBusinessType =
   | 'individual' | 'proprietorship' | 'partnership' | 'llp' | 'private_limited' | 'public_limited' | 'trust' | 'society' | 'ngo';
@@ -540,7 +570,7 @@ export interface DocumentRecord {
   note?: string;
 }
 
-export type NotificationCategory = 'payment' | 'complaint' | 'leave' | 'visitor' | 'notice' | 'event' | 'maintenance' | 'inventory' | 'system';
+export type NotificationCategory = 'payment' | 'complaint' | 'leave' | 'visitor' | 'notice' | 'event' | 'maintenance' | 'inventory' | 'enquiry' | 'system';
 export interface Notification {
   id: ID;
   recipientUserId: ID;
@@ -554,7 +584,7 @@ export interface Notification {
 
 export type ActivityCategory =
   | 'student' | 'payment' | 'complaint' | 'leave' | 'visitor' | 'maintenance'
-  | 'inventory' | 'announcement' | 'event' | 'room' | 'property' | 'staff' | 'settings' | 'feedback';
+  | 'inventory' | 'announcement' | 'event' | 'room' | 'property' | 'staff' | 'settings' | 'feedback' | 'enquiry';
 export interface ActivityLog {
   id: ID;
   propertyId?: ID;

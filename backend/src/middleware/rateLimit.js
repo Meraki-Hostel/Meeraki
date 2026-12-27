@@ -67,3 +67,9 @@ export const publicLimiter = rateLimit({
   windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false,
   handler: tooMany("Too many requests. Wait a moment and try again."),
 });
+
+// The enquiry form writes to the database and alerts a manager, so it is far stricter.
+export const enquiryLimiter = rateLimit({
+  windowMs: FIFTEEN_MIN, max: 10, standardHeaders: true, legacyHeaders: false,
+  handler: tooMany("Too many enquiries from this network. Please call the hostel, or try again in 15 minutes."),
+});

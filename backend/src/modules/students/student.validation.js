@@ -11,8 +11,10 @@ export const createSchema = z.object({
   // Admission extras: an invitation to create a sign-in, and a refundable deposit.
   sendInvite: z.boolean().optional(),
   deposit: z.coerce.number().int("Deposit must be in whole rupees").min(0).optional(),
+  // The enquiry this resident came from: it becomes "moved in".
+  enquiryId: z.string().optional(),
 });
-export const updateSchema = createSchema.omit({ sendInvite: true, deposit: true }).partial();
+export const updateSchema = createSchema.omit({ sendInvite: true, deposit: true, enquiryId: true }).partial();
 export const listSchema = z.object({
   search: z.string().optional(),
   status: z.enum(["active", "notice", "pending", "moved_out"]).optional(),

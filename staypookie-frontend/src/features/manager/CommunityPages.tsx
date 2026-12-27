@@ -175,7 +175,7 @@ export function FeedbackPage() {
 }
 
 /* ---------------- Activity ---------------- */
-const ACT: ActivityCategory[] = ['student', 'payment', 'complaint', 'leave', 'visitor', 'maintenance', 'inventory', 'announcement', 'event', 'room', 'staff', 'feedback'];
+const ACT: ActivityCategory[] = ['student', 'payment', 'complaint', 'leave', 'visitor', 'maintenance', 'inventory', 'announcement', 'event', 'room', 'staff', 'feedback', 'enquiry'];
 
 export function ActivityPage() {
   const [cat, setCat] = useState('');

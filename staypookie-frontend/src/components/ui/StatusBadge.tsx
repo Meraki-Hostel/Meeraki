@@ -19,6 +19,7 @@ const MAP: Record<string, Record<string, [string, Tone]>> = {
   announcement: { draft: ['Draft', 'neutral'], published: ['Published', 'moss'], archived: ['Archived', 'neutral'] },
   event: { scheduled: ['Scheduled', 'slate'], completed: ['Completed', 'moss'], cancelled: ['Cancelled', 'neutral'] },
   document: { missing: ['Missing', 'brick'], uploaded: ['Under review', 'amber'], verified: ['Verified', 'moss'], rejected: ['Re-upload needed', 'brick'] },
+  enquiry: { new: ['New', 'clay'], contacted: ['Contacted', 'slate'], visited: ['Visited', 'amber'], moved_in: ['Moved in', 'moss'], not_interested: ['Not interested', 'neutral'] },
   invitation: { pending: ['Pending', 'amber'], accepted: ['Accepted', 'moss'], expired: ['Expired', 'neutral'] },
 };
 export type StatusKind = keyof typeof MAP;

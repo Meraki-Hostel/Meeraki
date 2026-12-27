@@ -470,6 +470,7 @@ model Property {
   snapshots     MonthlySnapshot[]
   hostelPage    HostelPage?
   photos        PropertyPhoto[]
+  enquiries     Enquiry[]
 
   @@unique([id, orgId]) // target of the same-org composite relations
   @@index([status])
@@ -508,6 +509,56 @@ model PropertyPhoto {
   property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 
   @@index([propertyId, position])
+}
+
+enum EnquirySource {
+  page
+  qr
+  referral
+  walk_in
+  phone
+}
+
+enum EnquiryStatus {
+  new
+  contacted
+  visited
+  moved_in
+  not_interested
+}
+
+enum EnquiryBy {
+  adult
+  parent
+}
+
+// Someone who asked about a bed. Holds only what the form asks for, and is deleted
+// a year after the last contact unless they moved in (jobs/index.js).
+model Enquiry {
+  id           String        @id @default(uuid())
+  propertyId   String
+  name         String
+  phone        String
+  filledBy     EnquiryBy     @default(adult) // for under-18s the parent asks, with the parent's number
+  moveInMonth  String? // YYYY-MM
+  budget       Int?
+  source       EnquirySource
+  status       EnquiryStatus @default(new)
+  receivedOn   DateTime      @db.Date // local date, so "this month" means the hostel's month
+  firstReplyAt DateTime?
+  visitedAt    DateTime?
+  // Set exactly while status is moved_in.
+  studentId    String?       @unique
+  // Staff member who typed in a walk-in or a call. Null when the person used the form.
+  addedBy      String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  property Property        @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  student  StudentProfile? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+
+  @@index([propertyId, receivedOn])
+  @@index([propertyId, phone])
 }
 
 model Room {
@@ -593,6 +644,7 @@ model StudentProfile {
   feedback    Feedback[]
   documents   DocumentRecord[]
   emergencies EmergencyAlert[]
+  enquiry     Enquiry?
 
   @@index([propertyId, status])
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "StudentProfile_name_trgm")

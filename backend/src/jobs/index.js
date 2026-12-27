@@ -6,6 +6,7 @@ import { notifyStudentUsers } from "../utils/sideEffects.js";
 import { generateRent, applyLateFees } from "../modules/payments/charge.service.js";
 import { purgeAbandoned } from "../modules/uploads/upload.service.js";
 import { purgeClosedAccountFiles } from "../modules/students/student.close.js";
+import { purgeOldEnquiries } from "../modules/enquiries/enquiry.service.js";
 import { snapshotMonth } from "../modules/analytics/analytics.service.js";
 import { storageEnabled } from "../services/storage.js";
 import { dispatchPending } from "../modules/devices/push.dispatch.js";
@@ -48,7 +49,8 @@ async function cleanup() {
   ]);
   const uploads = storageEnabled() ? await purgeAbandoned() : 0;
   const closedFiles = storageEnabled() ? await purgeClosedAccountFiles() : 0;
-  return { refreshTokens: tokens.count, resetTokens: resets.count, invitationsExpired: invites.count, abandonedUploads: uploads, closedAccountFiles: closedFiles };
+  const enquiries = await purgeOldEnquiries(now);
+  return { refreshTokens: tokens.count, resetTokens: resets.count, invitationsExpired: invites.count, abandonedUploads: uploads, closedAccountFiles: closedFiles, oldEnquiries: enquiries };
 }
 
 /**

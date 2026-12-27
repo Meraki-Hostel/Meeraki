@@ -1,0 +1,13 @@
+import { http } from './client';
+import type { EnquirySummary, IEnquiryService } from '../interfaces';
+import type { Enquiry, ID } from '@/types/domain';
+
+export const httpEnquiryService: IEnquiryService = {
+  send: async (slug, input) => { await http.post(`/public/hostels/${encodeURIComponent(slug)}/enquiries`, input, false); },
+  list: (filters) => http.get<Enquiry[]>('/enquiries', filters),
+  summary: (filters) => http.get<EnquirySummary>('/enquiries/summary', filters),
+  create: (input) => http.post<Enquiry>('/enquiries', input),
+  setStatus: (id, status, studentId) => http.patch<Enquiry>(`/enquiries/${id}`, { status, studentId }),
+  residents: (id) => http.get<Array<{ id: ID; name: string; likely: boolean }>>(`/enquiries/${id}/residents`),
+  remove: (id) => http.del<{ id: ID }>(`/enquiries/${id}`),
+};

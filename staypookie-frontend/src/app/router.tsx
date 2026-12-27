@@ -20,7 +20,7 @@ const shared = () => import('@/features/shared/lazy');
 const O = {
   Dashboard: lazyNamed(owner, 'OwnerDashboard'), Properties: lazyNamed(owner, 'PropertiesPage'), PropertyNew: lazyNamed(owner, 'PropertyNewPage'),
   PropertyDetail: lazyNamed(owner, 'PropertyDetailPage'), Analytics: lazyNamed(owner, 'AnalyticsPage'), Finance: lazyNamed(owner, 'FinancePage'),
-  Staff: lazyNamed(owner, 'OwnerStaffPage'), Complaints: lazyNamed(owner, 'OwnerComplaintsPage'), Events: lazyNamed(owner, 'OwnerEventsPage'),
+  Staff: lazyNamed(owner, 'OwnerStaffPage'), Complaints: lazyNamed(owner, 'OwnerComplaintsPage'), Events: lazyNamed(owner, 'OwnerEventsPage'), Enquiries: lazyNamed(owner, 'OwnerEnquiriesPage'),
   Inventory: lazyNamed(owner, 'OwnerInventoryPage'), Plans: lazyNamed(owner, 'PlansPage'), Payouts: lazyNamed(owner, 'PayoutAccountsPage'), Settings: lazyNamed(owner, 'SettingsPage'),
 };
 const M = {
@@ -28,7 +28,7 @@ const M = {
   Student: lazyNamed(manager, 'StudentProfilePage'), Payments: lazyNamed(manager, 'PaymentsPage'), Complaints: lazyNamed(manager, 'ManagerComplaintsPage'),
   Leave: lazyNamed(manager, 'LeavePage'), Visitors: lazyNamed(manager, 'VisitorsPage'), Maintenance: lazyNamed(manager, 'MaintenancePage'),
   Inventory: lazyNamed(manager, 'ManagerInventoryPage'), Staff: lazyNamed(manager, 'ManagerStaffPage'), Announcements: lazyNamed(manager, 'AnnouncementsPage'),
-  Events: lazyNamed(manager, 'ManagerEventsPage'), Feedback: lazyNamed(manager, 'FeedbackPage'), Activity: lazyNamed(manager, 'ActivityPage'),
+  Enquiries: lazyNamed(manager, 'ManagerEnquiriesPage'), Events: lazyNamed(manager, 'ManagerEventsPage'), Feedback: lazyNamed(manager, 'FeedbackPage'), Activity: lazyNamed(manager, 'ActivityPage'),
 };
 const S = {
   Home: lazyNamed(student, 'StudentHome'), Profile: lazyNamed(student, 'StudentProfilePage'), Rent: lazyNamed(student, 'StudentRentPage'),
@@ -85,6 +85,7 @@ export function AppRoutes() {
         <Route path="properties" element={page(<O.Properties />)} />
         <Route path="properties/new" element={page(<O.PropertyNew />)} />
         <Route path="properties/:propertyId" element={page(<O.PropertyDetail />)} />
+        <Route path="enquiries" element={gated('enquiries', <O.Enquiries />)} />
         <Route path="analytics" element={gated('analytics', <O.Analytics />)} />
         <Route path="finance" element={page(<O.Finance />)} />
         <Route path="staff" element={gated('staff', <O.Staff />)} />
@@ -101,6 +102,7 @@ export function AppRoutes() {
         <Route index element={<RootRedirect />} />
         <Route path="dashboard" element={page(<M.Dashboard />)} />
         <Route path="rooms" element={page(<M.Rooms />)} />
+        <Route path="enquiries" element={gated('enquiries', <M.Enquiries />)} />
         <Route path="students" element={page(<M.Students />)} />
         <Route path="students/:studentId" element={page(<M.Student />)} />
         <Route path="payments" element={page(<M.Payments />)} />

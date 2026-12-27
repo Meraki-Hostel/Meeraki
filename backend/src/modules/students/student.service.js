@@ -8,6 +8,7 @@ import { logActivity } from "../../utils/sideEffects.js";
 import { issueInvitation, deliverInvitation } from "../invitations/invitation.service.js";
 import { generateRent } from "../payments/charge.service.js";
 import { studentExtras } from "./student.extras.js";
+import { linkMoveIn } from "../enquiries/enquiry.service.js";
 
 const inr = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
 
@@ -216,6 +217,7 @@ export async function create(auth, input, actorName = "Staff") {
         },
       });
     }
+    if (input.enquiryId) await linkMoveIn(tx, input.enquiryId, s);
     if (sendInvite) {
       invitation = await issueInvitation(tx, { orgId: auth.orgId, propertyId, role: "student", name: s.name, email: s.email, studentId: s.id, invitedBy: actorName });
     }

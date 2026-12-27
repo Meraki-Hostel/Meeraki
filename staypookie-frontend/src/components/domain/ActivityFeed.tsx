@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BedDouble, Boxes, Building2, CalendarDays, CreditCard, DoorOpen, Megaphone, MessageSquareWarning, Settings, Star, UserRound, Users, Wrench } from 'lucide-react';
+import { BedDouble, Boxes, Building2, CalendarDays, CreditCard, DoorOpen, Megaphone, MessageCircleQuestion, MessageSquareWarning, Settings, Star, UserRound, Users, Wrench } from 'lucide-react';
 import type { ActivityCategory } from '@/types/domain';
 import type { ActivityView } from '@/services/interfaces';
 import { formatDateTime, relativeTime } from '@/lib/format';
@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/ui/States';
 
 const ICON: Record<ActivityCategory, typeof Users> = {
   student: Users, payment: CreditCard, complaint: MessageSquareWarning, leave: DoorOpen, visitor: UserRound, maintenance: Wrench,
-  inventory: Boxes, announcement: Megaphone, event: CalendarDays, room: BedDouble, property: Building2, staff: Users, settings: Settings, feedback: Star,
+  inventory: Boxes, announcement: Megaphone, event: CalendarDays, room: BedDouble, property: Building2, staff: Users, settings: Settings, feedback: Star, enquiry: MessageCircleQuestion,
 };
 
 export function ActivityFeed({ items, showProperty, compact }: { items: ActivityView[]; showProperty?: boolean; compact?: boolean }) {

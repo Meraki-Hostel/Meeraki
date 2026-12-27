@@ -48,8 +48,8 @@ const EXACT: Record<string, string> = {
 
 /** Pages that exist only on the web: open the role's home instead of a dead end. */
 const WEB_ONLY = new Set([
-  '/manager/staff', '/manager/activity',
-  '/owner/settings', '/owner/plans', '/owner/payouts',
+  '/manager/staff', '/manager/activity', '/manager/enquiries',
+  '/owner/enquiries', '/owner/settings', '/owner/plans', '/owner/payouts',
 ]);
 
 const DETAIL: [RegExp, (id: string) => string][] = [

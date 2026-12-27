@@ -24,6 +24,13 @@ export function recentPeriods(n: number, from = currentPeriod()): string[] {
     return `${Math.floor(idx / 12)}-${String((idx % 12) + 1).padStart(2, '0')}`;
   });
 }
+
+/** This month and the ones after it, as YYYY-MM. */
+export function upcomingMonths(n: number, from = currentPeriod()): string[] {
+  const start = Number(from.slice(0, 4)) * 12 + Number(from.slice(5, 7)) - 1;
+  return Array.from({ length: n }, (_, i) => `${Math.floor((start + i) / 12)}-${String(((start + i) % 12) + 1).padStart(2, '0')}`);
+}
+
 export const previousPeriod = (period: string): string => recentPeriods(2, period)[1]!;
 
 export function addDays(iso: string, days: number): string {

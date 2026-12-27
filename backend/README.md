@@ -181,7 +181,7 @@ in `SIGNED_URL_TTL_SECONDS`. Object keys contain ids only, never names.
 | `late-fees` | daily 01:00 | Adds the flat late fee to rent unpaid after the grace period, once per month |
 | `due-reminders` | daily 09:00 | Reminds 2 days before the due date, and 3 and 10 days after |
 | `monthly-snapshot` | 1st, 02:00 | Freezes last month's occupancy and collection for analytics |
-| `cleanup` | daily 03:00 | Expired tokens and invitations, abandoned uploads |
+| `cleanup` | daily 03:00 | Expired tokens and invitations, abandoned uploads, enquiries older than 12 months that did not move in |
 
 Each run claims its time slot in the database first, so several API instances
 never run the same job twice. On a host whose instances sleep (free tiers), set
