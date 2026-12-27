@@ -20,6 +20,7 @@ import { EmptyState, PageSkeleton, QueryBoundary, Skeleton } from '@/components/
 import { DOC_LABEL } from '@/features/manager/StudentProfilePage';
 import { formatDate, formatDateTime, formatPhone, sentenceCase } from '@/lib/format';
 import { cn } from '@/lib/cn';
+import { PublicReviewCard } from './PublicReviewCard';
 
 /* ---------------- Notices ---------------- */
 export function StudentNoticesPage() {
@@ -159,6 +160,7 @@ export function StudentFeedbackPage() {
           </QueryBoundary>
         </Card>
       </div>
+      <PublicReviewCard />
     </>
   );
 }

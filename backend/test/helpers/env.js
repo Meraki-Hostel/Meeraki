@@ -44,6 +44,8 @@ Object.assign(process.env, {
   STORAGE_LOCAL_DIR: `${process.env.TEMP || process.env.TMPDIR || "/tmp"}/staypookie-test-uploads`,
   JOBS_ENABLED: "false",
   PUSH_MODE: "console",
+  PUBLIC_REVIEWS_ENABLED: "true",
+  REVIEW_REPORTS_EMAIL: "team@example.test",
   MOBILE_MIN_VERSION: "1.0.0",
   MOBILE_LATEST_VERSION: "1.2.0",
   RAZORPAY_KEY_ID: "rzp_test_placeholder",

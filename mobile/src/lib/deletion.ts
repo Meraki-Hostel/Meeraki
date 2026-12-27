@@ -12,7 +12,7 @@ export const DELETION_INFO: Record<Exclude<Role, 'owner'>, { intro: string; conf
     intro: 'You can ask for your account and data to be deleted. Your hostel is told straight away and replies within 30 days. Nothing is deleted before then, and you can keep using the app.',
     confirm: 'Your hostel will be told that you want your account and data deleted. They will contact you before anything is removed, and they keep the rent receipts they need for their accounts.',
     deleted: 'Your sign-in, your profile and resident details, uploaded documents, your requests (complaints, leave, visitors, feedback, emergency alerts), your notifications and this phone’s notification token.',
-    kept: 'Rent charges, payments, receipts and refunds the hostel needs for its accounts and the law, and its log of staff actions.',
+    kept: 'Rent charges, payments, receipts and refunds the hostel needs for its accounts and the law, and its log of staff actions. A public review stays without any link to you, unless you delete it first.',
   },
   manager: {
     intro: 'You can ask for your account to be deleted. The hostel owner is told straight away and replies within 30 days. Nothing is deleted before then.',

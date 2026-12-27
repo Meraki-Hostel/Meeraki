@@ -1,10 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
 import { feedback } from '@/api/services';
+import { StarPicker } from '@/components/StarPicker';
 import { Body, Button, Card, Chips, Field, Notice, Screen, Section, Strong } from '@/components/ui';
-import { color, space } from '@/components/theme';
 import type { Feedback, FeedbackCategory } from '@/contract/domain';
+import { PublicReview } from '@/features/PublicReview';
 import { useAction, useApi } from '@/hooks/api';
 import { ago, humanize } from '@/lib/format';
 import { FEEDBACK_CATEGORIES } from '@/lib/labels';
@@ -27,15 +26,7 @@ export default function StudentFeedback() {
       {submit.done && <Notice message="Thanks — your feedback was sent." tone="good" />}
       <Notice error={submit.error} />
       <Chips<FeedbackCategory> label="About" value={category} onChange={setCategory} options={FEEDBACK_CATEGORIES} />
-      <Body muted>Rating</Body>
-      <View style={{ flexDirection: 'row', gap: space.sm, marginVertical: space.sm }} accessibilityRole="adjustable" accessibilityLabel={`Rating ${rating} of 5`}>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <Pressable key={n} onPress={() => setRating(n as Feedback['rating'])} accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`} hitSlop={6}>
-            <Ionicons name={n <= rating ? 'star' : 'star-outline'} size={36} color={n <= rating ? color.amber : color.mute} />
-          </Pressable>
-        ))}
-      </View>
-      {!!submit.fieldErrors.rating && <Body style={{ color: color.brick } as object}>{submit.fieldErrors.rating}</Body>}
+      <StarPicker value={rating} onChange={setRating} error={submit.fieldErrors.rating} />
       <Field label="Comment" value={comment} onChangeText={setComment} error={submit.fieldErrors.comment} multiline placeholder="What's good, what should change?" />
       <Chips<'named' | 'anonymous'> value={anonymous ? 'anonymous' : 'named'} onChange={(v) => setAnonymous(v === 'anonymous')}
         options={[{ value: 'named', label: 'Show my name' }, { value: 'anonymous', label: 'Anonymous' }]} />
@@ -50,6 +41,7 @@ export default function StudentFeedback() {
           </Card>
         ))}
       </Section>
+      <PublicReview />
     </Screen>
   );
 }

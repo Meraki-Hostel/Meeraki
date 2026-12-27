@@ -191,6 +191,8 @@ export interface PublicHostel {
   hasAgreement: boolean;
   /** When a bed last changed. Absent when the hostel has no rooms yet. */
   bedsUpdatedAt?: ISODateTime;
+  /** Absent unless the owner shows reviews. */
+  reviews?: HostelReviews;
 }
 
 // ── Enquiries: people asking about a bed ─────────────────────────────────────
@@ -241,6 +243,37 @@ export interface MyReferrals {
   left: number;
   friends: Array<{ askedOn: ISODate; status: EnquiryStatus; reward: number; rewardGiven: boolean }>;
 }
+
+// ── Reviews: public, by confirmed residents. Private `Feedback` is never shown here ──
+export type ReviewRating = 1 | 2 | 3 | 4 | 5;
+/** What the public and the hostel see. Never who wrote it, or the exact date. */
+export interface HostelReview {
+  id: ID;
+  rating: ReviewRating;
+  comment: string;
+  /** YYYY-MM */
+  month: string;
+  stay: 'current' | 'past';
+  /** The hostel's public answer. */
+  reply?: string;
+  replyMonth?: string;
+}
+export interface HostelReviews {
+  count: number;
+  /** One decimal. Absent until there are `minForAverage` reviews. */
+  average?: number;
+  minForAverage: number;
+  items: HostelReview[];
+}
+/** The signed-in resident's own review. */
+export interface MyReview {
+  /** False while the hostel shows no reviews. A review written before can still be deleted. */
+  available: boolean;
+  hostelName: string;
+  /** `removedWhy` is present once the StayPookie team has removed it after a report. */
+  review?: { rating: ReviewRating; comment: string; createdAt: ISODateTime; reply?: string; removedWhy?: string };
+}
+export type ReportReason = 'abusive' | 'false_claim' | 'private_details' | 'other';
 
 // ── Payout accounts: where online rent is paid out ───────────────────────────
 export type PayoutBusinessType =

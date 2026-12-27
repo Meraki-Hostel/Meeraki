@@ -4,9 +4,11 @@ import { publishedPhoto } from "../hostel-pages/photos.service.js";
 import { sendPdf } from "../hostel-pages/send-pdf.js";
 import { ok } from "../../utils/respond.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
-import { enquiryLimiter, publicLimiter } from "../../middleware/rateLimit.js";
+import { enquiryLimiter, publicLimiter, reportLimiter } from "../../middleware/rateLimit.js";
 import { validate } from "../../middleware/validate.js";
 import { publicEnquirySchema } from "../enquiries/enquiry.validation.js";
+import { reportSchema } from "../reviews/review.validation.js";
+import { report } from "../reviews/review.reports.js";
 import { createFromPage } from "../enquiries/enquiry.service.js";
 
 // Everything under /public is open to the internet: no login, rate limited per IP.
@@ -22,6 +24,7 @@ routes.use(publicLimiter);
 routes.get("/hostels/:slug", asyncHandler(async (req, res) => ok(res, await pages.publicPage(req.params.slug))));
 routes.get("/hostels/:slug/agreement.pdf", asyncHandler(async (req, res) => { sendPdf(res, await pages.publicAgreement(req.params.slug), "public, max-age=300"); }));
 routes.post("/hostels/:slug/enquiries", enquiryLimiter, validate(publicEnquirySchema), asyncHandler(async (req, res) => ok(res, await createFromPage(req.params.slug, req.body), 201)));
+routes.post("/reviews/:id/report", reportLimiter, validate(reportSchema), asyncHandler(async (req, res) => ok(res, await report(req.params.id, req.body), 201)));
 
 export const path = "/public";
 export { routes };

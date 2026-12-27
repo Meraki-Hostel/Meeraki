@@ -1,5 +1,6 @@
 import { prisma } from "../../config/prisma.js";
 import { publicPhotos } from "./photos.service.js";
+import { publicReviews } from "../reviews/review.view.js";
 import { missingDetails, monthlyExtras, readDetails } from "./details.js";
 
 /**
@@ -54,6 +55,8 @@ export async function publicView(page, property, { preview = false } = {}) {
     details,
     detailsUpdatedAt: page.detailsUpdatedAt?.toISOString(),
     hasAgreement: Boolean(page.agreementAt),
+    // Absent while reviews are off, on this server or for this hostel.
+    reviews: await publicReviews(page),
     // When a bed last changed, so visitors can judge how fresh the count is.
     bedsUpdatedAt: changed ? changed.toISOString() : undefined,
   };

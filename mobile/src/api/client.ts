@@ -17,7 +17,7 @@ export const API_BASE = (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').replace(/\/
 let onSessionEnded: () => void = () => undefined;
 export function setSessionEndedHandler(fn: () => void) { onSessionEnded = fn; }
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
 async function send(method: Method, path: string, body: unknown, auth: boolean): Promise<Response> {
   if (!API_BASE) throw new ApiError('UNAVAILABLE', 'The app is not configured: EXPO_PUBLIC_API_BASE_URL is missing.');
@@ -108,5 +108,6 @@ export const http = {
   get: <T>(path: string, params?: object, auth = true) => request<T>('GET', path + qs(params), undefined, auth),
   post: <T>(path: string, body?: unknown, auth = true) => request<T>('POST', path, body ?? {}, auth),
   patch: <T>(path: string, body?: unknown, auth = true) => request<T>('PATCH', path, body ?? {}, auth),
+  put: <T>(path: string, body?: unknown, auth = true) => request<T>('PUT', path, body, auth),
   del: <T>(path: string, auth = true) => request<T>('DELETE', path, undefined, auth),
 };

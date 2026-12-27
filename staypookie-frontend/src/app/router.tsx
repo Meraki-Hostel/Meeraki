@@ -39,7 +39,7 @@ const S = {
 const PublicHostelPage = lazyNamed(() => import('@/features/public'), 'PublicHostelPage');
 const Shared = {
   Notifications: lazyNamed(shared, 'NotificationsPage'), Profile: lazyNamed(shared, 'ProfilePage'), Help: lazyNamed(shared, 'HelpPage'),
-  Privacy: lazyNamed(shared, 'PrivacyPage'), Terms: lazyNamed(shared, 'TermsPage'),
+  Privacy: lazyNamed(shared, 'PrivacyPage'), Terms: lazyNamed(shared, 'TermsPage'), ReviewRules: lazyNamed(shared, 'ReviewRulesPage'),
 };
 
 const page = (el: ReactNode) => <Suspense fallback={<PageSkeleton />}>{el}</Suspense>;
@@ -73,6 +73,7 @@ export function AppRoutes() {
       <Route path="/help" element={<PublicEntry><Shared.Help /></PublicEntry>} />
       <Route path="/privacy" element={<PublicEntry><Shared.Privacy /></PublicEntry>} />
       <Route path="/terms" element={<PublicEntry><Shared.Terms /></PublicEntry>} />
+      <Route path="/review-rules" element={<PublicEntry><Shared.ReviewRules /></PublicEntry>} />
 
       <Route element={<RequireAuth><AppShell /></RequireAuth>}>
         <Route path="/notifications" element={page(<Shared.Notifications />)} />
