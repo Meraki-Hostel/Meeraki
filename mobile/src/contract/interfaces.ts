@@ -141,6 +141,8 @@ export interface IAuthService {
   updateProfile(patch: { name?: string; phone?: string; preferences?: Partial<UserPreferences> }): Promise<User>;
   /** Residents and managers only; an owner gets FORBIDDEN. */
   requestAccountDeletion(): Promise<DeletionRequest>;
+  /** Owners only: every record of the organization, one CSV per kind, in a ZIP file. */
+  downloadOrganizationData(): Promise<Blob>;
 }
 export interface IPropertyService {
   list(filters?: { search?: string; status?: PropertyStatus; type?: PropertyType }): Promise<PropertyWithStats[]>;
