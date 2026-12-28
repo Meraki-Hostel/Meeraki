@@ -70,9 +70,11 @@ export default function OwnerDashboard() {
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 140, gap: space.sm }}
               accessibilityLabel={points.map((p) => `${p.label}: ${inr(p.collected)} of ${inr(p.expected)}`).join('; ')}>
               {points.map((p) => (
-                <View key={p.period} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
-                  <View style={{ width: '70%', height: `${(p.expected / max) * 100}%`, backgroundColor: color.sand, borderRadius: radius.sm, justifyContent: 'flex-end', overflow: 'hidden' }}>
-                    <View style={{ height: `${p.expected ? (p.collected / p.expected) * 100 : 0}%`, backgroundColor: color.primary }} />
+                <View key={p.period} style={{ flex: 1, alignItems: 'center', height: '100%' }}>
+                  <View style={{ flex: 1, width: '70%', justifyContent: 'flex-end' }}>
+                    <View style={{ height: `${(p.expected / max) * 100}%`, backgroundColor: color.sand, borderRadius: radius.sm, justifyContent: 'flex-end', overflow: 'hidden' }}>
+                      <View style={{ height: `${p.expected ? (p.collected / p.expected) * 100 : 0}%`, backgroundColor: color.primary }} />
+                    </View>
                   </View>
                   <Text style={{ fontSize: 11, color: color.dust, marginTop: 4 }}>{p.label}</Text>
                 </View>

@@ -18,8 +18,19 @@ export default function AcceptInvitation() {
   const [token, setToken] = useState(given ?? '');
   const [text, setText] = useState('');
   const [missing, setMissing] = useState(false);
+  // Kept here because a successful accept reloads the invitation, which then reads "already used".
+  const [readyEmail, setReadyEmail] = useState('');
+  const router = useRouter();
   const invite = useApi(['invitation', token], () => auth.getInvitation(token), { enabled: !!token });
 
+  if (readyEmail) {
+    return (
+      <Screen>
+        <Card><Strong>Your account is ready</Strong><Body>Sign in with {readyEmail} and the password you just chose.</Body></Card>
+        <Button title="Go to sign in" onPress={() => router.dismissTo('/login')} />
+      </Screen>
+    );
+  }
   if (!token) {
     const next = () => { const t = tokenFrom(text); if (t) setToken(t); else setMissing(true); };
     return (
@@ -39,31 +50,23 @@ export default function AcceptInvitation() {
     if (code === 'NOT_FOUND' || code === 'VALIDATION') return <Screen><Card><Strong>Invitation not found</Strong><Body>Check that you copied the whole link, or ask your hostel office for a new one.</Body></Card>{again}</Screen>;
     return <Screen><ErrorState error={invite.error} onRetry={invite.refetch} />{again}</Screen>;
   }
-  return <Accept token={token} invite={invite.data} />;
+  return <Accept token={token} invite={invite.data} onReady={setReadyEmail} />;
 }
 
-function Accept({ token, invite }: { token: string; invite: Invitation }) {
-  const router = useRouter();
+function Accept({ token, invite, onReady }: { token: string; invite: Invitation; onReady: (email: string) => void }) {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [agree, setAgree] = useState(false);
   const accept = useAction(auth.acceptInvitation);
 
-  function submit() {
+  async function submit() {
     const e = validateNewPassword(password, confirm);
     if (!agree) e.agree = 'Accept these to continue';
     accept.setFieldErrors(e);
-    if (!Object.keys(e).length) void accept.run(token, password);
+    if (Object.keys(e).length) return;
+    if (await accept.run(token, password)) onReady(invite.email);
   }
 
-  if (accept.done) {
-    return (
-      <Screen>
-        <Card><Strong>Your account is ready</Strong><Body>Sign in with {invite.email} and the password you just chose.</Body></Card>
-        <Button title="Go to sign in" onPress={() => router.dismissTo('/login')} />
-      </Screen>
-    );
-  }
   return (
     <Screen>
       <Card>

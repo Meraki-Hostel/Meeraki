@@ -1,4 +1,4 @@
-import { Redirect } from 'expo-router';
+import { Redirect, usePathname } from 'expo-router';
 import { View } from 'react-native';
 import { useSession } from '@/auth/session';
 import { Body, Button, Loading, Title } from '@/components/ui';
@@ -7,6 +7,9 @@ import { HOME } from '@/lib/links';
 
 export default function Index() {
   const { status, user, offline, retry } = useSession();
+  // Signing in or out removes the current screen and mounts this one a moment before the
+  // router's own state gets here. A redirect sent in that gap is lost, leaving a blank page.
+  const arrived = usePathname() === '/';
   if (offline) {
     return (
       <View style={{ flex: 1, backgroundColor: color.bg, justifyContent: 'center', padding: space.xl }}>
@@ -16,7 +19,7 @@ export default function Index() {
       </View>
     );
   }
-  if (status === 'loading') return <View style={{ flex: 1, backgroundColor: color.bg }}><Loading /></View>;
+  if (status === 'loading' || !arrived) return <View style={{ flex: 1, backgroundColor: color.bg }}><Loading /></View>;
   if (status === 'signedIn' && user) return <Redirect href={HOME[user.role] as never} />;
   return <Redirect href="/login" />;
 }
