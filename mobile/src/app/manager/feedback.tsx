@@ -5,6 +5,7 @@ import { Body, Card, Chips, Empty, ErrorState, Loading, Row, Section, Strong } f
 import { color, radius, space } from '@/components/theme';
 import type { FeedbackCategory } from '@/contract/domain';
 import type { FeedbackSummary, FeedbackView } from '@/contract/interfaces';
+import { ExportButton } from '@/features/ExportButton';
 import { useApi } from '@/hooks/api';
 import { sharePct, stars } from '@/lib/feedback';
 import { ago, humanize } from '@/lib/format';
@@ -25,6 +26,10 @@ export default function ManagerFeedback() {
       <SummarySection data={summary.data} error={summary.error} loading={summary.loading} refetch={summary.refetch} />
       <Section title="Responses">
         <Chips<Filter> value={category} onChange={setCategory} options={FILTERS} />
+        <ExportButton name="feedback" rows={list.data ?? []} columns={[
+          { header: 'Date', value: (f) => f.createdAt.slice(0, 10) }, { header: 'Resident', value: (f) => f.studentName }, { header: 'Category', value: (f) => f.category },
+          { header: 'Rating', value: (f) => f.rating }, { header: 'Comment', value: (f) => f.comment },
+        ]} />
       </Section>
     </View>
   );

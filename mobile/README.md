@@ -39,11 +39,11 @@ Then click through the affected role on a real phone against a local API.
 
 | Role | Screens |
 | --- | --- |
-| Resident | Home, rent (pay online, receipts), complaints with photos, leave, visitors, notices, profile, documents, feedback, emergency |
-| Manager / warden | Today, approvals (leave, visitors, complaints), walk-in visitors, dues + record payment + reminders, maintenance, inventory, announcements, emergency alerts, residents and rooms (read-only, apart from verifying or rejecting documents) |
-| Owner | Dashboard and trends, finance (read-only), complaints, properties, staff, events |
+| Resident | Home, rent (pay online, receipts), complaints with photos, leave, visitors, notices, profile and data download, documents, feedback, emergency |
+| Manager / warden | Today, requests (complaints, leave, visitors), payments and reminders, residents (admission, edit, beds, documents), rooms and beds, maintenance, inventory, announcements, events, staff, feedback, activity, emergency alerts |
+| Owner | Dashboard, analytics, finance, complaints, properties, staff, events, inventory, payout accounts, plan, settings, activity |
 
-Admission, room setup, staff management, payout accounts, plans and settings stay on the web app.
+Everything the web app does is here too, so a hostel can be run from phones alone.
 
 ## Builds and releases
 
@@ -58,7 +58,7 @@ npx eas-cli@latest submit --platform android|ios     # upload to the stores
 
 Release builds read two public variables (set per profile in `eas.json`, or as EAS environment variables on expo.dev):
 
-- `EXPO_PUBLIC_WEB_URL` — the web app (`https://app.staypookie.com`). Without it the app hides *Forgot password?*, *Open StayPookie on the web*, *Privacy policy* and *Delete my account or data*; Google Play requires the last two. Set for `preview` and `production`.
+- `EXPO_PUBLIC_WEB_URL` — the web app (`https://app.staypookie.com`). Without it the app hides the *Privacy policy* and *Terms of use* links; Google Play requires a privacy policy link. Set for `preview` and `production`.
 - `EXPO_PUBLIC_PLAY_STORE_URL` (and `EXPO_PUBLIC_APP_STORE_URL`) — the store page for the "Update required" screen. Leave empty until the app is published; the screen then tells people to contact their hostel admin instead of showing a button.
 
 Push notifications need FCM (Android) and APNs (iOS) credentials, set with `npx eas-cli@latest credentials`, and the API running with `PUSH_MODE=expo`.

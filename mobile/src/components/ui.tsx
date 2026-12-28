@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps, ReactNode } from 'react';
+import { Children, type ComponentProps, type ReactNode } from 'react';
 import {
-  ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View,
   type StyleProp, type TextInputProps, type ViewStyle,
 } from 'react-native';
 import { ApiError, toApiError } from '@/api/errors';
@@ -126,6 +126,63 @@ export function Chips<T extends string>({ options, value, onChange, label }: {
           );
         })}
       </ScrollView>
+    </View>
+  );
+}
+
+/** Chips where any number can be on (floors, amenities). */
+export function MultiChips({ options, values, onChange, label, error }: {
+  options: { value: string; label: string }[]; values: string[]; onChange: (v: string[]) => void; label?: string; error?: string;
+}) {
+  return (
+    <View style={{ marginBottom: space.md }}>
+      {label && <Text style={s.label}>{label}</Text>}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        {options.map((o) => {
+          const on = values.includes(o.value);
+          return (
+            <Pressable key={o.value} onPress={() => onChange(on ? values.filter((v) => v !== o.value) : [...values, o.value])}
+              accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={o.label}
+              style={[s.chip, on && { backgroundColor: color.primary, borderColor: color.primary }]}>
+              <Text style={[s.chipText, on && { color: color.white }]}>{o.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {!!error && <Text style={s.error}>{error}</Text>}
+    </View>
+  );
+}
+
+/** An on/off setting with an optional explanation. */
+export function Toggle({ label, hint, value, onChange, error }: {
+  label: string; hint?: string; value: boolean; onChange: (v: boolean) => void; error?: string;
+}) {
+  return (
+    <View style={{ marginBottom: space.md }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={[s.label, { marginBottom: 0 }]}>{label}</Text>
+          {!!hint && <Text style={s.hint}>{hint}</Text>}
+        </View>
+        <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: color.primary, false: color.lineStrong }} />
+      </View>
+      {!!error && <Text style={s.error}>{error}</Text>}
+    </View>
+  );
+}
+
+/** Two or more fields side by side. */
+export function Columns({ children }: { children: ReactNode }) {
+  return <View style={{ flexDirection: 'row', gap: space.sm }}>{Children.map(children, (c) => (c ? <View style={{ flex: 1 }}>{c}</View> : null))}</View>;
+}
+
+/** A thin progress bar; `pct` is clamped to 0–100. */
+export function Bar({ pct, tone: t = 'brand', label }: { pct: number; tone?: Tone; label?: string }) {
+  const w = Math.max(0, Math.min(100, Number.isFinite(pct) ? pct : 0));
+  return (
+    <View accessibilityLabel={label} style={{ height: 8, borderRadius: radius.pill, backgroundColor: color.sand, overflow: 'hidden' }}>
+      <View style={{ width: `${w}%`, height: '100%', backgroundColor: tones[t].fg }} />
     </View>
   );
 }

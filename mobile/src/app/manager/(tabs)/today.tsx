@@ -50,8 +50,9 @@ export default function ManagerToday() {
       <Section title="Jump to">
         <Card>
           <Row title="Approve requests" icon="checkmark-done-outline" onPress={() => router.push('/manager/requests')} />
-          <Row title="Record a payment" icon="cash-outline" onPress={() => router.push('/manager/payments')} />
+          <Row title="Record a payment" icon="cash-outline" onPress={() => router.push('/manager/record-payment')} />
           <Row title="Log a walk-in visitor" icon="person-add-outline" onPress={() => router.push('/manager/visitors/walk-in')} />
+          <Row title="Admit a resident" icon="add-circle-outline" onPress={() => router.push('/manager/students/form')} />
           <Row title="Find a resident" icon="search-outline" onPress={() => router.push('/manager/students')} />
           {!!o.data.openMaintenance && <Row title={`${o.data.openMaintenance} open maintenance tickets`} icon="hammer-outline" onPress={() => router.push('/manager/maintenance')} />}
           {!!o.data.lowStock && <Row title={`${o.data.lowStock} items low on stock`} icon="cube-outline" onPress={() => router.push('/manager/inventory')} />}

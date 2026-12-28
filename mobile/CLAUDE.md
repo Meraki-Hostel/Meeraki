@@ -1,6 +1,6 @@
 # mobile — StayPookie app (Android + iOS)
 
-Expo SDK 58 + React Native 0.88 + TypeScript (strict) + Expo Router + TanStack Query. One app for all three roles; the role comes from sign-in. Talks only to the API (`backend/`). See the repo-root `CLAUDE.md` for monorepo rules, `../BACKEND_HANDOFF.md` for the API, and `../docs/10-mobile-app.md` for scope and what stays on the web.
+Expo SDK 58 + React Native 0.88 + TypeScript (strict) + Expo Router + TanStack Query. One app for all three roles; the role comes from sign-in. Talks only to the API (`backend/`). See the repo-root `CLAUDE.md` for monorepo rules, `../BACKEND_HANDOFF.md` for the API, and `../docs/10-mobile-app.md` for scope. The app covers everything the web app does: a new web page needs its screen here.
 
 ## Commands
 
@@ -33,9 +33,9 @@ src/contract/       domain.ts + interfaces.ts GENERATED from the web app (never 
 src/api/            client.ts (envelope, errors, single-flight refresh), services.ts, files.ts (upload/download), tokens.ts
 src/auth/           session.tsx — sign-in state, cold start, sign-out (unregisters push first)
 src/push/           register.ts — permission, Expo push token, POST /devices
-src/features/       screens shared by roles (Me, complaint detail/queue, update gate)
-src/components/     ui.tsx (design system), theme.ts (web palette), RoleTabs, DateField, Decision
-src/lib/            format (₹, Asia/Kolkata dates), links (notification link → app route), labels, razorpay, version
+src/features/       screens shared by roles (Me, complaint detail/queue, money, staff, events, inventory, update gate)
+src/components/     ui.tsx (design system), theme.ts (web palette), RoleTabs, DateField, Select, Decision
+src/lib/            format (₹, Asia/Kolkata dates), links (notification link → app route), labels, forms (validation + API input), csv, razorpay, version
 ```
 
 Import alias: `@/` → `src/`.

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { analytics } from '@/api/services';
-import { Badge, Body, Card, Row, Screen, Section } from '@/components/ui';
+import { Badge, Card, Row, Screen, Section } from '@/components/ui';
 import { useApi } from '@/hooks/api';
 
 export default function ManagerOperations() {
@@ -20,10 +20,16 @@ export default function ManagerOperations() {
       <Section title="Residents & rooms">
         <Card>
           <Row title="Residents" icon="people-outline" onPress={() => router.push('/manager/students')} />
+          <Row title="Admit a resident" icon="person-add-outline" onPress={() => router.push('/manager/students/form')} />
           <Row title="Rooms & beds" icon="bed-outline" onPress={() => router.push('/manager/rooms')} />
         </Card>
       </Section>
-      <Body muted>Admitting a resident, editing rooms, staff and the activity log are on the web app.</Body>
+      <Section title="Team">
+        <Card>
+          <Row title="Staff" icon="id-card-outline" onPress={() => router.push('/manager/staff')} />
+          <Row title="Activity" subtitle="Who did what" icon="time-outline" onPress={() => router.push('/manager/activity')} />
+        </Card>
+      </Section>
     </Screen>
   );
 }

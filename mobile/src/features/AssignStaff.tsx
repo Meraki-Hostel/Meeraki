@@ -13,7 +13,7 @@ export function AssignStaff({ complaint }: { complaint: ComplaintView }) {
   if (team.error) return <Section title="Assigned to"><Notice error={team.error} /></Section>;
   if (!team.data) return null;
   if (people.length === 0) {
-    return <Section title="Assigned to"><Body muted>No staff at this property yet. Add them on the web app.</Body></Section>;
+    return <Section title="Assigned to"><Body muted>No staff at this property yet. Add them under Staff.</Body></Section>;
   }
 
   return (

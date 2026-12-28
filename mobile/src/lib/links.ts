@@ -34,23 +34,23 @@ const EXACT: Record<string, string> = {
   '/manager/events': '/manager/events',
   '/manager/feedback': '/manager/feedback',
   '/manager/emergency': '/manager/emergency',
+  '/manager/staff': '/manager/staff',
+  '/manager/activity': '/manager/activity',
   // owner
   '/owner/dashboard': '/owner/dashboard',
-  '/owner/analytics': '/owner/dashboard',
+  '/owner/analytics': '/owner/analytics',
   '/owner/finance': '/owner/finance',
   '/owner/complaints': '/owner/complaints',
   '/owner/properties': '/owner/properties',
   '/owner/staff': '/owner/staff',
   '/owner/events': '/owner/events',
   '/owner/inventory': '/owner/inventory',
+  '/owner/activity': '/owner/activity',
+  '/owner/payouts': '/owner/payouts',
+  '/owner/plans': '/owner/plans',
+  '/owner/settings': '/owner/settings',
   '/owner/overview': '/owner/dashboard',
 };
-
-/** Pages that exist only on the web: open the role's home instead of a dead end. */
-const WEB_ONLY = new Set([
-  '/manager/staff', '/manager/activity',
-  '/owner/settings', '/owner/plans', '/owner/payouts',
-]);
 
 const DETAIL: [RegExp, (id: string) => string][] = [
   [/^\/student\/complaints\/([^/?#]+)$/, (id) => `/student/complaints/${id}`],
@@ -62,8 +62,8 @@ const DETAIL: [RegExp, (id: string) => string][] = [
 
 export const NOTIFICATIONS_ROUTE = '/notifications';
 
-/** The app screen for a web path, 'web' for a page that exists only on the web, or null if unknown. */
-function match(link: string | null | undefined, role: Role): string | 'web' | null {
+/** The app screen for a web path, or null if unknown. */
+function match(link: string | null | undefined, role: Role): string | null {
   if (!link || !link.startsWith('/')) return null;
   const [rawPath, query = ''] = link.split('#')[0].split('?');
   const path = rawPath.replace(/\/+$/, '') || '/';
@@ -72,7 +72,6 @@ function match(link: string | null | undefined, role: Role): string | 'web' | nu
   const id = /(?:^|&)id=([^&]+)/.exec(query)?.[1];
   if (id && path === `/${role}/complaints`) return `/${role}/complaints/${decodeURIComponent(id)}`;
   if (EXACT[path]) return EXACT[path];
-  if (WEB_ONLY.has(path)) return 'web';
   for (const [re, to] of DETAIL) {
     const m = re.exec(path);
     if (m) return to(m[1]);
@@ -81,22 +80,19 @@ function match(link: string | null | undefined, role: Role): string | 'web' | nu
 }
 
 export function appRouteFor(link: string | null | undefined, role: Role): string {
-  const to = match(link, role);
-  if (to === 'web') return HOME[role];
-  return to ?? NOTIFICATIONS_ROUTE;
+  return match(link, role) ?? NOTIFICATIONS_ROUTE;
 }
 
 /**
  * Where a search result opens in the app, or null when there is no app screen
- * for it (the result is then opened on the web). Unlike a notification, a
- * search result never falls back to the notifications list or the home tab.
+ * for it. Unlike a notification, a search result never falls back to the
+ * notifications list.
  */
 export function searchRouteFor(link: string, role: Role): string | null {
   if (link === '/notifications') return NOTIFICATIONS_ROUTE;
-  if (link === '/profile') return `/${role}/me`;
+  if (link === '/profile') return '/account/profile';
   if (link === '/help') return '/account/help';
-  const to = match(link, role);
-  return to === 'web' ? null : to;
+  return match(link, role);
 }
 
 /** Where each role lands after sign-in. */

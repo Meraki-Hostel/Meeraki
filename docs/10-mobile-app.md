@@ -8,7 +8,7 @@
 > PR as the code that changes it.
 
 One Android + iOS app for **all three roles**, built on the existing API.
-It covers what people do on a phone; heavy setup stays on the web.
+Everything the web app does can be done here, so a hostel can run on phones alone.
 
 ## Contents
 
@@ -79,48 +79,56 @@ paths stored in notification links map onto app screens almost one-to-one.
 
 ## Scope per role
 
-**Rule:** if a task is done standing in a corridor, it's in the app. If it
-needs a long form, KYC or a big table, it stays on the web and the app opens
-the web page in the browser.
+**Rule:** a hostel can be run from the phone alone. Every page of the web app
+has a screen here, for all three roles. A new web page needs its app screen in
+the same release; the app never sends someone to the web to finish a task
+(only the privacy policy and terms open there).
 
-### Student — everything the web has
+### Before sign-in
+
+Sign in, forgot password, choose a new password, accept an invitation (paste
+the link from the email or message).
+
+### Student
 
 | Screen | API |
 | --- | --- |
-| Home (bed, dues, notices, quick actions) | `analytics`, `payments/charges`, `announcements` |
-| Rent & receipts — **pay now**, receipt PDF | `payments/*` |
-| Notices | `announcements` |
-| Complaints — raise with camera photos, track | `complaints`, `uploads` |
-| Leave — apply, track | `leave` |
-| Visitors — pre-register, track | `visitors` |
-| Profile — edit contact / emergency details | `auth/profile`, `students` |
-| Documents — view, upload | `documents`, `uploads` |
+| Home (bed, dues, open requests, events, notices, quick actions) | `students/me`, `announcements`, `events` |
+| Rent & receipts — **pay now**, paid dues, receipt PDF | `payments/*` |
+| Notices — filter, mark read or unread | `announcements` |
+| Complaints — raise with photos or a video, track, comment | `complaints`, `uploads` |
+| Leave — apply, track, cancel | `leave` |
+| Visitors — pre-register, track, cancel | `visitors` |
+| Profile — edit contact / emergency details, download my data | `students` |
+| Documents — photo or PDF upload, view, remove | `documents`, `uploads` |
 | Feedback | `feedback` |
-| Emergency — one-tap alert | `emergency` |
+| Emergency — alert staff, numbers to call | `emergency`, `properties` |
 
-### Manager / Warden — daily operations
+### Manager / Warden
 
-| In the app | Stays on web (v1) |
+| Screen | What it does |
 | --- | --- |
-| Dashboard | Student admission wizard |
-| Approve / reject leave and visitors; log walk-in visitor | Create / edit rooms and beds |
-| Complaints — assign, update status, add note | Bulk charge generation |
-| Emergency alerts — acknowledge, resolve | Staff create / edit |
-| Record cash / UPI payment; send reminders | Activity log |
-| Maintenance tickets — raise a ticket, update status, cost | Maintenance — assign staff or vendor, cost estimate |
-| Inventory — add an item, stock in / out, stock history | |
-| Students & rooms — **read-only** lookup; verify or reject documents | |
-| Announcements — post | |
+| Today | Figures, open emergencies, shortcuts |
+| Requests | Complaints (assign, priority, status with a note), leave (approve, who is away), visitors (approve, check in and out, walk-in, log) |
+| Payments | Dues by month, reminders one by one or all, record a payment, payments and receipts, CSV |
+| Residents | Admission in four steps with invitation and deposit, edit, bed allotment and transfer, notice / moved out, documents, CSV |
+| Rooms & beds | Add rooms in bulk, edit, allot / vacate / block a bed |
+| Maintenance | Raise, assign staff or a vendor, costs, status |
+| Inventory, events, staff, feedback, activity | Same as the web |
+| Announcements | To everyone, some floors or some rooms; drafts, publish, archive |
+| Emergency alerts | Acknowledge, resolve |
 
-### Owner — overview on the go
+### Owner
 
-| In the app | Stays on web (v1) |
+| Screen | What it does |
 | --- | --- |
-| Dashboard across properties | Create / edit properties |
-| Analytics (occupancy, collections, arrears) | **Payout accounts** (Razorpay Route KYC) |
-| Finance — collections, payments, refunds (view) | Plans / subscription |
-| Complaints across properties | Org settings |
-| Staff directory, events (view) | |
+| Dashboard, analytics | Any month, trends, comparison of properties |
+| Finance | Dues, reminders, payments, receipts, refunds, CSV |
+| Properties | Add, edit, assign a manager, rooms, residents (close an account), finance, activity |
+| Complaints | Across properties |
+| Staff, events, inventory | Add and edit, for any property; staff invitations |
+| Payout accounts | Add with KYC details, fix a rejected one, choose which property uses it |
+| Plan, settings, activity | Same as the web |
 
 ## How it talks to the API
 
@@ -169,8 +177,9 @@ a typed error carrying `code`, `message`, `fieldErrors`.
   grace window revokes the whole family and logs the user out everywhere.
 - Logout: `POST /auth/logout`, unregister the push token, wipe secure storage
   and the query cache.
-- Forgot password / invitation acceptance: open the **web** pages in the
-  browser for v1 (the emails already link there).
+- Forgot password and invitations have app screens. The emails link to the web
+  pages, which work in the phone's browser too; in the app, people paste the
+  same link.
 
 ### Online rent payment
 

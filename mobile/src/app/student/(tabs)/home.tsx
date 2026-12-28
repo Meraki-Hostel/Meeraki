@@ -19,12 +19,17 @@ export default function StudentHome() {
   if (me.error || !me.data) return <Screen><ErrorState error={me.error} onRetry={me.refetch} /></Screen>;
 
   const { student, charges } = me.data;
+  const today = todayISO();
+  const openComplaints = (me.data.complaints ?? []).filter((c) => c.status === 'open' || c.status === 'in_progress');
+  const openLeave = (me.data.leaves ?? []).filter((l) => (l.status === 'pending' || l.status === 'approved') && l.to >= today);
+  const openVisits = (me.data.visitors ?? []).filter((v) => ((v.status === 'pending' || v.status === 'approved') && v.visitDate >= today) || v.status === 'checked_in');
+  const requests = openComplaints.length + openLeave.length + openVisits.length;
   const due = charges.filter((c) => c.balance > 0);
   const totalDue = due.reduce((sum, c) => sum + c.balance, 0);
   const overdue = due.some((c) => c.status === 'overdue');
   const nextDue = [...due].sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
   const latest = (notices.data ?? []).slice(0, 3);
-  const nextEvents = upcomingEvents(coming.data ?? [], todayISO());
+  const nextEvents = upcomingEvents(coming.data ?? [], today);
 
   return (
     <Screen onRefresh={() => { me.refetch(); notices.refetch(); coming.refetch(); }} refreshing={me.refreshing}>
@@ -53,6 +58,16 @@ export default function StudentHome() {
           <Row title="Register a visitor" icon="people-outline" onPress={() => router.push('/student/visitors/new')} />
         </Card>
       </Section>
+
+      {requests > 0 && (
+        <Section title="Your requests">
+          <Card>
+            {openComplaints.map((c) => <Row key={c.id} title={c.title} subtitle={c.ticketNo} icon="construct-outline" right={<Badge label={c.status} />} onPress={() => router.push(`/student/complaints/${c.id}`)} />)}
+            {openLeave.map((l) => <Row key={l.id} title={`Leave, ${date(l.from)} to ${date(l.to)}`} subtitle={l.destination} icon="airplane-outline" right={<Badge label={l.status} />} onPress={() => router.navigate('/student/requests?tab=leave')} />)}
+            {openVisits.map((v) => <Row key={v.id} title={v.visitorName} subtitle={`${date(v.visitDate)}, ${v.visitTime}`} icon="people-outline" right={<Badge label={v.status} />} onPress={() => router.navigate('/student/requests?tab=visitors')} />)}
+          </Card>
+        </Section>
+      )}
 
       <Section title="Coming up">
         {coming.error ? <ErrorState error={coming.error} onRetry={coming.refetch} /> : nextEvents.length === 0 ? (

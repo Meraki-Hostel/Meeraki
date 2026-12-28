@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { students } from '@/api/services';
-import { Body, Button, Card, ErrorState, Field, Loading, Notice, Row, Screen, Section } from '@/components/ui';
+import { Badge, Body, Button, Card, ErrorState, Field, Loading, Notice, Row, Screen, Section } from '@/components/ui';
 import type { StudentSelfUpdate } from '@/contract/interfaces';
+import { MyDataButton } from '@/features/MyDataButton';
 import { useAction, useApi } from '@/hooks/api';
-import { date } from '@/lib/format';
+import { date, humanize } from '@/lib/format';
 
 export default function StudentProfile() {
   const me = useApi(['students', 'me'], students.me);
@@ -23,7 +24,10 @@ export default function StudentProfile() {
   return (
     <Screen>
       <Card>
-        <Row title={s.name} subtitle={`${s.studentCode} · ${s.college}`} icon="person-outline" />
+        <Row title={s.name} subtitle={s.studentCode} icon="person-outline" right={<Badge label={s.status} />} />
+        <Row title={`${s.college}, ${s.course}`} subtitle={`Year ${s.year}`} icon="school-outline" />
+        <Row title={s.propertyName} subtitle={s.roomNumber ? `Room ${s.roomNumber}, bed ${s.bedLabel}` : 'No bed yet'} icon="bed-outline" />
+        <Row title="Born" subtitle={`${s.dob ? date(s.dob) : '—'} · ${humanize(s.gender)}`} icon="gift-outline" />
         <Row title="Joined" subtitle={date(s.joinedOn)} icon="calendar-outline" />
         <Row title="Guardian" subtitle={`${s.guardianName} (${s.guardianRelation}) · ${s.guardianPhone}`} icon="people-outline" />
       </Card>
@@ -39,6 +43,11 @@ export default function StudentProfile() {
         <Field label="Emergency contact name" value={form.emergencyName} onChangeText={set('emergencyName')} error={save.fieldErrors.emergencyName} />
         <Field label="Emergency contact phone" value={form.emergencyPhone} onChangeText={set('emergencyPhone')} error={save.fieldErrors.emergencyPhone} keyboardType="phone-pad" />
         <Button title="Save" onPress={() => { void save.run(form); }} loading={save.busy} />
+      </Section>
+
+      <Section title="Your records">
+        <Body muted style={{ marginBottom: 12 }}>One file with your profile, stay, dues, payments, complaints, leave, visitors, feedback and documents list.</Body>
+        <MyDataButton />
       </Section>
     </Screen>
   );

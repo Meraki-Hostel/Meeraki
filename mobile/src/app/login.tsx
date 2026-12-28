@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
@@ -11,6 +12,7 @@ import type { Role } from '@/contract/domain';
 const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? '').replace(/\/+$/, '');
 
 export default function Login() {
+  const router = useRouter();
   const { signIn } = useSession();
   const [role, setRole] = useState<Role>('student');
   const [identifier, setIdentifier] = useState('');
@@ -62,12 +64,8 @@ export default function Login() {
             secureTextEntry textContentType="password" autoComplete="password" onSubmitEditing={submit} returnKeyType="go"
           />
           <Button title="Sign in" onPress={submit} loading={busy} />
-          {WEB_URL ? (
-            <Button
-              title="Forgot password?" variant="ghost" style={{ marginTop: space.sm }}
-              onPress={() => { void WebBrowser.openBrowserAsync(`${WEB_URL}/forgot-password`); }}
-            />
-          ) : null}
+          <Button title="Forgot password?" variant="ghost" style={{ marginTop: space.sm }} onPress={() => router.push('/forgot-password')} />
+          <Button title="I have an invitation" variant="ghost" onPress={() => router.push('/invite/accept')} />
           {WEB_URL ? (
             <Button
               title="Privacy policy" variant="ghost"

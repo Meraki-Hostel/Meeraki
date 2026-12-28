@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { search } from '@/api/services';
 import { useUser } from '@/auth/session';
@@ -8,7 +7,6 @@ import type { SearchResult } from '@/contract/interfaces';
 import { useApi } from '@/hooks/api';
 import { searchRouteFor } from '@/lib/links';
 
-const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? '').replace(/\/+$/, '');
 const MIN_CHARS = 2;
 
 const KINDS: { kind: SearchResult['kind']; title: string; icon: IconName }[] = [
@@ -39,12 +37,6 @@ export default function SearchScreen() {
   const results = useApi(['search', query], () => search.search(query), { enabled: ready });
   const rows = ready ? results.data ?? [] : [];
 
-  function open(r: SearchResult) {
-    const to = searchRouteFor(r.link, user.role);
-    if (to) router.push(to as never);
-    else if (WEB_URL) void WebBrowser.openBrowserAsync(`${WEB_URL}${r.link}`);
-  }
-
   return (
     <Screen>
       <Field label="Search" value={text} onChangeText={setText} placeholder="Name, room, ticket or receipt number"
@@ -64,11 +56,10 @@ export default function SearchScreen() {
           <Section key={kind} title={title}>
             <Card>
               {group.map((r) => {
-                const inApp = searchRouteFor(r.link, user.role) !== null;
+                const to = searchRouteFor(r.link, user.role);
                 return (
-                  <Row key={`${r.kind}:${r.id}`} title={r.title} icon={icon}
-                    subtitle={inApp || !WEB_URL ? r.subtitle : `${r.subtitle} · opens on the web`}
-                    onPress={inApp || WEB_URL ? () => open(r) : undefined} />
+                  <Row key={`${r.kind}:${r.id}`} title={r.title} icon={icon} subtitle={r.subtitle}
+                    onPress={to ? () => router.push(to as never) : undefined} />
                 );
               })}
             </Card>

@@ -11,11 +11,11 @@ export const FAQ: Record<Role | 'all', Faq[]> = {
   all: [
     {
       q: 'I can’t sign in',
-      a: 'Check the email address and password. If you forgot your password, tap “Forgot password?” on the sign-in screen (it opens the web page), or ask your hostel office to reset it.',
+      a: 'Check the email address and password. If you forgot your password, tap “Forgot password?” on the sign-in screen and we email you a link to choose a new one.',
     },
     {
       q: 'I don’t have an account',
-      a: 'Your hostel office creates accounts. Ask them to add you; you will get an invitation to set your password.',
+      a: 'Your hostel office creates accounts. Ask them to add you; you will get an invitation link. Tap “I have an invitation” on the sign-in screen and paste it to choose your password.',
     },
     {
       q: 'Where are my notifications?',
@@ -25,7 +25,7 @@ export const FAQ: Record<Role | 'all', Faq[]> = {
   owner: [
     {
       q: 'How do I add or edit a property?',
-      a: 'Properties, rooms, payout accounts, plans and settings are managed on the web app. Open StayPookie on the web from the Me tab.',
+      a: 'Open Properties and tap Add property, or open a property and tap Edit. Staff, payout accounts, your plan and settings are under Me.',
     },
     {
       q: 'Where can I see rent collection?',
@@ -39,7 +39,7 @@ export const FAQ: Record<Role | 'all', Faq[]> = {
     },
     {
       q: 'How do I move a student to another bed?',
-      a: 'Bed transfers and admissions are done on the web app. Open StayPookie on the web from the Me tab.',
+      a: 'Open Operations, then Residents, choose the student and tap Move to another bed. The rent stays the same unless you change it there.',
     },
   ],
   student: [

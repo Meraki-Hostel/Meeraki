@@ -4,7 +4,7 @@ import { downloadAndShare } from '@/api/files';
 import { toApiError } from '@/api/errors';
 import { receiptPdfPath, students } from '@/api/services';
 import { useUser } from '@/auth/session';
-import { Badge, Body, Button, Card, Chips, Empty, ErrorState, Loading, Notice, Row, Screen, Section, Strong } from '@/components/ui';
+import { Badge, Body, Button, Card, Chips, Empty, ErrorState, Loading, Notice, Row, Screen, Section, Stat, StatGrid, Strong } from '@/components/ui';
 import { space } from '@/components/theme';
 import type { ChargeWithBalance } from '@/contract/domain';
 import { useApi } from '@/hooks/api';
@@ -28,6 +28,7 @@ export default function StudentRent() {
   if (me.error || !me.data) return <Screen><ErrorState error={me.error} onRetry={me.refetch} /></Screen>;
 
   const due = me.data.charges.filter((c) => c.balance > 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const settled = me.data.charges.filter((c) => c.balance <= 0).sort((a, b) => b.dueDate.localeCompare(a.dueDate));
   const history = [...me.data.payments].sort((a, b) => b.paidOn.localeCompare(a.paidOn));
 
   async function pay(c: ChargeWithBalance) {
@@ -58,6 +59,11 @@ export default function StudentRent() {
     <Screen onRefresh={me.refetch} refreshing={me.refreshing}>
       {message && <Notice message={message.text} tone={message.tone} />}
 
+      <StatGrid>
+        <Stat label={me.data.student.roomNumber ? `Monthly rent, room ${me.data.student.roomNumber}` : 'Monthly rent'} value={inr(me.data.student.monthlyRent)} />
+        <Stat label="Paid so far" value={inr(history.reduce((a, p) => a + p.amount, 0))} />
+      </StatGrid>
+
       <Section title="To pay">
         {due.length === 0 ? <Empty title="All paid up" body="You have nothing due right now." icon="checkmark-circle-outline" /> : (
           <>
@@ -78,6 +84,14 @@ export default function StudentRent() {
           </>
         )}
       </Section>
+
+      {settled.length > 0 && (
+        <Section title="Already paid">
+          <Card>
+            {settled.map((c) => <Row key={c.id} title={`${humanize(c.kind ?? 'rent')} · ${period(c.period)}`} subtitle={`${inr(c.amount)} · was due ${date(c.dueDate)}`} right={<Badge label={c.status} />} />)}
+          </Card>
+        </Section>
+      )}
 
       <Section title="Payments & receipts">
         {history.length === 0 ? <Body muted>No payments yet.</Body> : (

@@ -1,17 +1,18 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { complaints, leave, visitors } from '@/api/services';
 import { Badge, Body, Button, Card, Chips, Empty, ErrorState, Loading, Notice, Screen, Strong } from '@/components/ui';
 import { space } from '@/components/theme';
 import { useAction, useApi } from '@/hooks/api';
-import { ago, date, humanize, todayISO } from '@/lib/format';
+import { useTab } from '@/hooks/useTab';
+import { ago, date, dateTime, humanize, todayISO } from '@/lib/format';
 
-type Tab = 'complaints' | 'leave' | 'visitors';
+const TABS = ['complaints', 'leave', 'visitors'] as const;
+type Tab = (typeof TABS)[number];
 
 export default function StudentRequests() {
-  const params = useLocalSearchParams<{ tab?: Tab }>();
-  const [tab, setTab] = useState<Tab>(params.tab ?? 'complaints');
+  const [tab, setTab] = useTab<Tab>(TABS);
   return (
     <Screen padded={false}>
       <View style={{ padding: space.lg, paddingBottom: 0 }}>
@@ -29,13 +30,18 @@ export default function StudentRequests() {
 
 function Complaints() {
   const router = useRouter();
+  const [show, setShow] = useState<'active' | 'all'>('active');
   const list = useApi(['complaints'], () => complaints.list());
+  const all = list.data ?? [];
+  const rows = show === 'all' ? all : all.filter((c) => c.status === 'open' || c.status === 'in_progress');
   return (
     <>
       <Button title="New complaint" icon="add" onPress={() => router.push('/student/complaints/new')} style={{ marginBottom: space.md }} />
-      {list.loading ? <Loading /> : list.error ? <ErrorState error={list.error} onRetry={list.refetch} /> : (list.data ?? []).length === 0 ? (
+      {list.loading ? <Loading /> : list.error ? <ErrorState error={list.error} onRetry={list.refetch} /> : all.length === 0 ? (
         <Empty title="No complaints" body="Something broken or not working? Raise a complaint and the warden is notified." />
-      ) : (list.data ?? []).map((c) => (
+      ) : <Chips<'active' | 'all'> value={show} onChange={setShow} options={[{ value: 'active', label: 'Active' }, { value: 'all', label: `All (${all.length})` }]} />}
+      {all.length > 0 && rows.length === 0 && <Empty title="Nothing open" body="Older complaints are under All." icon="checkmark-circle-outline" />}
+      {rows.map((c) => (
         <Card key={c.id} onPress={() => router.push(`/student/complaints/${c.id}`)} accessibilityLabel={c.title}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Strong>{c.title}</Strong>
@@ -95,6 +101,7 @@ function Visitors() {
             <Badge label={v.status} />
           </View>
           <Body muted>{humanize(v.relation)} · {date(v.visitDate)} {v.visitTime}</Body>
+          {!!v.checkInAt && <Body muted>Came in {dateTime(v.checkInAt)}{v.checkOutAt ? ` · left ${dateTime(v.checkOutAt)}` : ''}</Body>}
           {!!v.decisionReason && <Body muted>Warden: {v.decisionReason}</Body>}
           {(v.status === 'pending' || v.status === 'approved') && (
             <Button title="Cancel visit" variant="secondary" style={{ marginTop: space.sm }} loading={cancel.busy}

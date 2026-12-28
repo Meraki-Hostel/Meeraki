@@ -2,21 +2,22 @@ import { http } from './client';
 import { tokens } from './tokens';
 import { uploadFile } from './files';
 import type {
-  AnnouncementInput, AnnouncementView, ChargeView, CollectionSummary, ComplaintUpdate, ComplaintView, EmergencyAlertView,
-  EventView, FeedbackInput, FeedbackSummary, FeedbackView, IAnalyticsService, IAnnouncementService, IComplaintService, IDocumentService,
+  AccountClosure, ActivityView, AnnouncementInput, AnnouncementView, ChargeView, CollectionSummary, ComplaintUpdate, ComplaintView, EmergencyAlertView,
+  EventView, FeedbackInput, FeedbackSummary, FeedbackView, IActivityService, IAnalyticsService, IAnnouncementService, IComplaintService, IDocumentService,
   IEmergencyService, IEventService, IFeedbackService, IInventoryService, ILeaveService, IMaintenanceService,
-  INotificationService, IPaymentService, IPropertyService, IRoomService, ISearchService, IStaffService, IStudentService, IVisitorService,
+  INotificationService, IPaymentService, IPayoutService, IPropertyService, IRoomService, ISearchService, ISettingsService, IStaffService, IStudentService, IVisitorService,
   InventoryItemInput, InventoryTxnView, InventoryView, LeaveInput, LeaveView, MaintenanceInput, MaintenanceUpdate, MaintenanceView, ManagerOverview,
   OnlinePaymentResult,
-  OwnerOverview, PaymentView, PropertyWithStats, RecordPaymentInput, Refund, RoomWithBeds, SearchResult, SessionInfo, StaffView,
-  StockAdjustInput, StudentDetail, StudentListItem, StudentSelfUpdate, TrendPoint, VisitorInput, VisitorView, WalkInInput,
+  OwnerOverview, PaymentView, PayoutAccountInput, PlanUsage, PropertyInput, PropertyWithStats, RecordPaymentInput, Refund, RoomInput, RoomWithBeds, SearchResult, SessionInfo, StaffInput, StaffView,
+  StockAdjustInput, StudentDetail, StudentInput, StudentListItem, StudentSelfUpdate, TrendPoint, VisitorInput, VisitorView, WalkInInput,
   DeletionRequest,
 } from '@/contract/interfaces';
 import type {
-  Announcement, Complaint, DocumentRecord, Feedback, HostelEvent, InventoryItem, LeaveRequest, MaintenanceTicket, Notification,
-  Payment, PendingOnlinePayment, Receipt, Role, StudentProfile, User, VisitorRequest,
+  Announcement, Bed, Complaint, DocumentRecord, Feedback, HostelEvent, InventoryItem, Invitation, LeaveRequest, MaintenanceTicket, Notification,
+  OrganizationSettings, Payment, PayoutAccount, PendingOnlinePayment, Property, Receipt, Role, Room, StaffMember, StudentProfile, User,
+  UserPreferences, VisitorRequest,
 } from '@/contract/domain';
-import type { AppConfig, DeviceRegistration, DeviceView, LocalFile, MobileComplaintInput } from '@/contract/mobile';
+import type { AppConfig, DeviceRegistration, DeviceView, InviteDelivery, LocalFile, MobileComplaintInput } from '@/contract/mobile';
 
 // Typed against the web contract: each method's type comes from the matching
 // I*Service in contract/interfaces.ts, so a contract change breaks typecheck
@@ -44,7 +45,11 @@ export const auth = {
     // Every other session ends; the API hands this phone a fresh one.
     await keepTokens(await http.post<LoginResponse>('/auth/change-password', { currentPassword, newPassword }));
   },
-  updateProfile: (patch: { name?: string; phone?: string }) => http.patch<User>('/auth/profile', patch),
+  requestPasswordReset: (identifier: string) => http.post<{ maskedDestination: string }>('/auth/forgot-password', { identifier }, false),
+  resetPassword: async (token: string, password: string): Promise<void> => { await http.post('/auth/reset-password', { token, password }, false); },
+  getInvitation: (token: string) => http.get<Invitation>(`/auth/invitations/${encodeURIComponent(token)}`, undefined, false),
+  acceptInvitation: async (token: string, password: string): Promise<void> => { await http.post('/auth/invitations/accept', { token, password }, false); },
+  updateProfile: (patch: { name?: string; phone?: string; preferences?: Partial<UserPreferences> }) => http.patch<User>('/auth/profile', patch),
   /** Residents and managers; an owner gets FORBIDDEN. Nothing is deleted straight away. */
   requestAccountDeletion: () => http.post<DeletionRequest>('/account/deletion-request'),
 };
@@ -55,19 +60,34 @@ export const app = {
   unregisterDevice: (pushToken: string) => http.del<{ removed: number }>(`/devices/${encodeURIComponent(pushToken)}`),
 };
 
-export const properties: Pick<IPropertyService, 'list' | 'get'> = {
+export const properties: IPropertyService = {
   list: (filters = {}) => http.get<PropertyWithStats[]>('/properties', filters),
   get: (id) => http.get<PropertyWithStats>(`/properties/${id}`),
+  create: (input: PropertyInput) => http.post<Property>('/properties', input),
+  update: (id, input) => http.patch<Property>(`/properties/${id}`, input),
+  setStatus: (id, status) => http.patch<Property>(`/properties/${id}/status`, { status }),
 };
 
-export const rooms: Pick<IRoomService, 'list'> = {
+export const rooms: Omit<IRoomService, 'create'> = {
   list: (filters = {}) => http.get<RoomWithBeds[]>('/rooms', filters),
+  createBulk: (inputs: RoomInput[]) => http.post<Room[]>('/rooms/bulk', { propertyId: inputs[0]?.propertyId, rooms: inputs }),
+  update: (id, input) => http.patch<Room>(`/rooms/${id}`, input),
+  setBedStatus: (bedId, status, reason) => http.patch<Bed>(`/beds/${bedId}/status`, { status, reason }),
+  assignBed: async (studentId, bedId) => { await http.post('/beds/assign', { studentId, bedId }); },
+  vacateBed: async (studentId) => { await http.post('/beds/vacate', { studentId }); },
 };
 
-export const students: Pick<IStudentService, 'list' | 'get' | 'me' | 'updateSelf'> = {
+export const students: Omit<IStudentService, 'create'> & {
+  create(input: StudentInput): Promise<StudentProfile & { invite?: InviteDelivery }>;
+} = {
   list: (filters = {}) => http.get<StudentListItem[]>('/students', filters),
   get: (id) => http.get<StudentDetail>(`/students/${id}`),
   me: () => http.get<StudentDetail>('/students/me'),
+  create: (input) => http.post<StudentProfile & { invite?: InviteDelivery }>('/students', input),
+  update: (id, patch) => http.patch<StudentProfile>(`/students/${id}`, patch),
+  setStatus: (id, status) => http.patch<StudentProfile>(`/students/${id}/status`, { status }),
+  nextStudentCode: () => http.get<string>('/students/next-code'),
+  closeAccount: (id) => http.post<AccountClosure>(`/students/${id}/close-account`),
   updateSelf: (patch: StudentSelfUpdate) => http.patch<StudentProfile>('/students/self', patch),
 };
 
@@ -130,7 +150,7 @@ export const inventory: Pick<IInventoryService, 'list' | 'transactions' | 'creat
   adjust: (input: StockAdjustInput) => http.post<InventoryItem>('/inventory/adjust', input),
 };
 
-export const announcements: Pick<IAnnouncementService, 'list' | 'create' | 'update' | 'publish' | 'archive' | 'markRead' | 'markAllRead'> = {
+export const announcements: IAnnouncementService = {
   list: (filters = {}) => http.get<AnnouncementView[]>('/announcements', filters),
   create: (input: AnnouncementInput, publish) => http.post<Announcement>('/announcements', { ...input, publish }),
   update: (id, input: AnnouncementInput) => http.patch<Announcement>(`/announcements/${id}`, input),
@@ -147,11 +167,18 @@ export const events: Pick<IEventService, 'list' | 'create' | 'update' | 'setStat
   setStatus: (id, status) => http.patch<HostelEvent>(`/events/${id}/status`, { status }),
 };
 
-export const staff: Pick<IStaffService, 'list'> = {
+type StaffPatch = Omit<Partial<StaffInput>, 'propertyId'> & { /** null moves the person to head office (all properties). */ propertyId?: string | null };
+export const staff: Omit<IStaffService, 'create' | 'update'> & {
+  create(input: StaffInput): Promise<StaffMember & { invite?: InviteDelivery }>;
+  update(id: string, input: StaffPatch): Promise<StaffMember>;
+} = {
   list: (filters = {}) => http.get<StaffView[]>('/staff', filters),
+  create: (input) => http.post<StaffMember & { invite?: InviteDelivery }>('/staff', input),
+  update: (id, input) => http.patch<StaffMember>(`/staff/${id}`, input),
+  setStatus: (id, status) => http.patch<StaffMember>(`/staff/${id}/status`, { status }),
 };
 
-export const feedback: Pick<IFeedbackService, 'list' | 'summary' | 'mine' | 'submit'> = {
+export const feedback: IFeedbackService = {
   list: (filters = {}) => http.get<FeedbackView[]>('/feedback', filters),
   summary: () => http.get<FeedbackSummary>('/feedback/summary'),
   mine: () => http.get<FeedbackView[]>('/feedback/mine'),
@@ -194,4 +221,23 @@ export const analytics: IAnalyticsService = {
   trends: (filters) => http.get<TrendPoint[]>('/analytics/trends', filters),
   propertyComparison: () => http.get<PropertyWithStats[]>('/analytics/property-comparison'),
   managerOverview: () => http.get<ManagerOverview>('/analytics/manager-overview'),
+};
+
+export const activity: IActivityService = {
+  list: (filters = {}) => http.get<ActivityView[]>('/activity', filters),
+};
+
+export const settings: ISettingsService = {
+  get: () => http.get<OrganizationSettings>('/settings'),
+  update: (patch) => http.patch<OrganizationSettings>('/settings', patch),
+  planUsage: () => http.get<PlanUsage>('/settings/plan'),
+  changePlan: (planId) => http.post<PlanUsage>('/settings/plan', { planId }),
+};
+
+export const payouts: Omit<IPayoutService, 'rename'> = {
+  list: () => http.get<PayoutAccount[]>('/payout-accounts'),
+  create: (input: PayoutAccountInput) => http.post<PayoutAccount>('/payout-accounts', input),
+  resubmit: (id, input: PayoutAccountInput) => http.post<PayoutAccount>(`/payout-accounts/${id}/resubmit`, input),
+  remove: async (id) => { await http.del(`/payout-accounts/${id}`); },
+  assign: async (propertyId, payoutAccountId) => { await http.put(`/payout-accounts/properties/${propertyId}`, { payoutAccountId }); },
 };

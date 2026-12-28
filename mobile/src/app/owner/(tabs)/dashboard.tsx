@@ -2,10 +2,12 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { analytics } from '@/api/services';
+import { Select } from '@/components/Select';
 import { Body, Card, Chips, ErrorState, Loading, Row, Screen, Section, Stat, StatGrid } from '@/components/ui';
 import { color, radius, space } from '@/components/theme';
 import { useApi } from '@/hooks/api';
-import { inr } from '@/lib/format';
+import { inr, period, todayISO } from '@/lib/format';
+import { recentPeriods } from '@/lib/list';
 import { DEFAULT_TREND_MONTHS, TREND_MONTHS, trendFilters, trendQueryKey, trendTitle } from '@/lib/trends';
 
 export default function OwnerDashboard() {
@@ -13,7 +15,9 @@ export default function OwnerDashboard() {
   // The chart's range and property live in screen state only; the figures above and the property list stay portfolio-wide.
   const [months, setMonths] = useState<number>(DEFAULT_TREND_MONTHS);
   const [propertyId, setPropertyId] = useState('');
-  const o = useApi(['analytics', 'owner'], () => analytics.ownerOverview());
+  const recent = recentPeriods(12, todayISO());
+  const [month, setMonth] = useState(recent[0]);
+  const o = useApi(['analytics', 'owner', month], () => analytics.ownerOverview(month));
   const props = useApi(['analytics', 'comparison'], analytics.propertyComparison);
   const hostels = props.data ?? [];
 
@@ -41,14 +45,15 @@ export default function OwnerDashboard() {
 
   return (
     <Screen onRefresh={() => { o.refetch(); trends.refetch(); props.refetch(); }} refreshing={o.refreshing}>
+      <Select<string> label="Month" value={month} onChange={setMonth} options={recent.map((m) => ({ value: m, label: period(m) }))} />
       <StatGrid>
         <Stat label="Occupancy" value={`${d.occupancyPct}%`} />
         <Stat label="Residents" value={String(d.students)} />
-        <Stat label="Collected this month" value={inr(d.collection.collected)} tone="good" />
+        <Stat label={`Collected, ${period(month)}`} value={inr(d.collection.collected)} tone="good" />
         <Stat label="Overdue" value={inr(d.collection.overdue)} tone={d.collection.overdue ? 'bad' : undefined} />
       </StatGrid>
       <Body muted style={{ marginTop: space.sm } as object}>
-        {d.collection.collectionPct}% of {inr(d.collection.expected)} collected ({delta >= 0 ? '+' : ''}{delta} pts vs last month) · {d.occupiedBeds}/{d.beds} beds · {d.activeProperties} active properties
+        {d.collection.collectionPct}% of {inr(d.collection.expected)} collected ({delta >= 0 ? '+' : ''}{delta} pts vs the month before) · {d.occupiedBeds}/{d.beds} beds · {d.activeProperties} active properties
       </Body>
 
       <Section title={trendTitle(months)}>
@@ -78,6 +83,13 @@ export default function OwnerDashboard() {
             </Body>
           </Card>
         )}
+      </Section>
+
+      <Section title="Look closer">
+        <Card>
+          <Row title="Analytics" subtitle="Occupancy, collection and arrears over time" icon="stats-chart-outline" onPress={() => router.push('/owner/analytics')} />
+          <Row title="Activity" subtitle="Who did what, in every hostel" icon="time-outline" onPress={() => router.push('/owner/activity')} />
+        </Card>
       </Section>
 
       <Section title="Properties">
