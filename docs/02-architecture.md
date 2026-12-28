@@ -40,8 +40,8 @@ mock fallback in the real app, ever — see the rules in
 Frontend finds the API via `VITE_API_BASE_URL`; API allows the frontend
 origin via `CORS_ORIGINS`.
 
-> ⚠️ `backend/.env` currently has `NODE_ENV=production`, pointing at the
-> **live Neon database** — running locally reads/writes real data. See D-0003
-> in [06-decisions.md](06-decisions.md).
+Locally, the API uses the PostgreSQL from the repo-root `docker-compose.yml`
+and tests use a local `*_test` database. Only the production API host has the
+live Neon URL. See D-0003 in [06-decisions.md](06-decisions.md).
 
-_Last reviewed: 2026-11-13_
+_Last reviewed: 2026-12-24_
