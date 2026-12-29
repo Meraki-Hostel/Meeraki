@@ -65,7 +65,7 @@ export const JOBS = {
   "due-reminders": { cron: "0 9 * * *", slot: () => todayISO(), run: () => sendDueReminders().then((sent) => ({ sent })) },
   "monthly-snapshot": { cron: "0 2 1 * *", slot: () => currentPeriod(), run: () => snapshotMonth(previousPeriod(currentPeriod())) },
   cleanup: { cron: "0 3 * * *", slot: () => todayISO(), run: cleanup },
-  // Asks each resident once, 30 days in (or after they leave). Does nothing while reviews are off.
+  // Asks each resident once, after 30 days and one fully paid rent. Does nothing while reviews are off.
   "review-invites": { cron: "0 10 * * *", slot: () => todayISO(), run: () => inviteReviewers().then((invited) => ({ invited })) },
   // Monday 08:00: unread notifications from the last 7 days, for users with Email digest on.
   digest: { cron: "0 8 * * 1", slot: () => todayISO(), run: () => sendWeeklyDigest() },

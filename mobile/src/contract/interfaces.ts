@@ -166,6 +166,8 @@ export interface IEnquiryService {
   setStatus(id: ID, status: EnquiryStatus, studentId?: ID): Promise<Enquiry>;
   /** Residents of that hostel who can be linked, likely matches (same phone number) first. */
   residents(id: ID): Promise<Array<{ id: ID; name: string; likely: boolean }>>;
+  /** Owner only. Takes the referral reward back, with any part already used, and unlinks the resident. */
+  cancelReward(id: ID): Promise<Enquiry>;
   remove(id: ID): Promise<{ id: ID }>;
 }
 export interface IReferralService {

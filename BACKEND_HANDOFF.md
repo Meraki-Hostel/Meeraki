@@ -96,9 +96,9 @@ Hostel page   GET/PUT /hostel-pages/:propertyId · PUT /:propertyId/details · /
 Public        GET /public/hostels/:slug · /public/hostels/:slug/agreement.pdf · /public/photos/:id/{small,large}.jpg   (no login, rate limited per IP)
               POST /public/hostels/:slug/enquiries   (the enquiry form; 10 per 15 min per IP, same answer for repeats)
               POST /public/reviews/:id/report   (goes to the StayPookie team)
-Enquiries     GET/POST /enquiries · GET /enquiries/summary?month= · PATCH/DELETE /enquiries/:id · GET /enquiries/:id/residents   (owner, manager)
+Enquiries     GET/POST /enquiries · GET /enquiries/summary?month= · PATCH/DELETE /enquiries/:id · GET /enquiries/:id/residents   (owner, manager) · DELETE /enquiries/:id/reward   (owner: takes a referral reward back)
 Referrals     GET /referrals/me   (student: own link, reward, and progress without names)
-Reviews       GET/PUT/DELETE /reviews/me   (student: one per stay) · GET/PUT /reviews/property/:propertyId {on} · PUT /reviews/:id/reply   (owner)
+Reviews       GET/PUT/DELETE /reviews/me   (student: one per stay, after 30 days and one fully paid rent) · GET/PUT /reviews/property/:propertyId {on} · PUT /reviews/:id/reply   (owner)
               Off unless PUBLIC_REVIEWS_ENABLED=true: writes answer NOT_CONFIGURED and the public page has no `reviews`.
 Rooms & beds  GET/POST /rooms · PATCH /rooms/:id · PATCH /beds/:bedId/status · POST /beds/assign · /beds/vacate
 Students      GET/POST /students · GET /students/me · /students/next-code · PATCH /students/self

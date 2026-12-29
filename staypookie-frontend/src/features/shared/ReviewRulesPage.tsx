@@ -9,8 +9,8 @@ export function ReviewRulesPage() {
 
       <h2>Who can write one</h2>
       <ul>
-        <li>Only people the hostel has on record as living there now or in the past. One review per stay.</li>
-        <li>Every resident is asked once: after a month, or when they leave. Nobody is chosen or left out.</li>
+        <li>Only people the hostel has on record as living there now or in the past, once they have been there for 30 days and paid at least one rent in full. One review per stay.</li>
+        <li>Every resident is asked once, as soon as they can write one, even if they have left by then. Nobody is chosen or left out.</li>
         <li>Nobody is paid or rewarded for a review, and a hostel must not offer anything for one or push anyone to write or change it.</li>
         <li>Feedback sent privately to the hostel office is never shown as a review.</li>
       </ul>

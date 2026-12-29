@@ -6,7 +6,8 @@ import { missingDetails, monthlyExtras, readDetails } from "./details.js";
 /**
  * What anyone on the internet may read about a hostel. Built field by field, never
  * by spreading a database row, so a column added later cannot leak by accident.
- * It holds no resident, bed or internal ids.
+ * It holds no resident, bed or internal ids, except random photo and review ids, which
+ * only work while the page is published.
  * `preview`: photo links are short-lived signed ones, because public photo links
  * answer only once the page is published.
  */

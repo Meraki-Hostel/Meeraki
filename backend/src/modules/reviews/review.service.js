@@ -2,13 +2,34 @@ import { prisma } from "../../config/prisma.js";
 import { env } from "../../config/env.js";
 import { conflict, forbidden, notConfigured, notFound } from "../../utils/ApiError.js";
 import { assertPropertyAccess, requireRole } from "../../utils/scope.js";
-import { iso, todayISO } from "../../utils/money.js";
+import { todayISO, withBalance } from "../../utils/money.js";
+import { ledgerRows } from "../../utils/ledger.js";
 import { logActivity, notifyStudentUsers, notifyUsers } from "../../utils/sideEffects.js";
 import { reviewsOf } from "./review.view.js";
 
 const DAY = 864e5;
-/** Long enough to know the hostel before being asked. */
-const INVITE_AFTER_DAYS = 30;
+/** Rule 1 in docs/15-review-rules.md: 30 days and one rent paid in full, so a made-up resident can't review the hostel at once. */
+const MIN_STAY_DAYS = 30;
+const stayBegan = () => ({ lt: new Date(Date.parse(`${todayISO()}T00:00:00Z`) - (MIN_STAY_DAYS - 1) * DAY) });
+/** Staff type in the joining date and could backdate it, so the 30 days also count from when the record was made. */
+const longEnough = (s) => { const { lt } = stayBegan(); return s.joinedOn < lt && s.createdAt < lt; };
+
+/** Which of these residents have paid at least one rent in full. A referral credit alone is not a payment. */
+async function whoPaidARent(ids) {
+  if (!ids.length) return new Set();
+  const [charges, rows] = await Promise.all([
+    prisma.rentCharge.findMany({ where: { studentId: { in: ids }, kind: "rent", amount: { gt: 0 } } }),
+    ledgerRows(prisma, { studentId: { in: ids } }),
+  ]);
+  const byCharge = new Map();
+  for (const r of rows) byCharge.set(r.chargeId, [...(byCharge.get(r.chargeId) ?? []), r]);
+  const today = todayISO();
+  return new Set(charges.filter((c) => {
+    const { paid, balance } = withBalance(c, byCharge.get(c.id) ?? [], today);
+    return paid > 0 && balance <= 0;
+  }).map((c) => c.studentId));
+}
+
 const requireEnabled = () => { if (!env.reviews.enabled) throw notConfigured("Reviews are not available yet."); };
 
 // ── Residents ────────────────────────────────────────────────────────────────
@@ -16,8 +37,8 @@ async function writer(auth) {
   requireRole(auth, "student");
   const s = await prisma.studentProfile.findUnique({ where: { id: auth.studentId }, include: { review: true, property: { include: { hostelPage: true } } } });
   const page = s.property.hostelPage;
-  // Someone still waiting for a bed, or who joins next week, has not stayed here yet.
-  const stayed = !s.closedAt && s.status !== "pending" && iso(s.joinedOn) <= todayISO();
+  // Whoever has written one can still change it, for example after a refund.
+  const stayed = !s.closedAt && s.status !== "pending" && (Boolean(s.review) || (longEnough(s) && (await whoPaidARent([s.id])).has(s.id)));
   return { s, stayed, open: Boolean(env.reviews.enabled && page?.published && page.reviewsOn) };
 }
 const own = (r) => (r ? {
@@ -35,7 +56,7 @@ export async function save(auth, { rating, comment }) {
   requireEnabled();
   const { s, stayed, open } = await writer(auth);
   if (!open) throw conflict("This hostel does not show reviews right now.");
-  if (!stayed) throw forbidden("Only people who live or have lived here can write a review.");
+  if (!stayed) throw forbidden("You can write a review once you have been here for 30 days and paid one rent in full.");
   if (s.review?.removedAt) throw conflict("Your review was removed after a report, so it can't be changed.");
   const review = await prisma.$transaction(async (tx) => {
     const row = await tx.review.upsert({
@@ -102,20 +123,20 @@ export async function reply(auth, id, text, actorName) {
   return forOwner(auth, r.propertyId);
 }
 
-/** Asks every resident once: after 30 days, or once they have left. Returns how many were asked. */
+/** Asks every resident once, as soon as they may write one (they may have left by then). Returns how many were asked. */
 export async function inviteReviewers({ propertyId } = {}) {
   if (!env.reviews.enabled) return 0;
-  const monthAgo = new Date(Date.parse(`${todayISO()}T00:00:00Z`) - INVITE_AFTER_DAYS * DAY);
-  const people = await prisma.studentProfile.findMany({
+  const waiting = await prisma.studentProfile.findMany({
     where: {
       reviewInvitedAt: null, closedAt: null, review: null, ...(propertyId && { propertyId }),
       property: { hostelPage: { is: { published: true, reviewsOn: true } } },
-      OR: [{ status: { in: ["active", "notice"] }, joinedOn: { lte: monthAgo } }, { status: "moved_out" }],
+      status: { not: "pending" }, joinedOn: stayBegan(), createdAt: stayBegan(),
     },
     select: { id: true, property: { select: { name: true } } },
   });
+  const paid = await whoPaidARent(waiting.map((p) => p.id));
   let asked = 0;
-  for (const p of people) {
+  for (const p of waiting.filter((r) => paid.has(r.id))) {
     await prisma.$transaction(async (tx) => {
       // Two runs at once: only the one that marks the resident sends the message.
       const { count } = await tx.studentProfile.updateMany({ where: { id: p.id, reviewInvitedAt: null }, data: { reviewInvitedAt: new Date() } });

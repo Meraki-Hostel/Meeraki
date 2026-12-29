@@ -41,6 +41,7 @@ async function apply(rewardId) {
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "ReferralReward" WHERE "id" = ${rewardId} FOR UPDATE`;
     const reward = await tx.referralReward.findUnique({ where: { id: rewardId } });
+    if (!reward) return 0; // cancelled by the owner a moment ago
     let { left } = reward;
     const rents = await tx.rentCharge.findMany({
       where: { studentId: reward.referrerId, propertyId: reward.propertyId, kind: "rent", payments: { none: { status: "pending", createdAt: { gt: new Date(Date.now() - CHECKOUT_MS) } } } },
@@ -64,6 +65,27 @@ async function apply(rewardId) {
     if (used) await tx.referralReward.update({ where: { id: rewardId }, data: { left } });
     return used;
   });
+}
+
+/**
+ * Takes a reward back: the part already used is due again on the same rent, and the
+ * rest is dropped. Runs inside the caller's transaction, with the locks in the same
+ * order as `apply`. Returns the amounts, or null when there is no reward.
+ */
+export async function takeBack(tx, enquiryId) {
+  await tx.$queryRaw`SELECT "id" FROM "ReferralReward" WHERE "enquiryId" = ${enquiryId} FOR UPDATE`;
+  const reward = await tx.referralReward.findUnique({ where: { enquiryId }, include: { credits: { orderBy: { chargeId: "asc" } } } });
+  if (!reward) return null;
+  for (const c of reward.credits) {
+    await tx.$queryRaw`SELECT "id" FROM "RentCharge" WHERE "id" = ${c.chargeId} FOR UPDATE`;
+    await tx.rentCharge.update({ where: { id: c.chargeId }, data: { credit: { decrement: c.amount } } });
+    await tx.chargeCredit.delete({ where: { id: c.id } });
+  }
+  await tx.referralReward.delete({ where: { id: reward.id } });
+  const dueAgain = reward.credits.reduce((a, c) => a + c.amount, 0);
+  await notifyStudentUsers(tx, reward.referrerId, "Referral reward cancelled",
+    `The hostel cancelled a reward of ${inr(reward.amount)}.${dueAgain ? ` ${inr(dueAgain)} already taken off your rent is due again.` : ""} Ask the hostel office if you have a question.`, "payment", "/student/rent");
+  return { referrerId: reward.referrerId, amount: reward.amount, dueAgain };
 }
 
 /**

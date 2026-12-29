@@ -6,6 +6,7 @@ import { normalizePhone } from "../../utils/validators.js";
 import { logActivity, notifyStaffUsers } from "../../utils/sideEffects.js";
 import { findPublished } from "../hostel-pages/hostel-pages.service.js";
 import { referralFor } from "../referrals/referral.service.js";
+import { takeBack } from "../referrals/referral.settle.js";
 import { SOURCES } from "./enquiry.validation.js";
 
 const DAY = 864e5;
@@ -118,7 +119,7 @@ export async function linkMoveIn(tx, enquiryId, student) {
 export async function setStatus(auth, id, { status, studentId }, actorName) {
   const { propertyId } = await load(auth, id);
   if (await prisma.referralReward.findUnique({ where: { enquiryId: id }, select: { id: true } })) {
-    throw conflict("A referral reward was already given for this enquiry, so it can't be changed.");
+    throw conflict("A referral reward was already given for this enquiry. The owner has to cancel the reward before it can be changed.");
   }
   return prisma.$transaction(async (tx) => {
     if (status === "moved_in") {
@@ -142,6 +143,26 @@ export async function setStatus(auth, id, { status, studentId }, actorName) {
         },
       });
     }
+    return view(await tx.enquiry.findUnique({ where: { id }, include }));
+  });
+}
+
+/**
+ * The owner undoes a reward given by mistake, usually because the wrong resident was
+ * linked. The link goes too, or the next settlement would give the reward again.
+ */
+export async function cancelReward(auth, id, actorName) {
+  requireRole(auth, "owner");
+  const { propertyId } = await load(auth, id);
+  return prisma.$transaction(async (tx) => {
+    const taken = await takeBack(tx, id);
+    if (!taken) throw conflict("No reward was given for this enquiry.");
+    const e = await tx.enquiry.findUnique({ where: { id } });
+    // After the friend's account is closed the enquiry stays as it is: someone who left earns no reward.
+    if (e.phone) await tx.enquiry.update({ where: { id }, data: { status: "visited", studentId: null, visitedAt: e.visitedAt ?? new Date() } });
+    const inr = (n) => `₹${n.toLocaleString("en-IN")}`;
+    const { name } = await tx.studentProfile.findUnique({ where: { id: taken.referrerId }, select: { name: true } });
+    await logActivity(tx, auth, actorName, "payment", `Referral reward of ${inr(taken.amount)} for ${name} cancelled${taken.dueAgain ? `; ${inr(taken.dueAgain)} is due again` : ""}`, propertyId, `/manager/students/${taken.referrerId}`);
     return view(await tx.enquiry.findUnique({ where: { id }, include }));
   });
 }

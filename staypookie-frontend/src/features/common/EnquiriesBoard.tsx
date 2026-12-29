@@ -110,6 +110,7 @@ export function EnquiriesBoard({ scope }: { scope: Scope }) {
   const props = useQuery(() => (scope === 'owner' ? services.properties.list() : Promise.resolve([])), [scope]);
   const change = useMutation(services.enquiries.setStatus);
   const del = useMutation(services.enquiries.remove, { success: 'Enquiry deleted.' });
+  const undo = useMutation(services.enquiries.cancelReward, { success: 'Reward cancelled. You can link the right resident now.' });
   const rows = useMemo(() => (list.data ?? []).filter((e) => !ds || `${e.name} ${e.phone} ${e.studentName ?? ''}`.toLowerCase().includes(ds)), [list.data, ds]);
 
   const pick = (e: Enquiry, to: EnquiryStatus) => { if (to === 'moved_in') setMoving(e); else void change.run(e.id, to); };
@@ -117,10 +118,18 @@ export function EnquiriesBoard({ scope }: { scope: Scope }) {
     if (await confirm({ title: `Delete the enquiry from ${e.name}?`, message: 'Their name and number are removed for good, and the monthly numbers go down by one.', confirmLabel: 'Delete', tone: 'danger' })) void del.run(e.id);
   };
 
+  const cancelReward = async (e: Enquiry) => {
+    if (await confirm({
+      title: `Cancel ${e.referrerName}’s reward?`,
+      message: `The ${formatINR(e.rewardAmount ?? 0)} reward is taken back. Any part already taken off their rent is due again, and a late fee can follow if that rent is overdue. ${e.phone ? `The link to ${e.studentName ?? 'the resident'} is removed too. If you link the same person again, the reward is given again.` : ''}`,
+      confirmLabel: 'Cancel reward', cancelLabel: 'Keep reward', tone: 'danger',
+    })) void undo.run(e.id);
+  };
+
   const columns: Column<Enquiry>[] = [
     { key: 'name', header: 'Person', cell: (e) => <div className="min-w-[150px]"><p className="font-medium">{e.name || 'Details removed'}</p>{e.filledBy === 'parent' && <p className="text-xs text-dust">Parent</p>}{e.phone && <a href={`tel:+91${e.phone}`} className="inline-flex items-center gap-1 text-sm text-clay-700 hover:underline"><Phone className="size-3.5" aria-hidden />{formatPhone(e.phone)}</a>}</div>, sortValue: (e) => e.name },
     { key: 'wants', header: 'Move-in · budget', cell: (e) => <div><p>{e.moveInMonth ? formatPeriod(e.moveInMonth) : 'Not sure yet'}</p><p className="text-xs text-dust">{e.budget ? `${formatINR(e.budget)} a month` : 'No budget given'}</p></div>, sortValue: (e) => e.moveInMonth ?? '9999' },
-    { key: 'source', header: 'Source', cell: (e) => <div><p>{SOURCE[e.source]}{e.referrerName && ` by ${e.referrerName}`}</p>{e.referrerName && <p className="text-xs text-dust">{formatINR(e.rewardAmount ?? 0)} reward {e.rewardGiven ? 'given' : 'after first rent'}</p>}<p className="text-xs text-dust">{scope === 'owner' ? e.propertyName : e.addedBy ? `Added by ${e.addedBy}` : null}</p></div>, sortValue: (e) => e.source },
+    { key: 'source', header: 'Source', cell: (e) => <div><p>{SOURCE[e.source]}{e.referrerName && ` by ${e.referrerName}`}</p>{e.referrerName && <p className="text-xs text-dust">{formatINR(e.rewardAmount ?? 0)} reward {e.rewardGiven ? 'given' : 'after first rent'}</p>}{scope === 'owner' && e.rewardGiven && <button type="button" disabled={undo.pending} onClick={() => void cancelReward(e)} className="text-xs font-medium text-brick hover:underline disabled:opacity-50">Cancel reward</button>}<p className="text-xs text-dust">{scope === 'owner' ? e.propertyName : e.addedBy ? `Added by ${e.addedBy}` : null}</p></div>, sortValue: (e) => e.source },
     { key: 'received', header: 'Received', cell: (e) => <div><p>{formatDateTime(e.createdAt)}</p><p className={e.status === 'new' ? 'text-xs font-medium text-brick' : 'text-xs text-dust'}>{replyTime(e) ?? (e.status === 'new' ? 'Not contacted yet' : null)}</p></div>, sortValue: (e) => e.createdAt },
     { key: 'status', header: 'Status', cell: (e) => (
       <div className="w-40">

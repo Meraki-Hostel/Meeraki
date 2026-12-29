@@ -267,7 +267,7 @@ export interface HostelReviews {
 }
 /** The signed-in resident's own review. */
 export interface MyReview {
-  /** False while the hostel shows no reviews. A review written before can still be deleted. */
+  /** False while the hostel shows no reviews, and until the resident has been there 30 days and paid one rent in full. A review written before can still be deleted. */
   available: boolean;
   hostelName: string;
   /** `removedWhy` is present once the StayPookie team has removed it after a report. */

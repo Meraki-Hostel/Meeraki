@@ -13,11 +13,21 @@ Reviews are off (`PUBLIC_REVIEWS_ENABLED=false`) until all of these are done:
 - [ ] We agree that 10 reviews is the right number before an average is shown (`MIN_FOR_AVERAGE`).
 - [ ] `/review-rules` has an address where someone can ask us to look at a decision again. There is no support address yet.
 
+- [ ] Decide if rent paid in cash is enough. Staff record cash themselves, so a hostel could still add a made-up resident,
+      wait 30 days and record a rent. Asking for an online payment would stop that, but would also shut out residents of
+      hostels that only take cash.
+- [ ] Decide if the owner should get one summary a day instead of a "New review" notification at once. In a small hostel the
+      time alone can give away who wrote it.
+- [ ] Decide if the public page should say when reviews were last switched on, or if switching should be limited. An owner
+      can switch all reviews off when a bad one arrives.
+
 ## The rules
 
-1. Only a person the hostel has on record as living there now or in the past can write one. One review per stay.
-2. Every resident is asked once: after 30 days, or when they leave. Residents already there are asked when reviews are
-   turned on. No one can choose who is asked.
+1. Only a person the hostel has on record as living there now or in the past can write one, and only after 30 days
+   and at least one rent paid in full. The 30 days count from the joining date or from the day the resident was added,
+   whichever is later, so a backdated joining date doesn't help. One review per stay.
+2. Every resident is asked once, as soon as they can write one, even if they have left by then. Residents who already
+   can are asked when reviews are turned on. No one can choose who is asked.
 3. Nobody is paid or rewarded. Don't link reviews to referral rewards, discounts or anything else.
 4. Private feedback is never published.
 5. The hostel shows all its reviews or none. It can reply, but not change, delay, hide or remove one.

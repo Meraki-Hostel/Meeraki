@@ -2,6 +2,7 @@ import "./helpers/env.js";
 import { describe, test, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { prisma, resetDb, seedWorld, seedOtherOrg, makeStudent, makeUser, disconnect } from "./helpers/db.js";
 import { api, as } from "./helpers/api.js";
@@ -23,11 +24,19 @@ beforeEach(async () => {
   x = await seedOtherOrg();
   owner = await as(w.users.owner);
   student = await as(w.users.studentA);
+  await settledIn(w.residentA, w.chargeA);
   await publishPage(owner, w.A.id);
   assert.equal((await turn(true)).status, 200);
 });
 after(async () => { env.reviews.enabled = true; await resetDb(); await disconnect(); });
 
+const daysAgo = (n) => new Date(Date.now() - n * 864e5);
+const payRent = (c, amount = c.amount) => prisma.payment.create({ data: { chargeId: c.id, studentId: c.studentId, propertyId: c.propertyId, amount, method: "cash", paidOn: new Date(), reference: "x", receiptNo: `T-${c.id}-${amount}`, status: "captured", recordedBy: "t" } });
+/** Here for 40 days with one rent paid in full: allowed to write a review. */
+async function settledIn(s, charge) {
+  await prisma.studentProfile.update({ where: { id: s.id }, data: { joinedOn: daysAgo(40), createdAt: daysAgo(40) } });
+  await payRent(charge ?? await prisma.rentCharge.create({ data: { studentId: s.id, propertyId: s.propertyId, period: "2026-01", amount: 9500, dueDate: new Date("2026-01-05") } }));
+}
 const turn = (on, client = owner) => client.put(`/reviews/property/${w.A.id}`, { on });
 const write = (client = student, body = {}) => client.put("/reviews/me", { rating: 4, comment: TEXT, ...body });
 const page = async () => (await anon.get("/public/hostels/hostel-a")).body.data;
@@ -78,6 +87,35 @@ describe("reviews: who can write", () => {
     for (const c of [owner, await as(w.users.managerA)]) assert.equal((await write(c)).status, 403);
     assert.equal((await write(anon)).status, 401);
     assert.equal((await page()).reviews.count, 1);
+  });
+
+  test("needs 30 days here, counted from when the record was made too, and one rent paid in full", async () => {
+    const s = await makeStudent(w.A, "New", { bed: w.roomA2.beds[0] });
+    const c = await as(await makeUser(w.org, "student", "New", { propertyId: w.A.id, studentId: s.id }));
+    const set = (joined, created) => prisma.studentProfile.update({ where: { id: s.id }, data: { joinedOn: daysAgo(joined), createdAt: daysAgo(created) } });
+    const allowed = async () => [(await c.get("/reviews/me")).body.data.available, (await write(c)).status];
+    const rent = await prisma.rentCharge.create({ data: { studentId: s.id, propertyId: w.A.id, period: "2026-01", amount: 9500, dueDate: new Date("2026-01-05") } });
+
+    await set(40, 40);
+    assert.deepEqual(await allowed(), [false, 403], "no rent paid");
+    await payRent(rent, 9000);
+    assert.deepEqual(await allowed(), [false, 403], "part of the rent");
+    await payRent(rent, 500);
+    await set(400, 5);
+    assert.deepEqual(await allowed(), [false, 403], "a backdated joining date does not help");
+    await set(20, 40);
+    assert.deepEqual(await allowed(), [false, 403], "joined 20 days ago");
+    await set(31, 31);
+    assert.deepEqual(await allowed(), [true, 200]);
+
+    await prisma.payment.deleteMany({ where: { studentId: s.id } });
+    assert.deepEqual(await allowed(), [true, 200], "a review already written can still be changed");
+  });
+
+  test("a rent covered only by a credit does not count as paid", async () => {
+    await prisma.payment.deleteMany({ where: { studentId: w.residentA.id } });
+    await prisma.rentCharge.update({ where: { id: w.chargeA.id }, data: { credit: w.chargeA.amount } });
+    assert.equal((await write()).status, 403);
   });
 
   test("needs 1 to 5 stars and a real sentence; the writer can delete it", async () => {
@@ -138,7 +176,7 @@ describe("reviews: what the hostel can and cannot do", () => {
 
 describe("reviews: invitations", () => {
   const invites = () => prisma.notification.findMany({ where: { title: { startsWith: "How is" } } });
-  test("everyone is asked once: when reviews are turned on, after 30 days, and after leaving", async () => {
+  test("everyone is asked once, as soon as they may write: when reviews are turned on, or later, even after leaving", async () => {
     assert.deepEqual((await invites()).map((n) => n.recipientUserId), [w.users.studentA.id], "residents of this hostel only");
     const fresh = await makeStudent(w.A, "Fresh", { bed: w.roomA2.beds[0] });
     await prisma.studentProfile.update({ where: { id: fresh.id }, data: { joinedOn: new Date() } });
@@ -146,6 +184,9 @@ describe("reviews: invitations", () => {
     await JOBS["review-invites"].run();
     assert.equal((await invites()).length, 1);
     await leave(fresh.id);
+    await JOBS["review-invites"].run();
+    assert.equal((await invites()).length, 1, "leaving early does not make them eligible");
+    await settledIn(fresh);
     await Promise.all([JOBS["review-invites"].run(), JOBS["review-invites"].run()]);
     await turn(false); await turn(true);
     assert.deepEqual((await invites()).map((n) => n.recipientUserId).sort(), [w.users.studentA.id, freshUser.id].sort());
@@ -183,7 +224,7 @@ describe("reviews: reports", () => {
   test("the team's command lists and keeps", async () => {
     await write();
     await send((await prisma.review.findFirst()).id);
-    const run = (...args) => promisify(execFile)(process.execPath, ["src/modules/reviews/reports.cli.js", ...args], { cwd: new URL("..", import.meta.url).pathname.replace(/%20/g, " "), env: process.env });
+    const run = (...args) => promisify(execFile)(process.execPath, ["src/modules/reviews/reports.cli.js", ...args], { cwd: fileURLToPath(new URL("..", import.meta.url)), env: process.env });
     assert.match((await run()).stdout, /Never lived here[\s\S]*1 open report/);
     const { id } = await prisma.reviewReport.findFirst();
     assert.match((await run("keep", id, "No rule broken")).stdout, /kept: No rule broken/);
