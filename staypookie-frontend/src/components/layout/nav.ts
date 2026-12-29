@@ -26,7 +26,7 @@ export const NAV: Record<Role, NavGroup[]> = {
     ] },
     { heading: 'Account', items: [
       { label: 'Payouts', to: '/owner/payouts', icon: Landmark },
-      { label: 'Plans', to: '/owner/plans', icon: Sparkles },
+      { label: 'Plan', to: '/owner/plans', icon: Sparkles },
       { label: 'Settings', to: '/owner/settings', icon: Settings },
     ] },
   ],

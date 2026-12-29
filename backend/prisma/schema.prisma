@@ -319,9 +319,10 @@ enum EmergencyStatus {
 model Organization {
   id        String   @id @default(uuid())
   name      String
-  // Subscription tier (catalogue in src/modules/settings/plans.js) and the owner's
-  // settings; missing keys fall back to the defaults in settings.service.js.
+  // No longer used by the API (one price for everyone, see src/modules/settings/pricing.js);
+  // the admin app still shows it.
   planId    String   @default("starter")
+  // The owner's settings; missing keys fall back to the defaults in settings.service.js.
   settings  Json     @default("{}")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -3,8 +3,8 @@ import type {
   ChargeWithBalance, Complaint, ComplaintCategory, ComplaintStatus, DocumentRecord, Feedback, FeedbackCategory, HostelEvent,
   EventCategory, EventStatus, ID, InventoryCategory, InventoryItem, InventoryTransaction, InventoryTxnType, Invitation,
   LeaveRequest, MaintenanceCategory, MaintenanceStatus, MaintenanceTicket, Notification, NotificationCategory,
-  OrganizationSettings, Payment, PaymentMethod, PayoutAccount, PayoutBusinessType, PendingOnlinePayment, Priority, RentCharge, Property, PropertyStatus, PropertyType, Receipt, Role, Room,
-  RoomStatus, RoomType, Session, Shift, StaffMember, StaffRole, StaffStatus, StudentProfile, StudentStatus, SubscriptionPlan, User,
+  OrganizationSettings, Payment, PaymentMethod, PayoutAccount, PayoutBusinessType, PendingOnlinePayment, Pricing, Priority, RentCharge, Property, PropertyStatus, PropertyType, Receipt, Role, Room,
+  RoomStatus, RoomType, Session, Shift, StaffMember, StaffRole, StaffStatus, StudentProfile, StudentStatus, User,
   UserPreferences, VisitorRequest,
 } from '@/types/domain';
 
@@ -121,7 +121,13 @@ export interface ManagerOverview {
   pendingLeaves?: number; visitorsToday?: number; openMaintenance?: number; lowStock?: number; departuresThisWeek?: number;
 }
 export interface FeedbackSummary { average: number; total: number; byCategory: Array<{ category: FeedbackCategory; average: number; count: number }>; distribution: Array<{ rating: number; count: number }> }
-export interface PlanUsage { plan: SubscriptionPlan; plans: SubscriptionPlan[]; properties: number; beds: number; staff: number }
+export interface PlanUsage {
+  pricing: Pricing;
+  properties: Array<{ id: ID; name: string; occupiedBeds: number; totalBeds: number }>;
+  occupiedBeds: number;
+  /** null above `pricing.customAbove` beds: the price is agreed directly. */
+  monthlyAmount: number | null;
+}
 
 /* ---------------- Services ---------------- */
 export interface IAuthService {
@@ -269,7 +275,6 @@ export interface ISettingsService {
   get(): Promise<OrganizationSettings>;
   update(patch: Partial<OrganizationSettings>): Promise<OrganizationSettings>;
   planUsage(): Promise<PlanUsage>;
-  changePlan(planId: ID): Promise<PlanUsage>;
 }
 export interface PayoutAccountInput {
   label: string;

@@ -112,7 +112,7 @@ Feedback      GET/POST /feedback · GET /feedback/mine · /feedback/summary
 Documents     GET /documents/mine · GET /documents?studentId= · POST /documents/:id/upload · /remove · /review · GET /documents/:id/file
 Uploads       POST /uploads · GET /uploads/:id/url  (+ PUT/GET /uploads/local/:token in local mode)
 Emergency     GET/POST /emergency · POST /emergency/:id/acknowledge · /emergency/:id/resolve
-Settings      GET/PATCH /settings · GET/POST /settings/plan
+Settings      GET/PATCH /settings · GET /settings/plan
 Analytics     GET /analytics/owner-overview · /trends · /property-comparison · /manager-overview
 Activity      GET /activity · GET /notifications · PATCH /notifications/:id · /notifications/read-all
 Devices       GET/POST /devices · DELETE /devices/:pushToken   (mobile push; NOT_CONFIGURED when PUSH_MODE=disabled)
@@ -165,7 +165,7 @@ What a Neon restore covers and doesn't, and how to rehearse one safely:
 - Two-step sign-in (OTP): the setting is stored but not enforced.
 - SMS notifications (Indian bulk SMS needs DLT registration first); email,
   in-app and mobile push notifications work.
-- Charging hostel owners for plans: limits are enforced, nothing is billed.
+- Charging hostel owners: the Plan page shows an estimate from occupied beds, nothing is billed.
 - GST tax invoices: receipts are payment receipts, not tax invoices.
 
 ## Where to look next

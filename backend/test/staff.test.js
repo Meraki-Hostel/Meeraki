@@ -56,16 +56,6 @@ describe("staff: writes", () => {
     assert.equal(res.status, 422);
     assert.ok(res.body.error.fieldErrors.phone && res.body.error.fieldErrors.email && res.body.error.fieldErrors.name);
   });
-
-  test("the plan's staff limit is enforced", async () => {
-    await prisma.organization.update({ where: { id: w.org.id }, data: { planId: "starter" } });
-    for (let i = 0; i < 10; i++) {
-      await prisma.staffMember.create({ data: { orgId: w.org.id, propertyId: w.A.id, name: `S${i}`, role: "cook", phone: "9800000003", email: "", joinedOn: new Date() } });
-    }
-    const res = await (await as(w.users.owner)).post("/staff", { ...person(), propertyId: w.A.id });
-    assert.equal(res.status, 409);
-    assert.match(res.body.error.message, /plan/i);
-  });
 });
 
 describe("staff: invitations and deactivation", () => {
