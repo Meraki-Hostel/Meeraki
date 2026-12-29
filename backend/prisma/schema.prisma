@@ -324,6 +324,10 @@ model Organization {
   planId    String   @default("starter")
   // The owner's settings; missing keys fall back to the defaults in settings.service.js.
   settings  Json     @default("{}")
+  // Billing, set by the team and never by the owner: an exempt organization is never
+  // charged, and every month starting on or before freeUntil is free.
+  billingExempt Boolean   @default(false)
+  freeUntil     DateTime? @db.Date
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -333,6 +337,7 @@ model Organization {
   invitations Invitation[]
   activity    ActivityLog[]
   payoutAccounts PayoutAccount[]
+  bedCounts   MonthlyBedCount[]
 }
 
 // ── Identity ─────────────────────────────────────────────────────────────────
@@ -1067,6 +1072,26 @@ model MonthlySnapshot {
   property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 
   @@id([propertyId, period])
+}
+
+/// Occupied beds of one organization in one month, saved once by the bed-count job and
+/// never changed afterwards. The price depends on this count, and it cannot be worked
+/// out later because beds change whenever a resident moves in or out.
+model MonthlyBedCount {
+  id           String   @id @default(uuid())
+  orgId        String
+  period       String // YYYY-MM
+  countedOn    DateTime @db.Date // the 1st, or a later day if the job could not run on the 1st
+  occupiedBeds Int
+  properties   Json // [{ id, name, occupiedBeds }] as they were that day
+  pricing      Json // the rates used, so a later price change leaves this month alone
+  amount       Int? // rupees; null when the price is agreed directly
+  status       String // due | free | exempt | custom
+  createdAt    DateTime @default(now())
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, period])
 }
 
 model JobRun {

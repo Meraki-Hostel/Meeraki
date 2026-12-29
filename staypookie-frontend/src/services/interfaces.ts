@@ -3,7 +3,7 @@ import type {
   ChargeWithBalance, Complaint, ComplaintCategory, ComplaintStatus, DocumentRecord, Feedback, FeedbackCategory, HostelEvent,
   EventCategory, EventStatus, ID, InventoryCategory, InventoryItem, InventoryTransaction, InventoryTxnType, Invitation,
   LeaveRequest, MaintenanceCategory, MaintenanceStatus, MaintenanceTicket, Notification, NotificationCategory,
-  OrganizationSettings, Payment, PaymentMethod, PayoutAccount, PayoutBusinessType, PendingOnlinePayment, Pricing, Priority, RentCharge, Property, PropertyStatus, PropertyType, Receipt, Role, Room,
+  OrganizationSettings, MonthlyBedCount, Payment, PaymentMethod, PayoutAccount, PayoutBusinessType, PendingOnlinePayment, Pricing, Priority, RentCharge, Property, PropertyStatus, PropertyType, Receipt, Role, Room,
   RoomStatus, RoomType, Session, Shift, StaffMember, StaffRole, StaffStatus, StudentProfile, StudentStatus, User,
   UserPreferences, VisitorRequest,
 } from '@/types/domain';
@@ -127,6 +127,8 @@ export interface PlanUsage {
   occupiedBeds: number;
   /** null above `pricing.customAbove` beds: the price is agreed directly. */
   monthlyAmount: number | null;
+  /** Saved months, newest first (up to 12). */
+  months: MonthlyBedCount[];
 }
 
 /* ---------------- Services ---------------- */

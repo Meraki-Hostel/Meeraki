@@ -96,6 +96,25 @@ export interface Pricing {
   customAbove: number;
 }
 
+/**
+ * Why a saved month is or isn't charged: 'due' at the amount shown, 'free' in a free
+ * period, 'exempt' never charged (demo accounts), 'custom' the price is agreed directly.
+ */
+export type BedCountStatus = 'due' | 'free' | 'exempt' | 'custom';
+/** Occupied beds saved on the 1st of a month. Never changes once saved. */
+export interface MonthlyBedCount {
+  period: string; // YYYY-MM
+  /** The 1st, or a later day if the count could not be taken on the 1st. */
+  countedOn: ISODate;
+  occupiedBeds: number;
+  properties: Array<{ id: ID; name: string; occupiedBeds: number }>;
+  /** The rates in force when the month was saved. */
+  pricing: Pricing;
+  /** Rupees; null when the price is agreed directly. */
+  amount: number | null;
+  status: BedCountStatus;
+}
+
 /* ---------- Property / rooms ---------- */
 export type PropertyStatus = 'active' | 'onboarding' | 'inactive';
 export type PropertyType = 'boys' | 'girls' | 'coed';
