@@ -10,6 +10,7 @@ import { snapshotMonth } from "../modules/analytics/analytics.service.js";
 import { storageEnabled } from "../services/storage.js";
 import { dispatchPending } from "../modules/devices/push.dispatch.js";
 import { sendWeeklyDigest } from "./digest.js";
+import { saveMonthlyBedCounts } from "../modules/settings/bedCount.js";
 
 const inr = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
 const DAY = 864e5;
@@ -53,7 +54,8 @@ async function cleanup() {
 
 /**
  * Every job is safe to run more than once: charges and late fees are protected
- * by unique indexes, snapshots are upserts, reminders go to fixed days.
+ * by unique indexes, snapshots are upserts, reminders go to fixed days, and a
+ * month's bed count is saved once and never overwritten.
  * `cron` is in APP_TIMEZONE; `slot` names one run so only one instance does it.
  */
 export const JOBS = {
@@ -61,6 +63,9 @@ export const JOBS = {
   "late-fees": { cron: "0 1 * * *", slot: () => todayISO(), run: () => applyLateFees().then((created) => ({ created })) },
   "due-reminders": { cron: "0 9 * * *", slot: () => todayISO(), run: () => sendDueReminders().then((sent) => ({ sent })) },
   "monthly-snapshot": { cron: "0 2 1 * *", slot: () => currentPeriod(), run: () => snapshotMonth(previousPeriod(currentPeriod())) },
+  // Occupied beds for this month's price. Daily, not only on the 1st: each run saves the
+  // month only for organizations that don't have it yet, so downtime on the 1st is caught up.
+  "bed-count": { cron: "15 0 * * *", slot: () => todayISO(), run: () => saveMonthlyBedCounts() },
   cleanup: { cron: "0 3 * * *", slot: () => todayISO(), run: cleanup },
   // Monday 08:00: unread notifications from the last 7 days, for users with Email digest on.
   digest: { cron: "0 8 * * 1", slot: () => todayISO(), run: () => sendWeeklyDigest() },
@@ -101,7 +106,7 @@ export async function startScheduler() {
       runJob(name).catch((err) => console.error(`[job ${name}] failed:`, err.message));
     }, { timezone: env.timezone }));
   // Catch up after a restart or deploy: billing for today must not wait until tomorrow.
-  for (const name of ["generate-rent", "late-fees"]) runJob(name).catch((err) => console.error(`[job ${name}] failed:`, err.message));
+  for (const name of ["generate-rent", "late-fees", "bed-count"]) runJob(name).catch((err) => console.error(`[job ${name}] failed:`, err.message));
   console.log(`Scheduler on (${env.timezone}): ${Object.keys(JOBS).filter((n) => JOBS[n].cron).join(", ")}`);
 }
 export function stopScheduler() {

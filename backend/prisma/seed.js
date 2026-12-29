@@ -39,7 +39,7 @@ async function main() {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
   const org = await prisma.organization.create({
     data: {
-      name: "Demo Hostels", planId: "growth",
+      name: "Demo Hostels", planId: "growth", billingExempt: true,
       settings: { legalName: "Demo Hostels Pvt Ltd", contactEmail: "office@demohostels.example", contactPhone: "9876500000", address: "Plot 12, Sector 45, Gurugram", rentDueDay: 5, lateFeeFlat: 200, lateFeeGraceDays: 3, prorateFirstMonth: true },
     },
   });

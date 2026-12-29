@@ -112,7 +112,7 @@ Feedback      GET/POST /feedback · GET /feedback/mine · /feedback/summary
 Documents     GET /documents/mine · GET /documents?studentId= · POST /documents/:id/upload · /remove · /review · GET /documents/:id/file
 Uploads       POST /uploads · GET /uploads/:id/url  (+ PUT/GET /uploads/local/:token in local mode)
 Emergency     GET/POST /emergency · POST /emergency/:id/acknowledge · /emergency/:id/resolve
-Settings      GET/PATCH /settings · GET /settings/plan
+Settings      GET/PATCH /settings · GET /settings/plan  (price, occupied beds, estimate, saved months)
 Analytics     GET /analytics/owner-overview · /trends · /property-comparison · /manager-overview
 Activity      GET /activity · GET /notifications · PATCH /notifications/:id · /notifications/read-all
 Devices       GET/POST /devices · DELETE /devices/:pushToken   (mobile push; NOT_CONFIGURED when PUSH_MODE=disabled)

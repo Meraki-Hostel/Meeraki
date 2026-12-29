@@ -4,6 +4,7 @@ import { requireRole } from "../../utils/scope.js";
 import { isEmail, isIndianPhone, normalizePhone } from "../../utils/validators.js";
 import { logActivity } from "../../utils/sideEffects.js";
 import { PRICING, monthlyAmount } from "./pricing.js";
+import { bedsByProperty, pastMonths } from "./bedCount.js";
 
 // Billing defaults follow the agreed rules: rent raised on the 1st and due on the
 // 5th, first month pro-rated, late fee OFF until the owner sets a flat amount.
@@ -71,21 +72,10 @@ export async function update(auth, actorName, patch) {
 }
 
 // ── Plan ─────────────────────────────────────────────────────────────────────
-/** The price, the owner's occupied beds per property, and what that comes to per month. */
+/** The price, the owner's occupied beds per property, what that comes to per month, and past months. */
 export async function planUsage(auth) {
   requireRole(auth, "owner");
-  const [properties, groups] = await Promise.all([
-    prisma.property.findMany({ where: { orgId: auth.orgId }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
-    prisma.bed.groupBy({ by: ["propertyId", "status"], where: { property: { orgId: auth.orgId } }, _count: true }),
-  ]);
-  const rows = properties.map((p) => {
-    const mine = groups.filter((g) => g.propertyId === p.id);
-    return {
-      id: p.id, name: p.name,
-      occupiedBeds: mine.find((g) => g.status === "occupied")?._count ?? 0,
-      totalBeds: mine.reduce((sum, g) => sum + g._count, 0),
-    };
-  });
-  const occupiedBeds = rows.reduce((sum, r) => sum + r.occupiedBeds, 0);
-  return { pricing: PRICING, properties: rows, occupiedBeds, monthlyAmount: monthlyAmount(occupiedBeds) };
+  const [properties, months] = await Promise.all([bedsByProperty(auth.orgId), pastMonths(auth.orgId)]);
+  const occupiedBeds = properties.reduce((sum, r) => sum + r.occupiedBeds, 0);
+  return { pricing: PRICING, properties, occupiedBeds, monthlyAmount: monthlyAmount(occupiedBeds), months };
 }

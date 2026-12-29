@@ -1,12 +1,12 @@
 import { Check } from 'lucide-react';
 import { services } from '@/services';
 import type { PlanUsage } from '@/services/interfaces';
-import type { Pricing } from '@/types/domain';
+import type { MonthlyBedCount, Pricing } from '@/types/domain';
 import { useQuery } from '@/hooks/useQuery';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { QueryBoundary } from '@/components/ui/States';
-import { formatINR, formatNumber } from '@/lib/format';
+import { formatDateShort, formatINR, formatNumber, formatPeriod } from '@/lib/format';
 
 const INCLUDED = [
   'Properties, rooms and beds',
@@ -102,6 +102,8 @@ function Plan({ u }: { u: PlanUsage }) {
         </Card>
       </div>
 
+      <PastMonths months={u.months} />
+
       <div className="mt-5 grid gap-5 lg:grid-cols-3">
         <Card className="p-5">
           <CardHeader title="How the price works" />
@@ -121,6 +123,45 @@ function Plan({ u }: { u: PlanUsage }) {
         </Card>
       </div>
     </>
+  );
+}
+
+/** What a saved month comes to, in words when it is not charged at its amount. */
+function monthAmount(m: MonthlyBedCount): string {
+  if (m.status === 'exempt') return 'Not charged';
+  if (m.status === 'free') return 'Free period';
+  if (m.amount === null) return 'Agreed with you';
+  return formatINR(m.amount);
+}
+
+function PastMonths({ months }: { months: MonthlyBedCount[] }) {
+  return (
+    <Card className="mt-5 p-5">
+      <CardHeader title="Past months" subtitle="Occupied beds are counted on the 1st of each month and saved. A saved month does not change later." />
+      {months.length === 0 ? (
+        <p className="mt-4 text-sm text-bark">Nothing saved yet. Your first month is counted on the 1st after you join.</p>
+      ) : (
+        <div className="scroll-thin relative mt-3 overflow-x-auto">
+          <table className="w-full text-sm">
+            <caption className="sr-only">Occupied beds and amount for each saved month</caption>
+            <thead><tr className="text-xs font-semibold text-bark"><th scope="col" className="py-2 pr-3 text-left">Month</th><th scope="col" className="px-3 py-2 text-left">By property</th><th scope="col" className="px-3 py-2 text-right">Occupied</th><th scope="col" className="py-2 pl-3 text-right">Amount</th></tr></thead>
+            <tbody>
+              {months.map((m) => (
+                <tr key={m.period} className="border-t border-line/70 align-top">
+                  <th scope="row" className="py-2.5 pr-3 text-left font-normal">
+                    {formatPeriod(m.period)}
+                    {!m.countedOn.endsWith('-01') && <span className="block text-xs text-dust">Counted on {formatDateShort(m.countedOn)}</span>}
+                  </th>
+                  <td className="px-3 py-2.5 text-bark">{m.properties.length ? m.properties.map((p) => `${p.name} ${formatNumber(p.occupiedBeds)}`).join(' · ') : 'No properties'}</td>
+                  <td className="px-3 py-2.5 text-right tabular-nums">{formatNumber(m.occupiedBeds)}</td>
+                  <td className="py-2.5 pl-3 text-right tabular-nums">{monthAmount(m)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
   );
 }
 
