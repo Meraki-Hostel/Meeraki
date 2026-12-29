@@ -61,3 +61,11 @@ export const globalLimiter = rateLimit({
   max: (req) => (userOrIp(req).startsWith("user:") ? 1200 : 300),
   handler: tooMany("Too many requests. Wait a moment and try again."),
 });
+
+// The full organization export reads every table for the organization, so it is
+// kept to a few downloads per owner, not the general budget.
+export const exportLimiter = rateLimit({
+  windowMs: FIFTEEN_MIN, max: 5, standardHeaders: true, legacyHeaders: false,
+  keyGenerator: userOrIp,
+  handler: tooMany("You have downloaded your data several times in a row. Try again in 15 minutes."),
+});

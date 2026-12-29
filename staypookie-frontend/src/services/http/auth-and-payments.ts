@@ -43,6 +43,7 @@ export const httpAuthService: IAuthService = {
   updateProfile: (patch: { name?: string; phone?: string; preferences?: Partial<UserPreferences> }) =>
     http.patch<User>('/auth/profile', patch),
   requestAccountDeletion: () => http.post<DeletionRequest>('/account/deletion-request'),
+  downloadOrganizationData: () => http.blob('/account/export'),
 };
 
 export const httpPaymentService: IPaymentService = {

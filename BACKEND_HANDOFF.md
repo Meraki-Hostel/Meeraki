@@ -118,6 +118,7 @@ Activity      GET /activity · GET /notifications · PATCH /notifications/:id ·
 Devices       GET/POST /devices · DELETE /devices/:pushToken   (mobile push; NOT_CONFIGURED when PUSH_MODE=disabled)
 App           GET /app/config   (public: { minVersion, latestVersion, pushEnabled, onlinePayments, uploadMaxMb }; uploadMaxMb is the per-file upload limit in MB (UPLOAD_MAX_MB), optional for clients because servers from before it was added don't send it)
 Search        GET /search?q=
+Account       POST /account/deletion-request · GET /account/export  (owner only: ZIP with one CSV per kind of record, 5 per 15 min)
 Health        GET /health (liveness) · GET /ready (database reachable)
 ```
 

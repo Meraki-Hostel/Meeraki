@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Laptop } from 'lucide-react';
+import { Download, Laptop } from 'lucide-react';
 import { services } from '@/services';
+import { saveBlob } from '@/lib/export';
+import { todayISO } from '@/lib/clock';
 import type { OrganizationSettings } from '@/types/domain';
 import { useQuery } from '@/hooks/useQuery';
 import { useMutation } from '@/hooks/useMutation';
@@ -17,6 +19,7 @@ export function SettingsPage() {
   const save = useMutation(services.settings.update, { success: 'Settings saved.', onSuccess: (s) => setF(s) });
   // Ends every session of this account, this one included, then returns to sign-in.
   const signOutAll = useMutation(() => services.auth.logoutAll(), { onSuccess: () => { window.location.assign('/login'); } });
+  const exportAll = useMutation(async () => saveBlob(`staypookie-data-${todayISO()}.zip`, await services.auth.downloadOrganizationData()));
   if (!f || !q.data) return <PageSkeleton />;
   const dirty = JSON.stringify(f) !== JSON.stringify(q.data);
   const set = <K extends keyof OrganizationSettings>(k: K, v: OrganizationSettings[K]) => setF({ ...f, [k]: v });
@@ -67,6 +70,19 @@ export function SettingsPage() {
           </div>
           <p className="mt-4 flex items-center gap-2 text-sm text-bark"><Laptop className="size-4 text-dust" aria-hidden />Signed in on other devices or browsers you don’t recognise?</p>
           <Button variant="secondary" size="sm" className="mt-3" loading={signOutAll.pending} onClick={() => void signOutAll.run()}>Sign out everywhere</Button>
+        </Card>
+        <Card className="p-5">
+          <CardHeader title="Your data" subtitle="Everything your organization has stored, for every property" />
+          <p className="mt-3 text-sm text-bark">
+            One ZIP file with a spreadsheet (CSV) for each kind of record: properties, rooms and beds, residents, dues, payments, refunds,
+            complaints, leave, visitors, maintenance, inventory, staff, notices, events, feedback and the list of documents.
+          </p>
+          <p className="mt-2 text-sm text-dust">
+            Passwords are never included, anonymous feedback stays anonymous, and uploaded document files stay in the app. Each download is recorded in the activity log.
+          </p>
+          <Button variant="secondary" size="sm" className="mt-4" icon={<Download className="size-4" />} loading={exportAll.pending} onClick={() => void exportAll.run()}>
+            Download all data
+          </Button>
         </Card>
       </div>
     </form>
