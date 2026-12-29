@@ -3,7 +3,8 @@ import { ServiceError, type ServiceErrorCode } from '../errors';
 /**
  * Tiny fetch wrapper used by all HTTP service adapters.
  * - Sends the access token as `Authorization: Bearer ...` (works for web AND app).
- * - On a 401 it transparently refreshes once and retries.
+ * - On a 401 it transparently refreshes once and retries. Parallel 401s share one refresh:
+ *   the API rotates refresh tokens, so a second refresh with the same token is refused.
  * - Maps the API error envelope `{ error: { code, message, fieldErrors } }`
  *   onto the app's typed `ServiceError`, so pages catch errors exactly as they
  *   did with the mock services.
@@ -48,14 +49,28 @@ async function parse<T>(res: Response): Promise<T> {
   throw new ServiceError(code, message, body?.error?.fieldErrors);
 }
 
-async function tryRefresh(): Promise<boolean> {
-  if (!tokens.refresh) return false;
-  const res = await raw('/auth/refresh', { method: 'POST', body: JSON.stringify({ refreshToken: tokens.refresh }) }, false);
-  if (!res.ok) { tokens.clear(); return false; }
-  const data = (await res.json().catch(() => null))?.data;
-  if (!data) { tokens.clear(); return false; }
-  tokens.set({ accessToken: data.accessToken, refreshToken: data.refreshToken });
+async function doRefresh(): Promise<boolean> {
+  const sent = tokens.refresh;
+  if (!sent) return false;
+  const res = await raw('/auth/refresh', { method: 'POST', body: JSON.stringify({ refreshToken: sent }) }, false);
+  const body = await res.json().catch(() => null);
+  // Only the API itself can end the session. Any other failure (outage, rate limit, a block
+  // page from the host's proxy or a Wi-Fi login page) keeps the tokens and reports unavailable.
+  if (res.status === 401 && body?.error?.code === 'UNAUTHENTICATED') {
+    // Another tab refreshed first and stored newer tokens: use those.
+    if (tokens.refresh && tokens.refresh !== sent) return true;
+    tokens.clear();
+    return false;
+  }
+  if (!res.ok || !body?.data?.accessToken) throw new ServiceError('UNAVAILABLE', UNREACHABLE);
+  tokens.set({ accessToken: body.data.accessToken, refreshToken: body.data.refreshToken });
   return true;
+}
+
+let refreshing: Promise<boolean> | null = null;
+function tryRefresh(): Promise<boolean> {
+  refreshing ??= doRefresh().finally(() => { refreshing = null; });
+  return refreshing;
 }
 
 /**

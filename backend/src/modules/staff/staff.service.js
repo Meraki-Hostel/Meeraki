@@ -4,7 +4,6 @@ import { requireRole, assertPropertyAccess } from "../../utils/scope.js";
 import { iso, todayISO } from "../../utils/money.js";
 import { isEmail, isIndianPhone, normalizePhone } from "../../utils/validators.js";
 import { logActivity } from "../../utils/sideEffects.js";
-import { assertWithinPlan } from "../settings/settings.service.js";
 import { issueInvitation, deliverInvitation, LOGIN_STAFF_ROLES } from "../invitations/invitation.service.js";
 
 function serialize(s) {
@@ -70,7 +69,6 @@ export async function create(auth, actorName, input) {
 
   let invitation = null;
   const row = await prisma.$transaction(async (tx) => {
-    await assertWithinPlan(tx, auth.orgId, { staff: 1 });
     const s = await tx.staffMember.create({
       data: {
         orgId: auth.orgId, propertyId, name: input.name.trim(), role: input.role, phone: normalizePhone(input.phone),
@@ -124,8 +122,6 @@ export async function setStatus(auth, actorName, id, status) {
   requireRole(auth, "owner", "manager");
   const s = await loadForWrite(auth, id);
   const row = await prisma.$transaction(async (tx) => {
-    // Reactivating counts against the plan's staff limit like adding someone.
-    if (s.status === "inactive" && status !== "inactive") await assertWithinPlan(tx, auth.orgId, { staff: 1 });
     const u = await tx.staffMember.update({ where: { id }, data: { status } });
     if (status === "inactive") {
       const users = await tx.user.findMany({ where: { staffId: id }, select: { id: true } });

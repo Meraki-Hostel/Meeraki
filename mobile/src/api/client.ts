@@ -57,15 +57,17 @@ async function doRefresh(): Promise<boolean> {
     // Offline: keep the stored token, the session is not over.
     throw new ApiError('UNAVAILABLE', UNREACHABLE);
   }
-  // Server trouble is not the end of the session: keep the token, report offline.
-  if (res.status >= 500) throw new ApiError('UNAVAILABLE', UNREACHABLE);
-  if (!res.ok) {
+  const json = (await res.json().catch(() => null)) as
+    | { data?: { accessToken?: string; refreshToken?: string } | null; error?: { code?: string } | null }
+    | null;
+  // Only the API itself can end the session. Any other failure (outage, rate limit, a block
+  // page from the host's proxy or a Wi-Fi login page) keeps the token and reports offline.
+  if (res.status === 401 && json?.error?.code === 'UNAUTHENTICATED') {
     await tokens.clear();
     return false;
   }
-  const data = (await res.json().catch(() => null))?.data as { accessToken?: string; refreshToken?: string } | undefined;
-  if (!data?.accessToken) return false;
-  await tokens.set(data);
+  if (!res.ok || !json?.data?.accessToken) throw new ApiError('UNAVAILABLE', UNREACHABLE);
+  await tokens.set(json.data);
   return true;
 }
 

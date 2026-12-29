@@ -10,7 +10,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: process.env.APP_NAME || 'StayPookie',
   slug: 'staypookie',
   description: 'Rent, requests and notices for your hostel — for residents, wardens and owners.',
-  version: '1.0.0', // keep MOBILE_MIN_VERSION / MOBILE_LATEST_VERSION on the API in step
+  version: '1.0.1', // keep MOBILE_MIN_VERSION / MOBILE_LATEST_VERSION on the API in step
   scheme: 'staypookie',
   orientation: 'portrait',
   userInterfaceStyle: 'light',
@@ -61,7 +61,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-web-browser',
   ],
   extra: {
-    // Set by `eas init`; push tokens need it (src/push/register.ts).
-    eas: { projectId: process.env.EAS_PROJECT_ID || undefined },
+    // The Expo project (@staypookie/staypookie). Not a secret. EAS builds and push tokens
+    // (src/push/register.ts) need it; EAS_PROJECT_ID overrides it for another project.
+    eas: { projectId: process.env.EAS_PROJECT_ID || '5cd7ebe6-0c76-4e0d-90d8-5e4337534545' },
   },
 });

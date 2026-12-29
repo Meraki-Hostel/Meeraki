@@ -1,4 +1,5 @@
 import { http, tokens } from './client';
+import { isServiceError } from '../errors';
 import type {
   IAuthService, IPaymentService, SessionInfo, PasswordLoginInput,
   ChargeView, PaymentView, CollectionSummary, RecordPaymentInput, ChargeFilters, PaymentFilters,
@@ -16,7 +17,11 @@ export const httpAuthService: IAuthService = {
   async getSession() {
     if (!tokens.access && !tokens.refresh) return null;
     try { return await http.get<SessionInfo>('/auth/session'); }
-    catch { return null; }
+    catch (e) {
+      // Signed out only when the API refuses this account; anything else can be retried.
+      if (isServiceError(e) && (e.code === 'UNAUTHENTICATED' || e.code === 'FORBIDDEN')) return null;
+      throw e;
+    }
   },
   async loginWithPassword(input: PasswordLoginInput) {
     return storeAndStrip(await http.post<LoginResponse>('/auth/login', input, false));

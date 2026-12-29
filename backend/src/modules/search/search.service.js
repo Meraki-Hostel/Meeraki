@@ -7,7 +7,7 @@ const like = (q) => ({ contains: q, mode: "insensitive" });
 const PAGES = {
   owner: [["Dashboard", "/owner/dashboard"], ["Properties", "/owner/properties"], ["Analytics", "/owner/analytics"], ["Finance", "/owner/finance"],
     ["Staff", "/owner/staff"], ["Complaints", "/owner/complaints"], ["Events", "/owner/events"], ["Inventory", "/owner/inventory"],
-    ["Plans", "/owner/plans"], ["Settings", "/owner/settings"]],
+    ["Plan", "/owner/plans"], ["Settings", "/owner/settings"]],
   manager: [["Dashboard", "/manager/dashboard"], ["Rooms & beds", "/manager/rooms"], ["Students", "/manager/students"], ["Payments", "/manager/payments"],
     ["Complaints", "/manager/complaints"], ["Leave", "/manager/leave"], ["Visitors", "/manager/visitors"], ["Maintenance", "/manager/maintenance"],
     ["Inventory", "/manager/inventory"], ["Staff", "/manager/staff"], ["Announcements", "/manager/announcements"], ["Events", "/manager/events"],

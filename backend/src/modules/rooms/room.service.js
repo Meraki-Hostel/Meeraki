@@ -2,7 +2,6 @@ import { prisma } from "../../config/prisma.js";
 import { notFound, conflict, invalid } from "../../utils/ApiError.js";
 import { assertPropertyAccess, propertyScope, requireRole } from "../../utils/scope.js";
 import { currentPeriod } from "../../utils/money.js";
-import { assertWithinPlan } from "../settings/settings.service.js";
 import { generateRent } from "../payments/charge.service.js";
 import { logActivity, notifyStudentUsers } from "../../utils/sideEffects.js";
 
@@ -48,7 +47,6 @@ export async function create(auth, input, actorName = "Staff") {
   await assertPropertyAccess(auth, propertyId);
   // Room and its beds are one unit: either both exist or neither does.
   return prisma.$transaction(async (tx) => {
-    await assertWithinPlan(tx, auth.orgId, { beds: BEDS_PER_TYPE[input.type] });
     const room = await tx.room.create({
       data: {
         propertyId, number: input.number, floor: input.floor, type: input.type, rent: input.rent,
@@ -75,8 +73,6 @@ export async function createBulk(auth, input, actorName = "Staff") {
 
   // Room and its beds are one unit: either every room (and its beds) exist, or none do.
   return prisma.$transaction(async (tx) => {
-    const totalBeds = input.rooms.reduce((sum, r) => sum + BEDS_PER_TYPE[r.type], 0);
-    await assertWithinPlan(tx, auth.orgId, { beds: totalBeds });
     const rooms = [];
     for (const r of input.rooms) {
       const room = await tx.room.create({
@@ -118,7 +114,6 @@ export async function update(auth, id, input, actorName = "Staff") {
       }
       const missing = LABELS.slice(beds.length, target);
       if (missing.length) {
-        await assertWithinPlan(tx, auth.orgId, { beds: missing.length });
         await tx.bed.createMany({ data: missing.map((label) => ({ roomId: id, propertyId: room.propertyId, label })) });
       }
     }

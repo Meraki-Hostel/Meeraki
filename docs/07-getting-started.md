@@ -5,7 +5,7 @@ Verified steps for running the real app, including gotchas.
 ## Prerequisites
 
 - **Node.js ≥ 20** and npm.
-- A **PostgreSQL** database — the backend ships pointing at a live Neon DB; see the gotcha below before you run anything.
+- **Docker**, for the local PostgreSQL database (`docker-compose.yml` in the repo root). Never use the live database locally; see below.
 - Each app installs on its own — no root `npm install`.
 
 > Node not on PATH? `export PATH="/opt/homebrew/bin:$PATH"`.
@@ -15,12 +15,13 @@ Verified steps for running the real app, including gotchas.
 ### 1. Backend → http://localhost:4000
 
 ```bash
+docker compose up -d db  # repo root: PostgreSQL 16 on 127.0.0.1:5433, data kept in a Docker volume
 cd backend
 npm install
-cp .env.example .env     # fill DATABASE_URL, DIRECT_URL, JWT secrets
+cp .env.example .env     # already points at the local database; set two random JWT secrets
 npm run prisma:generate
-npm run prisma:migrate   # DB change — needs approval, see 04-conventions.md
-npm run db:seed          # demo owner/manager/student, dev DB only
+npm run prisma:deploy    # create the tables in the local database
+npm run db:seed          # demo owner/manager/student, local database only
 npm run dev              # --watch on :4000
 ```
 
@@ -54,12 +55,16 @@ Expo Go works for most screens; Razorpay and push need a dev build
 
 (Password kept as `meraki@123` on purpose — it's hashed into existing DBs; see D-0004.)
 
-## ⚠️ Live-database gotcha
+## ⚠️ Keep off the live database
 
-`backend/.env` has `NODE_ENV=production` and points at the **live Neon
-database** — running locally **reads and writes real data**, and the demo
-seed refuses to run in production. Use a separate dev database and
-`NODE_ENV=development` for day-to-day work. Tracked in D-0003.
+Your `backend/.env` should point at the local database from
+`docker-compose.yml` with `NODE_ENV=development`, as `.env.example` does.
+Never put the live Neon URL in it: anything you run locally (the API, seeds,
+scripts) would read and write real data. Tests use their own local `*_test`
+database and refuse anything else. Only the production API host has the live
+URL. See D-0003 in [06-decisions.md](06-decisions.md).
+
+If your `.env` is older and still has a Neon URL, switch it to the local one.
 
 ## Before you push
 
@@ -77,4 +82,4 @@ npm run verify
 `prototype/` is mock-data-only. `cd prototype && npm install && npm run dev` —
 never point it at the real API.
 
-_Last reviewed: 2026-11-13_
+_Last reviewed: 2026-12-24_

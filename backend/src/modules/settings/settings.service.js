@@ -1,9 +1,9 @@
 import { prisma } from "../../config/prisma.js";
-import { invalid, conflict } from "../../utils/ApiError.js";
+import { invalid } from "../../utils/ApiError.js";
 import { requireRole } from "../../utils/scope.js";
 import { isEmail, isIndianPhone, normalizePhone } from "../../utils/validators.js";
 import { logActivity } from "../../utils/sideEffects.js";
-import { PLANS, planById } from "./plans.js";
+import { PRICING, monthlyAmount } from "./pricing.js";
 
 // Billing defaults follow the agreed rules: rent raised on the 1st and due on the
 // 5th, first month pro-rated, late fee OFF until the owner sets a flat amount.
@@ -70,52 +70,22 @@ export async function update(auth, actorName, patch) {
   return settingsFor(auth.orgId);
 }
 
-// ── Plans ────────────────────────────────────────────────────────────────────
-async function usage(orgId, db = prisma) {
-  const [properties, beds, staff] = await Promise.all([
-    db.property.count({ where: { orgId } }),
-    db.bed.count({ where: { property: { orgId } } }),
-    db.staffMember.count({ where: { orgId, status: { not: "inactive" } } }),
-  ]);
-  return { properties, beds, staff };
-}
-
+// ── Plan ─────────────────────────────────────────────────────────────────────
+/** The price, the owner's occupied beds per property, and what that comes to per month. */
 export async function planUsage(auth) {
   requireRole(auth, "owner");
-  const org = await prisma.organization.findUnique({ where: { id: auth.orgId } });
-  return { plan: planById(org.planId), plans: PLANS, ...(await usage(auth.orgId)) };
-}
-
-export async function changePlan(auth, actorName, planId) {
-  requireRole(auth, "owner");
-  const plan = PLANS.find((p) => p.id === planId);
-  if (!plan) throw invalid({ planId: "Choose a plan" });
-  const u = await usage(auth.orgId);
-  if (u.properties > plan.propertyLimit || u.beds > plan.bedLimit || u.staff > plan.staffLimit) {
-    throw conflict(`Your portfolio is larger than the ${plan.name} plan allows.`);
-  }
-  await prisma.$transaction(async (tx) => {
-    await tx.organization.update({ where: { id: auth.orgId }, data: { planId } });
-    await logActivity(tx, auth, actorName, "settings", `Plan changed to ${plan.name}`, null, "/owner/plans");
+  const [properties, groups] = await Promise.all([
+    prisma.property.findMany({ where: { orgId: auth.orgId }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    prisma.bed.groupBy({ by: ["propertyId", "status"], where: { property: { orgId: auth.orgId } }, _count: true }),
+  ]);
+  const rows = properties.map((p) => {
+    const mine = groups.filter((g) => g.propertyId === p.id);
+    return {
+      id: p.id, name: p.name,
+      occupiedBeds: mine.find((g) => g.status === "occupied")?._count ?? 0,
+      totalBeds: mine.reduce((sum, g) => sum + g._count, 0),
+    };
   });
-  return planUsage(auth);
-}
-
-/**
- * Refuses an addition that would take the organization past its plan limit.
- * `add` = { properties?, beds?, staff? } being added. Call inside the creating
- * transaction so the count includes what is already being written.
- */
-export async function assertWithinPlan(db, orgId, add) {
-  const org = await db.organization.findUnique({ where: { id: orgId }, select: { planId: true } });
-  const plan = planById(org.planId);
-  const u = await usage(orgId, db);
-  const over = [
-    ["properties", "properties", plan.propertyLimit],
-    ["beds", "beds", plan.bedLimit],
-    ["staff", "active staff", plan.staffLimit],
-  ].find(([k, , limit]) => add[k] && u[k] + add[k] > limit);
-  if (over) {
-    throw conflict(`Your ${plan.name} plan allows up to ${over[2]} ${over[1]}. Upgrade your plan to add more.`);
-  }
+  const occupiedBeds = rows.reduce((sum, r) => sum + r.occupiedBeds, 0);
+  return { pricing: PRICING, properties: rows, occupiedBeds, monthlyAmount: monthlyAmount(occupiedBeds) };
 }
