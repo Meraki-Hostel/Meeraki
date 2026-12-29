@@ -1,3 +1,4 @@
+import { timeoutManager } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { ExpoRoot, Stack } from 'expo-router';
 import { Text } from 'react-native';
@@ -35,6 +36,15 @@ for (const name of [
   'account/delete', 'account/profile', 'account/password', 'account/help',
 ]) files[`./${name}.tsx`] = page(name);
 const context = Object.assign((id: string) => files[id], { keys: () => Object.keys(files), resolve: (id: string) => id, id: 'app' });
+
+// The app keeps unused answers for 5 minutes. Without unref, that timer keeps the test process open.
+const unref = <T,>(timer: T): T => { (timer as { unref?: () => void }).unref?.(); return timer; };
+timeoutManager.setTimeoutProvider({
+  setTimeout: (fn, ms) => unref(setTimeout(fn, ms)),
+  clearTimeout: (t) => clearTimeout(t),
+  setInterval: (fn, ms) => unref(setInterval(fn, ms)),
+  clearInterval: (t) => clearInterval(t),
+});
 
 test.each([
   ['student', 'Resident', 'Student home'],

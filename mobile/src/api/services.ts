@@ -231,7 +231,6 @@ export const settings: ISettingsService = {
   get: () => http.get<OrganizationSettings>('/settings'),
   update: (patch) => http.patch<OrganizationSettings>('/settings', patch),
   planUsage: () => http.get<PlanUsage>('/settings/plan'),
-  changePlan: (planId) => http.post<PlanUsage>('/settings/plan', { planId }),
 };
 
 export const payouts: Omit<IPayoutService, 'rename'> = {
