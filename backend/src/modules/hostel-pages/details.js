@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isIndianPhone, normalizePhone } from "../../utils/validators.js";
 
 // The price list, deposit rules and parents section of a public hostel page,
 // stored as one JSON value. Everything is optional while the page is a draft;
@@ -26,7 +27,8 @@ const charge = z.object({
   if (c.kind === "metered" && !c.note) fail("note", "Say how it is worked out, for example ₹9 per unit");
 }).transform((c) => ({ ...c, amount: NEEDS_AMOUNT.includes(c.kind) ? c.amount : undefined, label: c.item === "other" ? c.label : "" }));
 
-const phone = z.string().trim().default("").refine((v) => !v || /^[6-9]\d{9}$/.test(v.replace(/\D/g, "").slice(-10)), "Enter a valid 10-digit mobile number");
+// Stored as the 10 digits only, however it was typed.
+const phone = z.string().trim().default("").refine((v) => !v || isIndianPhone(v), "Enter a valid 10-digit mobile number").transform((v) => (v ? normalizePhone(v) : ""));
 
 export const detailsSchema = z.object({
   charges: z.array(charge).max(20).default([])

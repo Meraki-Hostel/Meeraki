@@ -85,6 +85,7 @@ and local file storage.
 | `PAYMENT_MODE` | `disabled` (default) · `simulated` (development only) · `razorpay` |
 | `MAIL_MODE` | `console` (development default) · `resend` · `disabled` (production default) |
 | `STORAGE_MODE` | `local` (development default) · `r2` · `disabled` (production default) |
+| `PUBLIC_REVIEWS_ENABLED`, `REVIEW_REPORTS_EMAIL` | `false` hides public reviews everywhere. `true` lets owners turn them on; production then needs the address that gets reports |
 | `JOBS_ENABLED` | `true` to run the scheduler in this process; `false` when an external cron calls `npm run job` |
 
 ### Razorpay
@@ -182,6 +183,7 @@ in `SIGNED_URL_TTL_SECONDS`. Object keys contain ids only, never names.
 | `due-reminders` | daily 09:00 | Reminds 2 days before the due date, and 3 and 10 days after |
 | `monthly-snapshot` | 1st, 02:00 | Freezes last month's occupancy and collection for analytics |
 | `cleanup` | daily 03:00 | Expired tokens and invitations, abandoned uploads, enquiries older than 12 months that did not move in |
+| `review-invites` | daily 10:00 | Asks each resident once to write a public review, after 30 days or when they leave (only where reviews are on) |
 
 Each run claims its time slot in the database first, so several API instances
 never run the same job twice. On a host whose instances sleep (free tiers), set

@@ -17,6 +17,7 @@ export const FEATURE_LABEL = {
   payouts: 'Payout accounts',
   plans: 'Plans',
   referrals: 'Refer a friend',
+  reviews: 'Reviews',
   search: 'Search',
   settings: 'Settings',
   staff: 'Staff',

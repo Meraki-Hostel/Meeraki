@@ -15,5 +15,6 @@ routes.get("/summary", validate(summarySchema, "query"), asyncHandler(async (req
 routes.post("/", validate(manualSchema), asyncHandler(async (req, res) => ok(res, await svc.createManual(req.auth, req.body, await actorName(req.auth)), 201)));
 routes.get("/:id/residents", asyncHandler(async (req, res) => ok(res, await svc.matches(req.auth, req.params.id))));
 routes.patch("/:id", validate(statusSchema), asyncHandler(async (req, res) => ok(res, await svc.setStatus(req.auth, req.params.id, req.body, await actorName(req.auth)))));
+routes.delete("/:id/reward", asyncHandler(async (req, res) => ok(res, await svc.cancelReward(req.auth, req.params.id, await actorName(req.auth)))));
 routes.delete("/:id", asyncHandler(async (req, res) => ok(res, await svc.remove(req.auth, req.params.id, await actorName(req.auth)))));
 export const path = "/enquiries";

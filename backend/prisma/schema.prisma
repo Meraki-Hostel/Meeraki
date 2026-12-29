@@ -472,6 +472,7 @@ model Property {
   photos        PropertyPhoto[]
   enquiries     Enquiry[]
   referralRewards ReferralReward[]
+  reviews       Review[]
 
   @@unique([id, orgId]) // target of the same-org composite relations
   @@index([status])
@@ -494,6 +495,8 @@ model HostelPage {
   agreementAt      DateTime?
   // Rupees a resident gets off their rent when a friend they referred moves in. 0 = off.
   referralReward   Int       @default(0)
+  // Show reviews by residents. All of them or none: there is no way to pick.
+  reviewsOn        Boolean   @default(false)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
@@ -663,6 +666,8 @@ model StudentProfile {
   closedAt         DateTime?
   // In the resident's personal link (/hostel/<slug>?ref=<code>). Made when they first open the page.
   referralCode     String?       @unique
+  // Every resident is asked for a review once, so nobody can choose who is asked.
+  reviewInvitedAt  DateTime?
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
@@ -683,6 +688,7 @@ model StudentProfile {
   rewards     ReferralReward[] @relation("RewardedResident")
   broughtBy   ReferralReward?  @relation("ReferredFriend")
   credits     ChargeCredit[]
+  review      Review?
 
   @@index([propertyId, status])
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "StudentProfile_name_trgm")
@@ -1013,6 +1019,53 @@ model Feedback {
 
   @@index([propertyId, createdAt])
   @@index([studentId, category, createdAt])
+}
+
+// A review for the public hostel page. Written to be public, unlike Feedback, which
+// is private and never shown there. A resident record is one stay, so studentId is
+// unique; it is cleared when the resident's account is closed (the review stays).
+model Review {
+  id           String    @id @default(uuid())
+  propertyId   String
+  studentId    String?   @unique
+  rating       Int
+  comment      String
+  reply        String?
+  repliedAt    DateTime?
+  // Set only by the StayPookie team after a report (npm run reviews). Never by the hostel.
+  removedAt    DateTime?
+  removedWhy   String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  property Property        @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  student  StudentProfile? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  reports  ReviewReport[]
+  // CHECK (rating BETWEEN 1 AND 5) in SQL.
+
+  @@index([propertyId, createdAt])
+}
+
+enum ReportReason {
+  abusive
+  false_claim
+  private_details
+  other
+}
+
+model ReviewReport {
+  id        String       @id @default(uuid())
+  reviewId  String
+  reason    ReportReason
+  details   String       @default("")
+  createdAt DateTime     @default(now())
+  decidedAt DateTime?
+  decision  String? // "kept: ..." or "removed: ..."
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@index([reviewId])
+  @@index([decidedAt])
 }
 
 model EmergencyAlert {

@@ -23,6 +23,7 @@ docs tell you *what*, *why*, and *what's left*.
 | [12-accounts-and-access.md](12-accounts-and-access.md) | Outside services, DNS, who owns each account and who else has access. |
 | [13-deletion-requests.md](13-deletion-requests.md) | Account and data deletion requests: how they arrive and what the hostel does. |
 | [14-play-store-release.md](14-play-store-release.md) | Publishing the app on Google Play: setup, builds, store text, declaration answers. |
+| [15-review-rules.md](15-review-rules.md) | Public reviews: the rules, how the team decides a report, and what to settle before turning them on. |
 
 Companion docs at the **repo root** (read outside this planning context too):
 [`../spec.md`](../spec.md) (full product spec) and

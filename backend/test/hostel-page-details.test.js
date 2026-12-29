@@ -74,6 +74,7 @@ describe("price list, deposit rules and parents section", () => {
     await saveDetails(fullDetails({ wardenName: "R. Singh", wardenPhone: "98765 43210", entryTimings: "10 pm", safety: ["CCTV at the gate"], foodMenu: "Mon: poha", licenceNumber: "LIC/12" }));
     const { details } = await read();
     assert.equal(details.wardenName, "R. Singh");
+    assert.equal(details.wardenPhone, "9876543210", "only the 10 digits are kept");
     assert.deepEqual(details.safety, ["CCTV at the gate"]);
   });
 

@@ -74,6 +74,12 @@ export const env = {
     minVersion: process.env.MOBILE_MIN_VERSION || "0.0.0",
     latestVersion: process.env.MOBILE_LATEST_VERSION || process.env.MOBILE_MIN_VERSION || "0.0.0",
   },
+  // Reviews by residents on public hostel pages. Off until the rules are legally
+  // checked and the hostels have agreed. Reports go to reportsEmail (the StayPookie team).
+  reviews: {
+    enabled: process.env.PUBLIC_REVIEWS_ENABLED === "true",
+    reportsEmail: process.env.REVIEW_REPORTS_EMAIL || "",
+  },
   // In-process scheduler (monthly charges, late fees, reminders, cleanup). Turn it
   // off when an external cron runs `npm run job <name>` instead (e.g. a host whose
   // instances sleep). Never on in tests.
@@ -126,6 +132,10 @@ export function configProblems(e = env, production = isProd) {
   }
   if (!(e.storage.maxMb > 0 && e.storage.maxMb <= 50)) problems.push("UPLOAD_MAX_MB must be between 1 and 50");
   if (!production) return problems;
+
+  if (e.reviews?.enabled && !e.reviews.reportsEmail) {
+    problems.push("REVIEW_REPORTS_EMAIL is required when PUBLIC_REVIEWS_ENABLED=true, so reported reviews reach the team");
+  }
 
   if (e.mail.mode === "console") {
     problems.push("MAIL_MODE=console only prints emails to the log and is not allowed in production (use resend, or disabled)");

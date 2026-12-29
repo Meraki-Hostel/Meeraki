@@ -43,6 +43,7 @@ export function PrivacyPage() {
         <li><strong>Your stay and rent:</strong> room and bed, rent and other charges, payments, receipts and refunds.</li>
         <li><strong>Requests you make:</strong> complaints (with any photos or videos), leave, visitors, feedback, emergency alerts and comments.</li>
         <li><strong>If you ask about a bed</strong> on a hostel&apos;s public page, or the hostel notes down your visit or call: your name, phone number, move-in month and budget. See <a href="#enquiries" className="underline">Enquiries</a> below.</li>
+        <li><strong>If you write a public review</strong> of your hostel: the stars and what you wrote. See <a href="#reviews" className="underline">Public reviews</a> below.</li>
         <li><strong>On the mobile app:</strong> a notification token for your phone so we can send push notifications.</li>
         <li><strong>Staff actions:</strong> a log of what staff change, so the hostel can see who did what.</li>
       </ul>
@@ -82,8 +83,17 @@ export function PrivacyPage() {
         <li><strong>Who gets it:</strong> only the hostel you asked. Its manager and owner use it to call or message you about a bed.</li>
         <li><strong>Under 18:</strong> a parent or guardian should ask, with their own name and number.</li>
         <li><strong>If a resident sent you the link:</strong> the hostel sees which resident it was. The resident sees that someone asked and how far it got, but not your name or number.</li>
-        <li><strong>How long:</strong> if you don&apos;t move in, it is deleted 12 months after the hostel last updated it. If you do, it is kept with your resident record.</li>
+        <li><strong>How long:</strong> if you don&apos;t move in, it is deleted 12 months after the hostel last updated it or you last asked, whichever is later. If you do, it is kept with your resident record.</li>
         <li><strong>To have it deleted sooner,</strong> or to stop being contacted, tell the hostel. The phone number is on its page.</li>
+      </ul>
+
+      <h2 id="reviews">Public reviews</h2>
+      <ul>
+        <li><strong>Who can read it:</strong> everyone, on your hostel&apos;s public page. Your name and room are not shown there or to the hostel. StayPookie knows who wrote it, to check that you lived there.</li>
+        <li><strong>Private feedback</strong> to your hostel office is separate and is never made public.</li>
+        <li><strong>Your control:</strong> you can change or delete your review at any time under Feedback.</li>
+        <li><strong>If your account is closed:</strong> the review stays, with nothing that links it to you. Delete it first if you don&apos;t want that.</li>
+        <li><strong>If you report a review:</strong> we store your reason and details, not who you are. The <a href="/review-rules" className="underline">review rules</a> explain how we decide.</li>
       </ul>
 
       <h2>What you can ask for</h2>
@@ -100,7 +110,7 @@ export function PrivacyPage() {
       </p>
       <ul>
         <li><strong>What is deleted:</strong> your sign-in, your profile and resident details, uploaded documents, your requests (complaints, leave, visitors, feedback, emergency alerts), your notifications and your phone&apos;s notification token.</li>
-        <li><strong>What the hostel may keep:</strong> rent charges, payments, receipts and refunds it needs for its accounts and the law, and its log of staff actions. These are kept only as long as needed.</li>
+        <li><strong>What the hostel may keep:</strong> rent charges, payments, receipts and refunds it needs for its accounts and the law, and its log of staff actions. These are kept only as long as needed. A public review stays without any link to you, unless you delete it first.</li>
         <li><strong>How long it takes:</strong> the hostel replies within 30 days. Nothing is deleted before then, and you can keep using your account.</li>
         <li><strong>If you can&apos;t sign in:</strong> contact your hostel office and they will handle it the same way.</li>
       </ul>

@@ -43,7 +43,8 @@ There's no "pending" list or status yet, so keep track of the 30 days yourself. 
    - deletes their uploaded documents and files (also from storage), complaints, leave, visitor and feedback records,
      emergency alerts, notifications, and their phones' push tokens.
 5. **What stays:** their name and resident code, stay dates, every rent charge, payment, receipt and refund, and the
-   activity log. The privacy policy tells the person these are kept.
+   activity log. A public review also stays, with nothing that links it to them; they can delete it themselves first.
+   The privacy policy tells the person these are kept.
 6. **Tell the person it's done**, and what was kept and why.
 
 Pressing Close account twice is harmless: the second time nothing changes. The profile records when it was closed

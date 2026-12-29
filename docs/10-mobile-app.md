@@ -95,7 +95,7 @@ the web page in the browser.
 | Visitors — pre-register, track | `visitors` |
 | Profile — edit contact / emergency details | `auth/profile`, `students` |
 | Documents — view, upload | `documents`, `uploads` |
-| Feedback | `feedback` |
+| Feedback, and a public review when the hostel shows them | `feedback`, `reviews` |
 | Refer a friend — share link, progress | `referrals` |
 | Emergency — one-tap alert | `emergency` |
 

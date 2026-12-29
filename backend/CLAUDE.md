@@ -10,6 +10,7 @@ npm run prisma:migrate   # prisma migrate dev; after schema edits: -- --name <ch
 npm run db:seed          # local demo org/users/property/rooms/dues (password meraki@123); refuses NODE_ENV=production
 npm run db:seed:prod     # first organization + owner only, from ORG_NAME/OWNER_* env; refuses if users exist
 npm run job <name>       # run one scheduled job once, for an external cron (see "Scheduled jobs" below)
+npm run reviews          # StayPookie team: list and decide reports about public reviews
 npm run build            # prisma generate + migrate deploy (used by deploy hosts)
 npm start
 ```
@@ -40,7 +41,7 @@ src/utils/               ApiError, respond.ok, asyncHandler, scope, money, ledge
 prisma/schema.prisma     models + enums; migrations/ committed
 ```
 
-29 modules are mounted: referrals (a resident's link and rewards), enquiries (people asking about a bed; the public form posts under `/public`), hostel-pages (owner's side of the public hostel page) and public (`/public/*`: no login, rate limited per IP; build responses field by field like `hostel-pages/public-view.js`, never by spreading a row), devices (mobile push) and app (public `/app/config` for the mobile app), account (`POST /account/deletion-request`, see `docs/13-deletion-requests.md`), auth, invitations, properties, rooms (+ beds), students, payments (+ charges, refunds), settings, analytics, uploads, misc (activity, notifications), and — all wired, none mocked — complaints, leave, visitors, maintenance, inventory, announcements, events, staff, feedback, documents, search, emergency.
+30 modules are mounted: reviews (public reviews by residents, see below), referrals (a resident's link and rewards), enquiries (people asking about a bed; the public form posts under `/public`), hostel-pages (owner's side of the public hostel page) and public (`/public/*`: no login, rate limited per IP; build responses field by field like `hostel-pages/public-view.js`, never by spreading a row), devices (mobile push) and app (public `/app/config` for the mobile app), account (`POST /account/deletion-request`, see `docs/13-deletion-requests.md`), auth, invitations, properties, rooms (+ beds), students, payments (+ charges, refunds), settings, analytics, uploads, misc (activity, notifications), and — all wired, none mocked — complaints, leave, visitors, maintenance, inventory, announcements, events, staff, feedback, documents, search, emergency.
 
 ## Module recipe (follow auth/payments as examples)
 
@@ -83,6 +84,7 @@ prisma/schema.prisma     models + enums; migrations/ committed
 - Files (`STORAGE_MODE`): `local` (dev only, under `STORAGE_LOCAL_DIR`), `r2` (Cloudflare R2, presigned upload/download URLs, see `README.md`), `disabled` (prod default; uploads say "not set up").
 - Hostel photos are the one public file type: the owner sends the image to the API, `hostel-pages/photos.service.js` re-encodes it with `sharp` (this removes location data) into two JPEG sizes under `public/property/...`, and `/public/photos/:id/:size.jpg` serves them only while the page is published. They have their own table (`PropertyPhoto`), never `Upload`, so a private file cannot be reached that way.
 - Push (`PUSH_MODE`): `console` (dev, kept in `pushOutbox` and logged), `expo` (Expo Push Service), `disabled` (prod default; `POST /devices` answers `NOT_CONFIGURED`). Push is an **outbox over `Notification`**: never send a push from inside a transaction. `utils/sideEffects.js` only calls `kickPush()`; `modules/devices/push.dispatch.js` claims committed rows with `pushedAt IS NULL` (`FOR UPDATE SKIP LOCKED`, so instances never double-send), sends, drops `DeviceNotRegistered` tokens, and releases the rows if the whole request fails. It runs ~1.5 s after a kick and on a 15 s sweep in the API process; `npm run job push` does one pass for hosts that sleep. Rows older than an hour are never pushed. Raw SQL times are bound as naive UTC text cast to `timestamp` — a bound JS Date or `now()` is shifted by the session time zone.
+- **Reviews** (`modules/reviews`, off until `PUBLIC_REVIEWS_ENABLED=true`) are separate from private `Feedback`, which must never be published. Nobody but the writer changes a review: the owner shows all or none (`HostelPage.reviewsOn`) and replies. Only the StayPookie team removes one, from a report, with `npm run reviews` and the rules in `docs/15-review-rules.md`; keep those, `/review-rules` on the web and the code in step. Never return or log who wrote a review, not even to the owner, and never tie a reward to one. A resident can write after 30 days (from `joinedOn` or `createdAt`, whichever is later) and one fully paid rent. Closing an account keeps the review and clears `studentId`.
 - Enquiries hold the details of people who are not residents. Keep names and numbers out of notifications and the activity log (they outlive the enquiry), and keep the 12-month deletion in `purgeOldEnquiries` and the privacy policy in step.
 - `JOBS_ENABLED=true` runs scheduled jobs inline in this process (rent generation on the 1st, late fees, due reminders at -2/+3/+10 days, monthly analytics snapshots, abandoned-upload cleanup, and `digest`: Monday 08:00, one email per user with `preferences.emailDigest` on listing their unread notifications from the last 7 days; does nothing when `MAIL_MODE=disabled`). Set it `false` on a host that sleeps idle instances and run `npm run job <name>` from an external cron instead.
 
@@ -92,7 +94,7 @@ Prisma cannot express these, so they are in migrations, not `schema.prisma` — 
 
 - Referential/state: `Bed_occupied_iff_student`, `StudentProfile_moved_out_has_no_bed`, `Payment_one_pending_per_charge` (partial unique index — backs the "can't double-start pay-now" guard; see `payment.service.js`).
 - Non-negative/positive amounts: `Payment_amount_positive`, `Refund_amount_positive`, `RentCharge_amount_nonnegative`, `RentCharge_credit_nonnegative`, `ChargeCredit_amount_positive`, `ReferralReward_amounts`, `InventoryItem_amounts_nonnegative`, `InventoryTransaction_quantity_positive`, `MaintenanceTicket_costs_nonnegative`, `Upload_size_positive`, `HostelEvent_capacity_nonnegative`.
-- Shape: `LeaveRequest_dates_ordered`, `Feedback_rating_range`, `Announcement_audience_type`, `InventoryTransaction_type`, `Upload_purpose`, `Device_platform`.
+- Shape: `LeaveRequest_dates_ordered`, `Feedback_rating_range`, `Review_rating_range`, `Announcement_audience_type`, `InventoryTransaction_type`, `Upload_purpose`, `Device_platform`.
 
 ## Deploy
 

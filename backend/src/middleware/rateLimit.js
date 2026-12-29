@@ -68,6 +68,12 @@ export const publicLimiter = rateLimit({
   handler: tooMany("Too many requests. Wait a moment and try again."),
 });
 
+// Reporting a review also writes and emails the team.
+export const reportLimiter = rateLimit({
+  windowMs: FIFTEEN_MIN, max: 10, standardHeaders: true, legacyHeaders: false,
+  handler: tooMany("Too many reports from this network. Try again in 15 minutes."),
+});
+
 // The enquiry form writes to the database and alerts a manager, so it is far stricter.
 export const enquiryLimiter = rateLimit({
   windowMs: FIFTEEN_MIN, max: 10, standardHeaders: true, legacyHeaders: false,

@@ -12,13 +12,14 @@ import { DOC_LABEL } from '@/features/manager/StudentProfilePage';
  * Internal ids are left out wherever a readable value exists.
  */
 export async function buildMyData() {
-  const [me, complaints, leaves, visitors, feedback, documents] = await Promise.all([
+  const [me, complaints, leaves, visitors, feedback, documents, review] = await Promise.all([
     services.students.me(),
     services.complaints.list(),
     services.leave.list(),
     services.visitors.list(),
     services.feedback.mine(),
     services.documents.mine(),
+    services.reviews.mine(),
   ]);
   const s = me.student;
   const periodOf = new Map(me.charges.map((c) => [c.id, c.period]));
@@ -65,6 +66,9 @@ export async function buildMyData() {
     feedback: feedback.map((f) => ({
       category: sentenceCase(f.category), rating: f.rating, comment: f.comment, anonymous: f.anonymous, givenAt: f.createdAt,
     })),
+    publicReview: review.review
+      ? { rating: review.review.rating, comment: review.review.comment, postedAt: review.review.createdAt, hostelReply: review.review.reply ?? null, removedBecause: review.review.removedWhy ?? null }
+      : null,
     documents: documents.map((d) => ({
       document: DOC_LABEL[d.type], status: sentenceCase(d.status), fileName: d.fileName ?? null,
       sizeKb: d.fileSizeKb ?? null, uploadedAt: d.uploadedAt ?? null, note: d.note ?? null,

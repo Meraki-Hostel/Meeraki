@@ -19,6 +19,7 @@ import { HostelPhotosCard } from './HostelPhotosCard';
 import { HostelDetailsCard } from './HostelDetailsCard';
 import { AgreementCard } from './AgreementCard';
 import { ReferralCard } from './ReferralCard';
+import { ReviewsCard } from './ReviewsCard';
 
 /** Owner: write, preview, publish and share the hostel's public page. */
 export function PublicPageTab({ propertyId }: { propertyId: string }) {
@@ -33,6 +34,7 @@ export function PublicPageTab({ propertyId }: { propertyId: string }) {
             <HostelPhotosCard propertyId={propertyId} />
             {page.saved && <AgreementCard page={page} />}
             {page.saved && <ReferralCard key={page.referralReward} page={page} />}
+            {page.saved && <ReviewsCard propertyId={propertyId} />}
           </div>
           <PublishCard page={page} />
         </div>

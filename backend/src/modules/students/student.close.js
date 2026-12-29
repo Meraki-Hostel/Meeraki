@@ -49,6 +49,8 @@ export async function closeAccount(auth, id, actorName = "Owner") {
     ]);
     await tx.documentRecord.deleteMany({ where: { studentId: id } });
     await tx.invitation.deleteMany({ where: { studentId: id } });
+    // The review stays, tied to nobody: an owner must not be able to remove one by closing the account.
+    await tx.review.updateMany({ where: { studentId: id }, data: { studentId: null } });
     // Still counted as a move-in, without saying who asked.
     await tx.enquiry.updateMany({ where: { studentId: id }, data: { name: "", phone: "" } });
     await tx.studentProfile.update({ where: { id }, data: cleared() });

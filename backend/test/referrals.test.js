@@ -214,4 +214,62 @@ describe("referrals: the reward", () => {
     await settleReferrals();
     assert.equal((await prisma.chargeCredit.aggregate({ _sum: { amount: true } }))._sum.amount, 1000);
   });
+
+  describe("the owner cancels a wrong reward", () => {
+    const cancel = (id, client = owner) => client.delete(`/enquiries/${id}/reward`);
+    const rewarded = async (amount = 1000) => {
+      await setReward(amount);
+      const r = await friendMovesIn();
+      await pay(r.rent.id, r.rent.amount);
+      assert.equal(await prisma.referralReward.count(), 1);
+      return r;
+    };
+
+    test("the money taken off is due again, the link goes, and the reward does not come back by itself", async () => {
+      const { enquiryId, friend } = await rewarded();
+      const before = await dueOf(w.residentA.id);
+      const res = await cancel(enquiryId);
+      assert.equal(res.status, 200, JSON.stringify(res.body));
+      const e = res.body.data;
+      assert.deepEqual([e.status, e.studentId, e.rewardGiven, e.rewardAmount, e.referrerName], ["visited", undefined, false, 1000, "Resident A"]);
+      const after = await dueOf(w.residentA.id);
+      assert.equal(after.student.balance, before.student.balance + 1000);
+      assert.equal(after.charges.find((c) => c.id === w.chargeA.id).credit, 0);
+      await settleReferrals();
+      await settleReferrals({ friendId: friend.id });
+      assert.deepEqual([await prisma.referralReward.count(), await prisma.chargeCredit.count()], [0, 0]);
+      assert.deepEqual([(await mine()).earned, (await mine()).left], [0, 0]);
+      const note = await prisma.notification.findFirst({ where: { recipientUserId: w.users.studentA.id, title: "Referral reward cancelled" } });
+      assert.match(note.body, /₹1,000 already taken off your rent is due again/);
+      assert.ok(!note.body.includes("Ravi"));
+      assert.ok(await prisma.activityLog.findFirst({ where: { message: "Referral reward of ₹1,000 for Resident A cancelled; ₹1,000 is due again" } }));
+      assert.equal((await cancel(enquiryId)).status, 409, "there is nothing left to cancel");
+      assert.equal((await manager.patch(`/enquiries/${enquiryId}`, { status: "contacted" })).status, 200, "the enquiry can be corrected");
+    });
+
+    test("every credit is undone when a big reward was spread over several rents", async () => {
+      const { enquiryId } = await rewarded(12000);
+      await prisma.rentCharge.create({ data: { studentId: w.residentA.id, propertyId: w.A.id, period: "2030-01", amount: 9500, dueDate: new Date("2030-01-05") } });
+      await settleReferrals();
+      assert.ok(await prisma.chargeCredit.count() > 1);
+      assert.equal((await cancel(enquiryId)).status, 200);
+      assert.equal(await prisma.chargeCredit.count(), 0);
+      assert.equal((await prisma.rentCharge.aggregate({ _sum: { credit: true } }))._sum.credit, 0);
+    });
+
+    test("cancelling twice, or while a settlement runs, leaves no credit behind", async () => {
+      const { enquiryId } = await rewarded(12000);
+      await prisma.rentCharge.create({ data: { studentId: w.residentA.id, propertyId: w.A.id, period: "2030-01", amount: 9500, dueDate: new Date("2030-01-05") } });
+      const [a, b] = await Promise.all([cancel(enquiryId), cancel(enquiryId), settleReferrals(), settleReferrals()]);
+      assert.deepEqual([a.status, b.status].sort(), [200, 409]);
+      assert.deepEqual([await prisma.referralReward.count(), await prisma.chargeCredit.count()], [0, 0]);
+      assert.equal((await prisma.rentCharge.aggregate({ _sum: { credit: true } }))._sum.credit, 0);
+    });
+
+    test("only the owner of that hostel can", async () => {
+      const { enquiryId } = await rewarded();
+      for (const [c, code] of [[manager, 403], [student, 403], [await as(x.users.ownerX), 404], [anon, 401]]) assert.equal((await cancel(enquiryId, c)).status, code);
+      assert.equal(await prisma.referralReward.count(), 1);
+    });
+  });
 });

@@ -7,6 +7,7 @@ import { generateRent, applyLateFees } from "../modules/payments/charge.service.
 import { purgeAbandoned } from "../modules/uploads/upload.service.js";
 import { purgeClosedAccountFiles } from "../modules/students/student.close.js";
 import { purgeOldEnquiries } from "../modules/enquiries/enquiry.service.js";
+import { inviteReviewers } from "../modules/reviews/review.service.js";
 import { snapshotMonth } from "../modules/analytics/analytics.service.js";
 import { storageEnabled } from "../services/storage.js";
 import { dispatchPending } from "../modules/devices/push.dispatch.js";
@@ -64,6 +65,8 @@ export const JOBS = {
   "due-reminders": { cron: "0 9 * * *", slot: () => todayISO(), run: () => sendDueReminders().then((sent) => ({ sent })) },
   "monthly-snapshot": { cron: "0 2 1 * *", slot: () => currentPeriod(), run: () => snapshotMonth(previousPeriod(currentPeriod())) },
   cleanup: { cron: "0 3 * * *", slot: () => todayISO(), run: cleanup },
+  // Asks each resident once, after 30 days and one fully paid rent. Does nothing while reviews are off.
+  "review-invites": { cron: "0 10 * * *", slot: () => todayISO(), run: () => inviteReviewers().then((invited) => ({ invited })) },
   // Monday 08:00: unread notifications from the last 7 days, for users with Email digest on.
   digest: { cron: "0 8 * * 1", slot: () => todayISO(), run: () => sendWeeklyDigest() },
   // Not scheduled here: the API process sweeps every 15 s on its own. This entry is

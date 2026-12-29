@@ -8,6 +8,7 @@ import { formatDate, formatDateTime, formatINR, formatPeriod, formatPhone } from
 import { isIndianPhone, normalizePhone } from '@/lib/validation';
 import { cn } from '@/lib/cn';
 import { EnquiryForm } from './EnquiryForm';
+import { HostelReviews } from './HostelReviews';
 
 const FOR: Record<PropertyType, string> = { boys: 'Boys hostel', girls: 'Girls hostel', coed: 'Co-ed hostel' };
 const ROOM: Record<RoomType, string> = { single: 'Single room', double: 'Double sharing', triple: 'Triple sharing', quad: 'Four sharing' };
@@ -175,6 +176,8 @@ export function HostelPageView({ hostel, preview = false, source = 'page', refer
           </ul>
         </Section>
       )}
+
+      {hostel.reviews && <Section title="Reviews from residents"><HostelReviews hostelName={hostel.name} reviews={hostel.reviews} preview={preview} /></Section>}
     </div>
   );
 }

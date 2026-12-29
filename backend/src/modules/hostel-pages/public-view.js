@@ -1,11 +1,13 @@
 import { prisma } from "../../config/prisma.js";
 import { publicPhotos } from "./photos.service.js";
+import { publicReviews } from "../reviews/review.view.js";
 import { missingDetails, monthlyExtras, readDetails } from "./details.js";
 
 /**
  * What anyone on the internet may read about a hostel. Built field by field, never
  * by spreading a database row, so a column added later cannot leak by accident.
- * It holds no resident, bed or internal ids.
+ * It holds no resident, bed or internal ids, except random photo and review ids, which
+ * only work while the page is published.
  * `preview`: photo links are short-lived signed ones, because public photo links
  * answer only once the page is published.
  */
@@ -54,6 +56,8 @@ export async function publicView(page, property, { preview = false } = {}) {
     details,
     detailsUpdatedAt: page.detailsUpdatedAt?.toISOString(),
     hasAgreement: Boolean(page.agreementAt),
+    // Absent while reviews are off, on this server or for this hostel.
+    reviews: await publicReviews(page),
     // When a bed last changed, so visitors can judge how fresh the count is.
     bedsUpdatedAt: changed ? changed.toISOString() : undefined,
   };

@@ -9,6 +9,7 @@ export const httpEnquiryService: IEnquiryService = {
   create: (input) => http.post<Enquiry>('/enquiries', input),
   setStatus: (id, status, studentId) => http.patch<Enquiry>(`/enquiries/${id}`, { status, studentId }),
   residents: (id) => http.get<Array<{ id: ID; name: string; likely: boolean }>>(`/enquiries/${id}/residents`),
+  cancelReward: (id) => http.del<Enquiry>(`/enquiries/${id}/reward`),
   remove: (id) => http.del<{ id: ID }>(`/enquiries/${id}`),
 };
 

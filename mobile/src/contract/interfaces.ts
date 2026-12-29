@@ -4,9 +4,9 @@
 import type {
   ActivityCategory, ActivityLog, Announcement, AnnouncementAudience, AnnouncementCategory, Bed, BedStatus, ChargeStatus,
   ChargeWithBalance, Complaint, ComplaintCategory, ComplaintStatus, DocumentRecord, Feedback, FeedbackCategory, HostelEvent,
-  Enquiry, EnquiryBy, EnquirySource, EnquiryStatus, EventCategory, EventStatus, HostelDetails, HostelPage, HostelPhoto, ID, InventoryCategory, InventoryItem, InventoryTransaction, InventoryTxnType, Invitation,
-  LeaveRequest, MyReferrals, MaintenanceCategory, MaintenanceStatus, MaintenanceTicket, Notification, NotificationCategory,
-  OrganizationSettings, Payment, PaymentMethod, PayoutAccount, PayoutBusinessType, PendingOnlinePayment, Priority, RentCharge, Property, PropertyStatus, PropertyType, PublicHostel, Receipt, Role, Room,
+  Enquiry, EnquiryBy, EnquirySource, EnquiryStatus, EventCategory, EventStatus, HostelDetails, HostelPage, HostelPhoto, HostelReviews, ID, InventoryCategory, InventoryItem, InventoryTransaction, InventoryTxnType, Invitation,
+  LeaveRequest, MyReferrals, MyReview, MaintenanceCategory, MaintenanceStatus, MaintenanceTicket, Notification, NotificationCategory,
+  OrganizationSettings, Payment, PaymentMethod, PayoutAccount, PayoutBusinessType, PendingOnlinePayment, Priority, RentCharge, Property, PropertyStatus, PropertyType, PublicHostel, Receipt, ReportReason, ReviewRating, Role, Room,
   RoomStatus, RoomType, Session, Shift, StaffMember, StaffRole, StaffStatus, StudentProfile, StudentStatus, SubscriptionPlan, User,
   UserPreferences, VisitorRequest,
 } from './domain';
@@ -166,11 +166,29 @@ export interface IEnquiryService {
   setStatus(id: ID, status: EnquiryStatus, studentId?: ID): Promise<Enquiry>;
   /** Residents of that hostel who can be linked, likely matches (same phone number) first. */
   residents(id: ID): Promise<Array<{ id: ID; name: string; likely: boolean }>>;
+  /** Owner only. Takes the referral reward back, with any part already used, and unlinks the resident. */
+  cancelReward(id: ID): Promise<Enquiry>;
   remove(id: ID): Promise<{ id: ID }>;
 }
 export interface IReferralService {
   /** The signed-in resident's own link and referrals. */
   mine(): Promise<MyReferrals>;
+}
+export interface ReviewInput { rating: ReviewRating; comment: string }
+/** `enabled` is false when this server has no reviews at all. */
+export type OwnerReviews = Partial<HostelReviews> & Pick<HostelReviews, 'count' | 'items'> & { enabled: boolean; on: boolean };
+export interface IReviewService {
+  mine(): Promise<MyReview>;
+  /** Writes the resident's one review, or changes it. Public at once. */
+  save(input: ReviewInput): Promise<MyReview>;
+  remove(): Promise<MyReview>;
+  /** Owner only. The owner can show all reviews or none, and reply; never edit or hide one. */
+  forProperty(propertyId: ID): Promise<OwnerReviews>;
+  setOn(propertyId: ID, on: boolean): Promise<OwnerReviews>;
+  /** An empty reply takes the reply away. */
+  reply(id: ID, reply: string): Promise<OwnerReviews>;
+  /** No login. Goes to the StayPookie team, not to the hostel. */
+  report(id: ID, input: { reason: ReportReason; details: string }): Promise<void>;
 }
 export interface HostelPageInput { slug: string; description: string }
 export interface IHostelPageService {
@@ -179,9 +197,9 @@ export interface IHostelPageService {
   save(propertyId: ID, input: HostelPageInput): Promise<HostelPage>;
   /** Can be saved half-filled until the page is public. */
   saveDetails(propertyId: ID, details: HostelDetails): Promise<HostelPage>;
-  /** Refused while anything in `missing` is still open. */
   /** 0 turns referral rewards off. */
   setReferralReward(propertyId: ID, amount: number): Promise<HostelPage>;
+  /** Refused while anything in `missing` is still open. */
   setPublished(propertyId: ID, published: boolean): Promise<HostelPage>;
   addAgreement(propertyId: ID, file: File): Promise<HostelPage>;
   removeAgreement(propertyId: ID): Promise<HostelPage>;
@@ -364,5 +382,5 @@ export interface Services {
   complaints: IComplaintService; leave: ILeaveService; visitors: IVisitorService; maintenance: IMaintenanceService;
   inventory: IInventoryService; announcements: IAnnouncementService; events: IEventService; staff: IStaffService;
   feedback: IFeedbackService; documents: IDocumentService; notifications: INotificationService; activity: IActivityService;
-  analytics: IAnalyticsService; settings: ISettingsService; payouts: IPayoutService; hostelPages: IHostelPageService; enquiries: IEnquiryService; referrals: IReferralService; search: ISearchService; emergency: IEmergencyService; uploads: IUploadService;
+  analytics: IAnalyticsService; settings: ISettingsService; payouts: IPayoutService; hostelPages: IHostelPageService; enquiries: IEnquiryService; referrals: IReferralService; reviews: IReviewService; search: ISearchService; emergency: IEmergencyService; uploads: IUploadService;
 }
