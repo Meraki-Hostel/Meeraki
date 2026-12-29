@@ -11,7 +11,7 @@ type Status = 'loading' | 'signedOut' | 'signedIn';
 interface SessionContext {
   status: Status;
   user: User | null;
-  /** Set when the stored session could not be checked because the phone is offline. */
+  /** Set when the stored session could not be checked (phone offline, server down or busy). */
   offline: boolean;
   signIn(input: { role: Role; identifier: string; password: string }): Promise<void>;
   signOut(options?: { everywhere?: boolean }): Promise<void>;
@@ -50,8 +50,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         void registerForPush();
       } catch (e) {
         if (cancelled) return;
-        if (e instanceof ApiError && e.code === 'UNAVAILABLE') { setOffline(true); setStatus('loading'); return; }
-        await endLocally();
+        // Sign out only when the API refuses this account; anything else can be retried.
+        if (e instanceof ApiError && (e.code === 'UNAUTHENTICATED' || e.code === 'FORBIDDEN')) { await endLocally(); return; }
+        setOffline(true);
+        setStatus('loading');
       }
     })();
     return () => { cancelled = true; };

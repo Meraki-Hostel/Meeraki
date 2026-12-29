@@ -10,7 +10,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: process.env.APP_NAME || 'StayPookie',
   slug: 'staypookie',
   description: 'Rent, requests and notices for your hostel — for residents, wardens and owners.',
-  version: '1.0.0', // keep MOBILE_MIN_VERSION / MOBILE_LATEST_VERSION on the API in step
+  version: '1.0.1', // keep MOBILE_MIN_VERSION / MOBILE_LATEST_VERSION on the API in step
   scheme: 'staypookie',
   orientation: 'portrait',
   userInterfaceStyle: 'light',
