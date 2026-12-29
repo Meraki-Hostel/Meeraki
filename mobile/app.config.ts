@@ -61,7 +61,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-web-browser',
   ],
   extra: {
-    // Set by `eas init`; push tokens need it (src/push/register.ts).
-    eas: { projectId: process.env.EAS_PROJECT_ID || undefined },
+    // The Expo project (@staypookie/staypookie). Not a secret. EAS builds and push tokens
+    // (src/push/register.ts) need it; EAS_PROJECT_ID overrides it for another project.
+    eas: { projectId: process.env.EAS_PROJECT_ID || '5cd7ebe6-0c76-4e0d-90d8-5e4337534545' },
   },
 });
