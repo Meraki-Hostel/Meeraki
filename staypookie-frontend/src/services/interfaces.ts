@@ -1,9 +1,9 @@
 import type {
   ActivityCategory, ActivityLog, Announcement, AnnouncementAudience, AnnouncementCategory, Bed, BedStatus, ChargeStatus,
   ChargeWithBalance, Complaint, ComplaintCategory, ComplaintStatus, DocumentRecord, Feedback, FeedbackCategory, HostelEvent,
-  EventCategory, EventStatus, ID, InventoryCategory, InventoryItem, InventoryTransaction, InventoryTxnType, Invitation,
+  EventCategory, EventStatus, HostelPage, ID, InventoryCategory, InventoryItem, InventoryTransaction, InventoryTxnType, Invitation,
   LeaveRequest, MaintenanceCategory, MaintenanceStatus, MaintenanceTicket, Notification, NotificationCategory,
-  OrganizationSettings, Payment, PaymentMethod, PayoutAccount, PayoutBusinessType, PendingOnlinePayment, Priority, RentCharge, Property, PropertyStatus, PropertyType, Receipt, Role, Room,
+  OrganizationSettings, Payment, PaymentMethod, PayoutAccount, PayoutBusinessType, PendingOnlinePayment, Priority, RentCharge, Property, PropertyStatus, PropertyType, PublicHostel, Receipt, Role, Room,
   RoomStatus, RoomType, Session, Shift, StaffMember, StaffRole, StaffStatus, StudentProfile, StudentStatus, SubscriptionPlan, User,
   UserPreferences, VisitorRequest,
 } from '@/types/domain';
@@ -145,6 +145,18 @@ export interface IPropertyService {
   create(input: PropertyInput): Promise<Property>;
   update(id: ID, input: Partial<PropertyInput>): Promise<Property>;
   setStatus(id: ID, status: PropertyStatus): Promise<Property>;
+}
+export interface HostelPageInput { slug: string; description: string }
+export interface IHostelPageService {
+  /** Owner only: settings of one hostel's public page. */
+  get(propertyId: ID): Promise<HostelPage>;
+  save(propertyId: ID, input: HostelPageInput): Promise<HostelPage>;
+  setPublished(propertyId: ID, published: boolean): Promise<HostelPage>;
+  /** What visitors will see, also before publishing. */
+  preview(propertyId: ID): Promise<PublicHostel>;
+  qrPng(propertyId: ID): Promise<Blob>;
+  /** No login needed. Null when there is no published page at this link. */
+  publicHostel(slug: string): Promise<PublicHostel | null>;
 }
 export interface IRoomService {
   list(filters?: { propertyId?: ID }): Promise<RoomWithBeds[]>;
@@ -309,5 +321,5 @@ export interface Services {
   complaints: IComplaintService; leave: ILeaveService; visitors: IVisitorService; maintenance: IMaintenanceService;
   inventory: IInventoryService; announcements: IAnnouncementService; events: IEventService; staff: IStaffService;
   feedback: IFeedbackService; documents: IDocumentService; notifications: INotificationService; activity: IActivityService;
-  analytics: IAnalyticsService; settings: ISettingsService; payouts: IPayoutService; search: ISearchService; emergency: IEmergencyService; uploads: IUploadService;
+  analytics: IAnalyticsService; settings: ISettingsService; payouts: IPayoutService; hostelPages: IHostelPageService; search: ISearchService; emergency: IEmergencyService; uploads: IUploadService;
 }

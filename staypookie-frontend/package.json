@@ -9,7 +9,8 @@
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
     "preview": "vite preview",
-    "check:bundle": "node scripts/check-bundle.mjs"
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "test": "node --test \"netlify/test/*.test.mjs\""
   },
   "dependencies": {
     "@fontsource-variable/figtree": "5.1.1",
