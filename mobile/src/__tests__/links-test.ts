@@ -1,4 +1,4 @@
-import { appRouteFor, HOME, NOTIFICATIONS_ROUTE, searchRouteFor } from '@/lib/links';
+import { appRouteFor, NOTIFICATIONS_ROUTE, searchRouteFor } from '@/lib/links';
 
 test.each([
   ['/student/rent', 'student', '/student/rent'],
@@ -13,13 +13,14 @@ test.each([
   ['/manager/feedback', 'manager', '/manager/feedback'],
   ['/owner/finance', 'owner', '/owner/finance'],
   ['/owner/inventory', 'owner', '/owner/inventory'],
+  ['/owner/settings', 'owner', '/owner/settings'],
+  ['/owner/plans', 'owner', '/owner/plans'],
+  ['/owner/payouts', 'owner', '/owner/payouts'],
+  ['/owner/analytics', 'owner', '/owner/analytics'],
+  ['/manager/staff', 'manager', '/manager/staff'],
+  ['/manager/activity', 'manager', '/manager/activity'],
 ] as const)('%s for %s → %s', (link, role, to) => {
   expect(appRouteFor(link, role)).toBe(to);
-});
-
-test('web-only pages open the role home, not a dead end', () => {
-  expect(appRouteFor('/owner/settings', 'owner')).toBe(HOME.owner);
-  expect(appRouteFor('/manager/activity', 'manager')).toBe(HOME.manager);
 });
 
 test("another role's link, unknown or missing links open the notifications list", () => {
@@ -38,15 +39,14 @@ test.each([
   ['/manager/complaints?id=c-1', 'manager', '/manager/complaints/c-1'],
   ['/student/rent', 'student', '/student/rent'],
   ['/notifications', 'student', NOTIFICATIONS_ROUTE],
-  ['/profile', 'manager', '/manager/me'],
+  ['/profile', 'manager', '/account/profile'],
+  ['/manager/staff', 'manager', '/manager/staff'],
   ['/help', 'student', '/account/help'],
   ['/help', 'owner', '/account/help'],
 ] as const)('search result %s for %s → %s', (link, role, to) => {
   expect(searchRouteFor(link, role)).toBe(to);
 });
 
-test('search results with no app screen open on the web, not home or notifications', () => {
-  expect(searchRouteFor('/manager/staff', 'manager')).toBeNull();
-  expect(searchRouteFor('/owner/settings', 'owner')).toBeNull();
+test('a search result with no app screen has no route', () => {
   expect(searchRouteFor('/student/something-new', 'student')).toBeNull();
 });

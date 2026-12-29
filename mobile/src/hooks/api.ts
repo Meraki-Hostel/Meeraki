@@ -36,12 +36,15 @@ export function useAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>
     onSuccess: () => qc.invalidateQueries(),
     onError: (e) => setFieldErrors(e.fieldErrors ?? {}),
   });
-  /** Resolves true on success, false on failure (the error is in `error` / `fieldErrors`). */
-  const run = useCallback(async (...args: A): Promise<boolean> => {
-    try { await m.mutateAsync(args); return true; } catch { return false; }
+  /** Like `run`, and hands back what the API returned (for a new id or an invitation link). */
+  const runFor = useCallback(async (...args: A): Promise<{ ok: true; value: R } | { ok: false }> => {
+    try { return { ok: true, value: await m.mutateAsync(args) }; } catch { return { ok: false }; }
   }, [m]);
+  /** Resolves true on success, false on failure (the error is in `error` / `fieldErrors`). */
+  const run = useCallback(async (...args: A): Promise<boolean> => (await runFor(...args)).ok, [runFor]);
   return {
     run,
+    runFor,
     result: m.data,
     busy: m.isPending,
     /** The last error, unless it was only field errors (those show under the fields). */

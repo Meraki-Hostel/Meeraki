@@ -13,8 +13,17 @@ export default function ManagerLayout() {
       <Stack.Screen name="visitors/walk-in" options={{ title: 'Walk-in visitor', presentation: 'modal' }} />
       <Stack.Screen name="students/index" options={{ title: 'Residents' }} />
       <Stack.Screen name="students/[id]" options={{ title: 'Resident' }} />
-      <Stack.Screen name="rooms" options={{ title: 'Rooms & beds' }} />
+      <Stack.Screen name="students/form" options={{ title: 'Resident details', presentation: 'modal' }} />
+      <Stack.Screen name="students/bed" options={{ title: 'Choose a bed', presentation: 'modal' }} />
+      <Stack.Screen name="rooms/index" options={{ title: 'Rooms & beds' }} />
+      <Stack.Screen name="rooms/new" options={{ title: 'Add rooms', presentation: 'modal' }} />
+      <Stack.Screen name="rooms/edit" options={{ title: 'Edit room', presentation: 'modal' }} />
+      <Stack.Screen name="rooms/bed" options={{ title: 'Bed' }} />
+      <Stack.Screen name="staff/index" options={{ title: 'Staff' }} />
+      <Stack.Screen name="staff/form" options={{ title: 'Staff member', presentation: 'modal' }} />
+      <Stack.Screen name="activity" options={{ title: 'Activity' }} />
       <Stack.Screen name="maintenance/index" options={{ title: 'Maintenance' }} />
+      <Stack.Screen name="maintenance/[id]" options={{ title: 'Ticket' }} />
       <Stack.Screen name="maintenance/new" options={{ title: 'New ticket', presentation: 'modal' }} />
       <Stack.Screen name="inventory/index" options={{ title: 'Inventory' }} />
       <Stack.Screen name="inventory/new" options={{ title: 'Add item', presentation: 'modal' }} />

@@ -62,6 +62,9 @@ function RootStack() {
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Protected guard={status === 'signedOut'}>
         <Stack.Screen name="login" options={{ headerShown: false }} />
+        <Stack.Screen name="forgot-password" options={{ title: 'Forgot password' }} />
+        <Stack.Screen name="reset-password" options={{ title: 'New password' }} />
+        <Stack.Screen name="invite/accept" options={{ title: 'Your invitation' }} />
       </Stack.Protected>
       {/* Client-side only: the API enforces every role rule itself. */}
       <Stack.Protected guard={signedIn && user?.role === 'student'}>
@@ -77,6 +80,7 @@ function RootStack() {
         <Stack.Screen name="account/delete" options={{ title: 'Delete my account' }} />
         <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
         <Stack.Screen name="search" options={{ title: 'Search' }} />
+        <Stack.Screen name="account/profile" options={{ title: 'My details' }} />
         <Stack.Screen name="account/password" options={{ title: 'Change password' }} />
         <Stack.Screen name="account/help" options={{ title: 'Help & support' }} />
       </Stack.Protected>

@@ -109,3 +109,26 @@ export async function downloadAndShare(path: string, fileName: string): Promise<
   if (!(await Sharing.isAvailableAsync())) throw new ApiError('NOT_CONFIGURED', 'Sharing is not available on this device.');
   await Sharing.shareAsync(saved.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: fileName });
 }
+
+/** Saves text (a CSV or JSON export) to a temporary file and opens the share sheet. */
+export async function shareTextFile(fileName: string, text: string, kind: 'csv' | 'json'): Promise<void> {
+  if (!(await Sharing.isAvailableAsync())) throw new ApiError('NOT_CONFIGURED', 'Sharing is not available on this device.');
+  const file = new File(Paths.cache, fileName);
+  if (file.exists) file.delete();
+  await file.write(text);
+  await Sharing.shareAsync(file.uri, kind === 'csv'
+    ? { mimeType: 'text/csv', UTI: 'public.comma-separated-values-text', dialogTitle: fileName }
+    : { mimeType: 'application/json', UTI: 'public.json', dialogTitle: fileName });
+}
+
+/** Lets the user pick a PDF from their files. Returns null when cancelled. The API makes the final check on type and size. */
+export async function pickPdf(maxMb?: number): Promise<LocalFile | null> {
+  const picked = await File.pickFileAsync({ mimeTypes: 'application/pdf' });
+  if (picked.canceled) return null;
+  const file = picked.result;
+  const size = file.size ?? 0;
+  if (!size) throw new ApiError('VALIDATION', "That file is empty or can't be read. Choose another.");
+  if (maxMb && size > maxMb * 1024 * 1024) throw new ApiError('VALIDATION', `The file is larger than ${maxMb} MB. Choose a smaller one.`);
+  if ((await file.slice(0, 4).text()) !== '%PDF') throw new ApiError('VALIDATION', 'Choose a PDF file.');
+  return { uri: file.uri, name: file.name || `document-${Date.now()}.pdf`, mimeType: 'application/pdf', size };
+}

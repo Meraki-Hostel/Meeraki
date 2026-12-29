@@ -27,6 +27,13 @@ export function countByStatus(list: readonly { status: string }[]): Record<Notic
   };
 }
 
+/** Room numbers typed with commas or spaces, spelled the way the rooms are, plus any that do not exist. */
+export function pickRooms(text: string, rooms: readonly { number: string }[]): { values: string[]; unknown: string[] } {
+  const known = new Map(rooms.map((r) => [r.number.toLowerCase(), r.number]));
+  const typed = [...new Set(text.split(/[,\s]+/).filter(Boolean).map((t) => t.toLowerCase()))];
+  return { values: typed.flatMap((t) => known.get(t) ?? []), unknown: typed.filter((t) => !known.has(t)) };
+}
+
 /** Archived notices can no longer be edited, published or archived again. */
 export const canChange = (status: string) => status !== 'archived';
 export const canPublish = (status: string) => status === 'draft';

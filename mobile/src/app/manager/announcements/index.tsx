@@ -11,7 +11,7 @@ import { ago } from '@/lib/format';
 
 const EMPTY: Record<NoticeStatus, string> = {
   published: 'No published announcements',
-  draft: 'No drafts. Drafts are saved from the web app.',
+  draft: 'No drafts',
   archived: 'No archived announcements',
 };
 

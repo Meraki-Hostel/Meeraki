@@ -15,7 +15,7 @@ const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? '').replace(/\/+$/, '');
 export interface MeLink { title: string; icon: IconName; href: string; subtitle?: string }
 
 /** The "Me" tab for every role: who you are, role-specific links, account. */
-export function MeScreen({ links = [], webNote }: { links?: MeLink[]; webNote?: string }) {
+export function MeScreen({ links = [] }: { links?: MeLink[] }) {
   const router = useRouter();
   const user = useUser();
   const { signOut } = useSession();
@@ -48,11 +48,9 @@ export function MeScreen({ links = [], webNote }: { links?: MeLink[]; webNote?: 
 
       <Section title="Account">
         <Card>
+          <Row title="Edit my details" subtitle="Name, mobile number and email digest" icon="person-circle-outline" onPress={() => router.push('/account/profile')} />
           <Row title="Help & support" icon="help-circle-outline" onPress={() => router.push('/account/help')} />
           <Row title="Change password" icon="key-outline" onPress={() => router.push('/account/password')} />
-          {WEB_URL ? (
-            <Row title="Open StayPookie on the web" subtitle={webNote} icon="globe-outline" onPress={() => { void WebBrowser.openBrowserAsync(WEB_URL); }} />
-          ) : null}
           {WEB_URL ? (
             <>
               <Row title="Privacy policy" icon="shield-checkmark-outline" onPress={() => { void WebBrowser.openBrowserAsync(`${WEB_URL}/privacy`); }} />

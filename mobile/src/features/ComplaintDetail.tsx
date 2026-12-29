@@ -7,11 +7,12 @@ import { http } from '@/api/client';
 import { useUser } from '@/auth/session';
 import { Badge, Body, Button, Card, Chips, ErrorState, Field, Loading, Notice, Row, Screen, Section, Strong } from '@/components/ui';
 import { color, space } from '@/components/theme';
-import type { ComplaintStatus } from '@/contract/domain';
+import type { ComplaintStatus, Priority } from '@/contract/domain';
 import { AssignStaff } from '@/features/AssignStaff';
 import { useAction, useApi } from '@/hooks/api';
 import { dateTime, humanize } from '@/lib/format';
-import { COMPLAINT_STATUSES } from '@/lib/labels';
+import { COMPLAINT_STATUSES, PRIORITIES } from '@/lib/labels';
+import { COMPLAINT_NEXT } from '@/lib/requests';
 
 /** One complaint. Residents can comment; staff can also change status and add internal notes. */
 export function ComplaintDetail({ id }: { id: string }) {
@@ -21,6 +22,7 @@ export function ComplaintDetail({ id }: { id: string }) {
   const update = useAction(complaints.update);
   const comment = useAction(complaints.addComment);
   const [body, setBody] = useState('');
+  const [note, setNote] = useState('');
   const [internal, setInternal] = useState(false);
 
   if (c.loading) return <Loading />;
@@ -38,16 +40,20 @@ export function ComplaintDetail({ id }: { id: string }) {
     } catch (e) { Alert.alert('Attachment', toApiError(e).message); }
   }
 
+  async function move(status: ComplaintStatus) {
+    if (await update.run(x.id, { status, note: note.trim() || undefined })) setNote('');
+  }
+
   // Resolving or closing ends the conversation, so one stray tap shouldn't do it.
   function changeStatus(status: ComplaintStatus) {
     if (status === x.status) return;
-    if (status !== 'resolved' && status !== 'closed') { void update.run(x.id, { status }); return; }
+    if (status !== 'resolved' && status !== 'closed') { void move(status); return; }
     Alert.alert(
       status === 'closed' ? 'Close this complaint?' : 'Mark this complaint resolved?',
       status === 'closed' ? "This can't be undone. No one will be able to comment on it or change its status." : 'You can move it back to In progress later.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: status === 'closed' ? 'Close' : 'Mark resolved', onPress: () => { void update.run(x.id, { status }); } },
+        { text: status === 'closed' ? 'Close' : 'Mark resolved', onPress: () => { void move(status); } },
       ],
     );
   }
@@ -87,11 +93,13 @@ export function ComplaintDetail({ id }: { id: string }) {
 
       {staff && x.status !== 'closed' && <AssignStaff complaint={x} />}
 
-      {staff && (
-        <Section title="Update status">
+      {staff && x.status !== 'closed' && (
+        <Section title="Update">
           <Notice error={update.error} />
-          <Chips<ComplaintStatus> value={x.status} options={COMPLAINT_STATUSES}
+          <Field label="Note with the new status (optional)" value={note} onChangeText={setNote} error={update.fieldErrors.note} placeholder="e.g. Electrician comes tomorrow at 10" maxLength={500} />
+          <Chips<ComplaintStatus> label="Status" value={x.status} options={COMPLAINT_STATUSES.filter((s) => s.value === x.status || COMPLAINT_NEXT[x.status].includes(s.value))}
             onChange={changeStatus} />
+          <Chips<Priority> label="Priority" value={x.priority} options={PRIORITIES} onChange={(priority) => { if (priority !== x.priority) void update.run(x.id, { priority }); }} />
         </Section>
       )}
 

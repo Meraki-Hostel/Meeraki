@@ -30,3 +30,9 @@ export interface MobileComplaintInput {
   priority: Priority;
   attachments: LocalFile[];
 }
+
+/**
+ * Extra field on the reply to POST /students and POST /staff when an invitation was asked for.
+ * When no email went out, the link has to be shared by hand.
+ */
+export interface InviteDelivery { inviteLink: string; emailSent: boolean }

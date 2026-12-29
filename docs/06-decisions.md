@@ -19,7 +19,7 @@ re-argue settled questions.
 
 - **Status:** Decided (13 Nov). Plan in [10-mobile-app.md](10-mobile-app.md).
 - **Context:** the API was built mobile-ready; users want a phone app, not just the web.
-- **Decision:** React Native + Expo in a new `mobile/` folder; one app, role picked at login; students first, then managers, then owners. Setup-heavy screens (admission wizard, payouts KYC, plans, settings) stay on the web for v1.
+- **Decision:** React Native + Expo in a new `mobile/` folder; one app, role picked at login; students first, then managers, then owners. Setup-heavy screens (admission wizard, payouts KYC, plans, settings) stay on the web for v1. *Changed 28 Dec 2026:* the app now covers everything the web does, so a hostel can run on phones alone.
 - **Why:** same language as the web app, so the contract types carry over by copy; one codebase for both stores; Flutter would mean re-modelling the contract in Dart.
 - **Consequence:** contract files are copied into `mobile/src/contract/` with a drift check; push notifications need a new `Device` table (migration needs approval).
 
